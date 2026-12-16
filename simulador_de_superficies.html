@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superficies de Nivel y Modelos Topográficos | MATG1046 - ESPOL</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Plotly.js para visualización científica 3D y 2D -->
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <!-- math.js para parsear expresiones matemáticas y calcular derivadas parciales -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-math {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Estilo personalizado para sliders */
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Barra superior académica -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-4">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
+            MATG1046 · Cálculo Vectorial
+          </span>
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            ESPOL
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-white mt-1.5 tracking-tight">
+          Simulador de Superficies de Nivel y Modelos Topográficos
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+          Visualización interactiva de campos escalares $z = g(x,y)$, cortes horizontales $z = k$, curvas de nivel y vector gradiente $\nabla g$.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-help" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          ¿Cómo interpretar?
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Modal / Banner de ayuda colapsable -->
+  <div id="help-panel" class="hidden bg-slate-900/95 border-b border-slate-800 px-4 sm:px-6 py-4">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+      <div class="bg-slate-800/70 p-3.5 rounded-xl border border-slate-700/70">
+        <h3 class="font-semibold text-blue-400 mb-1">1. Superficie Topográfica z = g(x, y)</h3>
+        <p class="text-slate-300 leading-relaxed">
+          Representa la elevación o valor escalar sobre cada punto (x, y). Equivale a la superficie de nivel <span class="font-mono-math text-blue-300">f(x, y, z) = g(x, y) - z = 0</span>.
+        </p>
+      </div>
+      <div class="bg-slate-800/70 p-3.5 rounded-xl border border-slate-700/70">
+        <h3 class="font-semibold text-amber-400 mb-1">2. Corte z = k y Curvas de Nivel</h3>
+        <p class="text-slate-300 leading-relaxed">
+          Al mover el deslizador <span class="font-mono-math text-amber-300">k</span>, el plano horizontal corta la superficie en 3D y proyecta en el mapa 2D la curva donde <span class="font-mono-math text-amber-300">g(x, y) = k</span>.
+        </p>
+      </div>
+      <div class="bg-slate-800/70 p-3.5 rounded-xl border border-slate-700/70">
+        <h3 class="font-semibold text-emerald-400 mb-1">3. Vector Gradiente ∇g(x, y)</h3>
+        <p class="text-slate-300 leading-relaxed">
+          Las flechas indican la dirección de máximo ascenso del terreno y son siempre <strong>perpendiculares</strong> a las curvas de nivel.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- Panel izquierdo de controles -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Tarjeta 1: Definición de la función -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-3">
+          1. Función Escalar z = g(x, y)
+        </h2>
+
+        <!-- Modelos predefinidos -->
+        <label class="block text-xs text-slate-400 mb-1.5">Modelos predefinidos:</label>
+        <div class="grid grid-cols-2 gap-2 mb-3" id="preset-buttons">
+          <button type="button" data-preset="topo" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-blue-600 text-white border border-blue-500 transition text-left cursor-pointer">
+            Relieve Topográfico
+          </button>
+          <button type="button" data-preset="paraboloid" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-left cursor-pointer">
+            Paraboloide
+          </button>
+          <button type="button" data-preset="saddle" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-left cursor-pointer">
+            Silla de Montar
+          </button>
+          <button type="button" data-preset="waves" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-left cursor-pointer">
+            Ondas Senoidales
+          </button>
+          <button type="button" data-preset="volcano" class="preset-btn col-span-2 px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-left cursor-pointer">
+            Volcán con Cráter Central
+          </button>
+        </div>
+
+        <!-- Input ecuación personalizada -->
+        <label for="expr-input" class="block text-xs text-slate-400 mb-1">
+          O escribe tu propia expresión en <span class="font-mono-math text-slate-200">x</span> e <span class="font-mono-math text-slate-200">y</span>:
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="expr-input"
+            type="text"
+            value="12*exp(-((x-1)^2+(y-1)^2)/8) - 6*exp(-((x+2)^2+(y+1.5)^2)/6) + 1.5*cos(x)*sin(y)"
+            class="w-full px-3 py-2 text-xs sm:text-sm font-mono-math bg-slate-950 border border-slate-700 rounded-xl text-blue-300 focus:outline-none focus:border-blue-500"
+            placeholder="Ej: sin(x) * cos(y)"
+          />
+          <button
+            id="btn-plot"
+            type="button"
+            class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-500 text-white transition shrink-0 cursor-pointer"
+          >
+            Graficar
+          </button>
+        </div>
+
+        <!-- Mensaje de error de sintaxis -->
+        <div id="error-box" class="hidden mt-2.5 p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs"></div>
+
+        <!-- Rango del dominio -->
+        <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400">Dominio cuadrado [-L, L]:</span>
+          <div class="flex items-center gap-2">
+            <input id="domain-range" type="range" min="2" max="10" step="1" value="5" class="w-24" />
+            <span id="domain-val" class="font-mono-math text-slate-200 w-12 text-right">[-5, 5]</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tarjeta 2: Control de Nivel k y Gradiente -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">
+            2. Nivel de Corte z = k
+          </h2>
+          <span id="k-badge" class="px-2.5 py-0.5 text-xs font-mono-math font-semibold rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            k = 3.00
+          </span>
+        </div>
+
+        <input id="k-slider" type="range" min="-10" max="15" step="0.1" value="3" class="w-full my-1" />
+        <div class="flex justify-between text-[11px] font-mono-math text-slate-500">
+          <span id="k-min-label">-10.0</span>
+          <span>Plano de corte horizontal</span>
+          <span id="k-max-label">15.0</span>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+          <label for="toggle-grad" class="text-xs sm:text-sm text-slate-200 font-medium cursor-pointer">
+            Mostrar campo gradiente ∇g(x, y)
+          </label>
+          <input id="toggle-grad" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
+        </div>
+      </section>
+
+      <!-- Tarjeta 3: Inspector de Punto (x0, y0) y Derivadas Parciales -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-3">
+          3. Inspector de Punto P(x₀, y₀)
+        </h2>
+
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">Coordenada x₀:</span>
+              <span id="x0-val" class="font-mono-math text-emerald-400">1.50</span>
+            </div>
+            <input id="x0-slider" type="range" min="-5" max="5" step="0.1" value="1.5" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">Coordenada y₀:</span>
+              <span id="y0-val" class="font-mono-math text-emerald-400">1.00</span>
+            </div>
+            <input id="y0-slider" type="range" min="-5" max="5" step="0.1" value="1.0" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Resultados numéricos en tiempo real -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 text-xs font-mono-math">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Elevación g(x₀, y₀):</span>
+            <span id="res-z0" class="text-white font-semibold">--</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">∂g/∂x (x₀, y₀):</span>
+            <span id="res-gx" class="text-blue-300">--</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">∂g/∂y (x₀, y₀):</span>
+            <span id="res-gy" class="text-blue-300">--</span>
+          </div>
+          <div class="pt-1.5 border-t border-slate-800 flex justify-between">
+            <span class="text-slate-400">Gradiente ∇g(x₀, y₀):</span>
+            <span id="res-grad" class="text-emerald-400 font-semibold">--</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Pendiente máx ||∇g||:</span>
+            <span id="res-mag" class="text-amber-300 font-semibold">--</span>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- Panel derecho de visualizaciones -->
+    <section class="lg:col-span-8 flex flex-col gap-5">
+
+      <!-- Gráfica 3D: Superficie y Plano de Corte z = k -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2 px-1">
+          <h3 class="text-sm sm:text-base font-semibold text-white">
+            Vista 3D: Superficie z = g(x, y) y Plano de Nivel z = k
+          </h3>
+          <span class="text-xs text-slate-400">Arrastra para rotar · Rueda para zoom</span>
+        </div>
+        <div id="plot-3d" class="w-full h-[360px] sm:h-[410px] rounded-xl overflow-hidden"></div>
+      </div>
+
+      <!-- Gráfica 2D: Mapa Topográfico de Curvas de Nivel y Gradiente -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2 px-1">
+          <h3 class="text-sm sm:text-base font-semibold text-white">
+            Mapa Topográfico 2D: Curvas de Nivel, Corte g(x, y) = k y Gradiente ∇g
+          </h3>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1.5 text-amber-300">
+              <span class="w-3 h-0.5 bg-amber-400 inline-block"></span> Curva g(x,y) = k
+            </span>
+            <span class="flex items-center gap-1.5 text-emerald-400">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Punto P(x₀,y₀)
+            </span>
+          </div>
+        </div>
+        <div id="plot-2d" class="w-full h-[360px] sm:h-[410px] rounded-xl overflow-hidden"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="bg-slate-900 border-t border-slate-800 px-4 sm:px-6 py-3 text-center text-xs text-slate-400">
+    Proyecto de Cálculo Vectorial (MATG1046) · ESPOL · Juan David Zambrano, Justin Salazar & Alexander Malavé
+  </footer>
+
+  <script>
+    // Presets matemáticos representativos
+    const PRESETS = {
+      topo: {
+        expr: "12*exp(-((x-1)^2+(y-1)^2)/8) - 6*exp(-((x+2)^2+(y+1.5)^2)/6) + 1.5*cos(x)*sin(y)",
+        domain: 5,
+        k: 3.0,
+        x0: 1.5,
+        y0: 1.0
+      },
+      paraboloid: {
+        expr: "(x^2)/2 + (y^2)/2",
+        domain: 4,
+        k: 4.0,
+        x0: 1.5,
+        y0: 1.5
+      },
+      saddle: {
+        expr: "(x^2)/3 - (y^2)/3",
+        domain: 4,
+        k: 1.0,
+        x0: 1.5,
+        y0: 1.0
+      },
+      waves: {
+        expr: "3*sin(x)*cos(y)",
+        domain: 5,
+        k: 1.2,
+        x0: 0.8,
+        y0: 0.5
+      },
+      volcano: {
+        expr: "10*exp(-(x^2+y^2)/7) - 7*exp(-(x^2+y^2)/1.5)",
+        domain: 5,
+        k: 2.5,
+        x0: 1.6,
+        y0: 0.8
+      }
+    };
+
+    // Estado global de la aplicación
+    const state = {
+      expr: PRESETS.topo.expr,
+      domain: PRESETS.topo.domain,
+      k: PRESETS.topo.k,
+      x0: PRESETS.topo.x0,
+      y0: PRESETS.topo.y0,
+      showGrad: true,
+      compiledExpr: null,
+      compiledDx: null,
+      compiledDy: null,
+      grid: {
+        x: [],
+        y: [],
+        z: [],
+        zMin: -10,
+        zMax: 15
+      }
+    };
+
+    // Referencias DOM
+    const exprInput = document.getElementById("expr-input");
+    const btnPlot = document.getElementById("btn-plot");
+    const errorBox = document.getElementById("error-box");
+    const domainRange = document.getElementById("domain-range");
+    const domainVal = document.getElementById("domain-val");
+    const kSlider = document.getElementById("k-slider");
+    const kBadge = document.getElementById("k-badge");
+    const kMinLabel = document.getElementById("k-min-label");
+    const kMaxLabel = document.getElementById("k-max-label");
+    const toggleGrad = document.getElementById("toggle-grad");
+    const x0Slider = document.getElementById("x0-slider");
+    const y0Slider = document.getElementById("y0-slider");
+    const x0Val = document.getElementById("x0-val");
+    const y0Val = document.getElementById("y0-val");
+
+    // Mostrar/ocultar ayuda
+    document.getElementById("btn-help").addEventListener("click", () => {
+      document.getElementById("help-panel").classList.toggle("hidden");
+    });
+
+    // Compilar expresión y derivadas parciales simbólicas con math.js
+    function compileFunction(expressionText) {
+      try {
+        const node = math.parse(expressionText);
+        const compiled = node.compile();
+        // Prueba rápida de evaluación
+        const testVal = compiled.evaluate({ x: 0.5, y: 0.5 });
+        if (typeof testVal !== "number" || Number.isNaN(testVal)) {
+          throw new Error("La expresión no devuelve un número real válido.");
+        }
+
+        const dxNode = math.derivative(node, "x");
+        const dyNode = math.derivative(node, "y");
+
+        state.compiledExpr = compiled;
+        state.compiledDx = dxNode.compile();
+        state.compiledDy = dyNode.compile();
+        state.expr = expressionText;
+
+        errorBox.classList.add("hidden");
+        return true;
+      } catch (err) {
+        errorBox.textContent = "Error en la fórmula: " + err.message;
+        errorBox.classList.remove("hidden");
+        return false;
+      }
+    }
+
+    // Evaluar malla 2D para la superficie y curvas de nivel
+    function computeGrid() {
+      const N = 55;
+      const L = state.domain;
+      const step = (2 * L) / (N - 1);
+
+      const xArr = [];
+      const yArr = [];
+      for (let i = 0; i < N; i++) {
+        xArr.push(-L + i * step);
+        yArr.push(-L + i * step);
+      }
+
+      const zMatrix = [];
+      let zMin = Infinity;
+      let zMax = -Infinity;
+
+      for (let j = 0; j < N; j++) {
+        const row = [];
+        for (let i = 0; i < N; i++) {
+          let val = 0;
+          try {
+            val = state.compiledExpr.evaluate({ x: xArr[i], y: yArr[j] });
+            if (!Number.isFinite(val)) val = 0;
+          } catch {
+            val = 0;
+          }
+          if (val < zMin) zMin = val;
+          if (val > zMax) zMax = val;
+          row.push(val);
+        }
+        zMatrix.push(row);
+      }
+
+      // Evitar rango nulo si la función es constante
+      if (Math.abs(zMax - zMin) < 1e-6) {
+        zMin -= 1;
+        zMax += 1;
+      }
+
+      state.grid = { x: xArr, y: yArr, z: zMatrix, zMin, zMax };
+
+      // Ajustar rango del slider k al rango real de la superficie
+      kSlider.min = zMin.toFixed(2);
+      kSlider.max = zMax.toFixed(2);
+      kSlider.step = ((zMax - zMin) / 120).toFixed(3);
+      kMinLabel.textContent = zMin.toFixed(1);
+      kMaxLabel.textContent = zMax.toFixed(1);
+
+      if (state.k < zMin || state.k > zMax) {
+        state.k = (zMin + zMax) / 2;
+      }
+      kSlider.value = state.k;
+      kBadge.textContent = `k = ${Number(state.k).toFixed(2)}`;
+
+      // Ajustar sliders del punto (x0, y0) al dominio [-L, L]
+      x0Slider.min = -L;
+      x0Slider.max = L;
+      y0Slider.min = -L;
+      y0Slider.max = L;
+      state.x0 = Math.max(-L, Math.min(L, state.x0));
+      state.y0 = Math.max(-L, Math.min(L, state.y0));
+      x0Slider.value = state.x0;
+      y0Slider.value = state.y0;
+      x0Val.textContent = Number(state.x0).toFixed(2);
+      y0Val.textContent = Number(state.y0).toFixed(2);
+    }
+
+    // Calcular y actualizar el inspector numérico del punto (x0, y0)
+    function updatePointInspector() {
+      const x0 = Number(state.x0);
+      const y0 = Number(state.y0);
+      let z0 = 0, gx = 0, gy = 0;
+
+      try {
+        z0 = state.compiledExpr.evaluate({ x: x0, y: y0 });
+        gx = state.compiledDx.evaluate({ x: x0, y: y0 });
+        gy = state.compiledDy.evaluate({ x: x0, y: y0 });
+      } catch (e) {
+        console.warn(e);
+      }
+
+      const mag = Math.hypot(gx, gy);
+
+      document.getElementById("res-z0").textContent = z0.toFixed(3);
+      document.getElementById("res-gx").textContent = gx.toFixed(3);
+      document.getElementById("res-gy").textContent = gy.toFixed(3);
+      document.getElementById("res-grad").textContent = `(${gx.toFixed(2)}, ${gy.toFixed(2)})`;
+      document.getElementById("res-mag").textContent = mag.toFixed(3);
+
+      return { x0, y0, z0, gx, gy, mag };
+    }
+
+    // Generar segmentos de flechas para el campo gradiente 2D en Plotly
+    function buildGradientTraces() {
+      if (!state.showGrad) return [];
+
+      const L = state.domain;
+      const gridCount = 11;
+      const step = (2 * L) / (gridCount - 1);
+
+      const arrowX = [];
+      const arrowY = [];
+      const arrowLen = step * 0.42;
+
+      for (let j = 0; j < gridCount; j++) {
+        for (let i = 0; i < gridCount; i++) {
+          const px = -L + i * step;
+          const py = -L + j * step;
+          let gx = 0, gy = 0;
+          try {
+            gx = state.compiledDx.evaluate({ x: px, y: py });
+            gy = state.compiledDy.evaluate({ x: px, y: py });
+          } catch {
+            continue;
+          }
+          const mag = Math.hypot(gx, gy);
+          if (!Number.isFinite(mag) || mag < 1e-6) continue;
+
+          // Normalizamos longitud visual manteniendo dirección exacta del gradiente
+          const ux = (gx / mag) * arrowLen;
+          const uy = (gy / mag) * arrowLen;
+          const ex = px + ux;
+          const ey = py + uy;
+
+          // Cabeza de flecha
+          const angle = Math.atan2(uy, ux);
+          const headLen = arrowLen * 0.32;
+          const a1 = angle + Math.PI * 0.82;
+          const a2 = angle - Math.PI * 0.82;
+
+          arrowX.push(px, ex, null, ex, ex + headLen * Math.cos(a1), null, ex, ex + headLen * Math.cos(a2), null);
+          arrowY.push(py, ey, null, ey, ey + headLen * Math.sin(a1), null, ey, ey + headLen * Math.sin(a2), null);
+        }
+      }
+
+      return [{
+        type: "scatter",
+        mode: "lines",
+        x: arrowX,
+        y: arrowY,
+        line: { color: "rgba(248, 113, 113, 0.82)", width: 1.4 },
+        hoverinfo: "skip",
+        name: "Campo ∇g"
+      }];
+    }
+
+    // Renderizar ambas gráficas (3D y 2D)
+    function renderPlots() {
+      const { x, y, z } = state.grid;
+      const kVal = Number(state.k);
+      const pt = updatePointInspector();
+
+      // Plano horizontal z = k para la vista 3D
+      const zPlane = y.map(() => x.map(() => kVal));
+
+      const data3D = [
+        {
+          type: "surface",
+          x: x,
+          y: y,
+          z: z,
+          colorscale: "Viridis",
+          showscale: true,
+          colorbar: {
+            title: { text: "z = g(x,y)", font: { color: "#cbd5e1", size: 11 } },
+            tickfont: { color: "#94a3b8", size: 10 },
+            thickness: 14
+          },
+          contours: {
+            z: {
+              show: true,
+              usecolormap: true,
+              highlightcolor: "#ffffff",
+              project: { z: false }
+            }
+          },
+          name: "Superficie g(x,y)"
+        },
+        {
+          type: "surface",
+          x: x,
+          y: y,
+          z: zPlane,
+          opacity: 0.45,
+          showscale: false,
+          colorscale: [[0, "#f59e0b"], [1, "#f59e0b"]],
+          hoverinfo: "skip",
+          name: `Plano z = ${kVal.toFixed(2)}`
+        },
+        {
+          type: "scatter3d",
+          mode: "markers",
+          x: [pt.x0],
+          y: [pt.y0],
+          z: [pt.z0],
+          marker: { size: 5, color: "#34d399", line: { color: "#064e3b", width: 1 } },
+          name: "Punto P(x₀,y₀,z₀)"
+        }
+      ];
+
+      const layout3D = {
+        paper_bgcolor: "#0f172a",
+        plot_bgcolor: "#0f172a",
+        margin: { l: 0, r: 0, t: 10, b: 0 },
+        showlegend: false,
+        scene: {
+          xaxis: { title: "x", color: "#94a3b8", gridcolor: "#1e293b", zerolinecolor: "#334155" },
+          yaxis: { title: "y", color: "#94a3b8", gridcolor: "#1e293b", zerolinecolor: "#334155" },
+          zaxis: { title: "z", color: "#94a3b8", gridcolor: "#1e293b", zerolinecolor: "#334155" },
+          camera: { eye: { x: 1.55, y: 1.55, z: 1.15 } }
+        }
+      };
+
+      Plotly.react("plot-3d", data3D, layout3D, { responsive: true, displayModeBar: false });
+
+      // Trazas 2D: Mapa topográfico + curva de nivel destacada g(x,y) = k + gradiente + punto P
+      const data2D = [
+        {
+          type: "contour",
+          x: x,
+          y: y,
+          z: z,
+          colorscale: "Viridis",
+          ncontours: 18,
+          contours: {
+            coloring: "heatmap",
+            showlabels: true,
+            labelfont: { size: 10, color: "#f8fafc" }
+          },
+          line: { color: "rgba(15, 23, 42, 0.55)", width: 1 },
+          colorbar: {
+            title: { text: "Nivel", font: { color: "#cbd5e1", size: 11 } },
+            tickfont: { color: "#94a3b8", size: 10 },
+            thickness: 14
+          },
+          name: "Curvas de nivel"
+        },
+        // Curva de nivel exacta g(x, y) = k resaltada en ámbar
+        {
+          type: "contour",
+          x: x,
+          y: y,
+          z: z,
+          showscale: false,
+          contours: {
+            type: "constraint",
+            operation: "=",
+            value: kVal
+          },
+          line: { color: "#fbbf24", width: 3.5 },
+          name: `g(x,y) = ${kVal.toFixed(2)}`
+        },
+        ...buildGradientTraces()
+      ];
+
+      // Vector gradiente en el punto inspector P(x0, y0)
+      if (pt.mag > 1e-6) {
+        const L = state.domain;
+        const scaleVec = (L * 0.22) / Math.max(pt.mag, 1);
+        const vx = pt.x0 + pt.gx * scaleVec;
+        const vy = pt.y0 + pt.gy * scaleVec;
+
+        data2D.push({
+          type: "scatter",
+          mode: "lines+markers",
+          x: [pt.x0, vx],
+          y: [pt.y0, vy],
+          line: { color: "#34d399", width: 3 },
+          marker: { size: [9, 6], color: ["#34d399", "#6ee7b7"] },
+          name: "∇g(x₀,y₀)"
+        });
+      } else {
+        data2D.push({
+          type: "scatter",
+          mode: "markers",
+          x: [pt.x0],
+          y: [pt.y0],
+          marker: { size: 9, color: "#34d399" },
+          name: "P(x₀,y₀)"
+        });
+      }
+
+      const layout2D = {
+        paper_bgcolor: "#0f172a",
+        plot_bgcolor: "#0f172a",
+        margin: { l: 45, r: 15, t: 15, b: 40 },
+        showlegend: false,
+        xaxis: {
+          title: { text: "x", font: { color: "#94a3b8", size: 12 } },
+          tickfont: { color: "#94a3b8", size: 11 },
+          gridcolor: "#1e293b",
+          zerolinecolor: "#475569",
+          scaleanchor: "y"
+        },
+        yaxis: {
+          title: { text: "y", font: { color: "#94a3b8", size: 12 } },
+          tickfont: { color: "#94a3b8", size: 11 },
+          gridcolor: "#1e293b",
+          zerolinecolor: "#475569"
+        }
+      };
+
+      Plotly.react("plot-2d", data2D, layout2D, { responsive: true, displayModeBar: false });
+    }
+
+    // Flujo completo al cambiar ecuación o dominio
+    function updateAll() {
+      if (compileFunction(exprInput.value.trim())) {
+        computeGrid();
+        renderPlots();
+      }
+    }
+
+    // Eventos de botones predefinidos
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-preset");
+        const p = PRESETS[key];
+        if (!p) return;
+
+        // Actualizar estilos activos de botones
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.className = "preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-left cursor-pointer" + (b.getAttribute("data-preset") === "volcano" ? " col-span-2" : "");
+        });
+        btn.className = "preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-blue-600 text-white border border-blue-500 transition text-left cursor-pointer" + (key === "volcano" ? " col-span-2" : "");
+
+        exprInput.value = p.expr;
+        state.domain = p.domain;
+        domainRange.value = p.domain;
+        domainVal.textContent = `[-${p.domain}, ${p.domain}]`;
+        state.k = p.k;
+        state.x0 = p.x0;
+        state.y0 = p.y0;
+
+        updateAll();
+      });
+    });
+
+    // Evento botón Graficar y tecla Enter en el input
+    btnPlot.addEventListener("click", updateAll);
+    exprInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") updateAll();
+    });
+
+    // Cambio de dominio [-L, L]
+    domainRange.addEventListener("input", () => {
+      state.domain = Number(domainRange.value);
+      domainVal.textContent = `[-${state.domain}, ${state.domain}]`;
+      computeGrid();
+      renderPlots();
+    });
+
+    // Cambio del nivel k en tiempo real
+    kSlider.addEventListener("input", () => {
+      state.k = Number(kSlider.value);
+      kBadge.textContent = `k = ${state.k.toFixed(2)}`;
+      renderPlots();
+    });
+
+    // Mostrar/ocultar campo gradiente
+    toggleGrad.addEventListener("change", () => {
+      state.showGrad = toggleGrad.checked;
+      renderPlots();
+    });
+
+    // Cambio del punto inspector (x0, y0)
+    x0Slider.addEventListener("input", () => {
+      state.x0 = Number(x0Slider.value);
+      x0Val.textContent = state.x0.toFixed(2);
+      renderPlots();
+    });
+
+    y0Slider.addEventListener("input", () => {
+      state.y0 = Number(y0Slider.value);
+      y0Val.textContent = state.y0.toFixed(2);
+      renderPlots();
+    });
+
+    // Inicialización al cargar la página
+    window.addEventListener("load", () => {
+      updateAll();
+    });
+  </script>
+</body>
+</html>
