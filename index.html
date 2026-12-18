@@ -1,757 +1,787 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Superficies de Nivel y Modelos Topográficos | MATG1046 - ESPOL</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Plotly.js para visualización científica 3D y 2D -->
-  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
-  <!-- math.js para parsear expresiones matemáticas y calcular derivadas parciales -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Superficies de nivel</title>
   <style>
+    :root {
+      --bg: #f3f0e8;
+      --ink: #1c2430;
+      --muted: #5c6570;
+      --card: #fffdf8;
+      --line: #e2dccf;
+      --accent: #1f6b54;
+      --accent-dark: #174f3e;
+      --accent-soft: #e7f3ee;
+      --danger: #8c2f2f;
+      --shadow: 0 10px 30px rgba(28, 36, 48, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
     body {
-      font-family: 'Inter', sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font: 1.05rem/1.5 "Segoe UI", system-ui, sans-serif;
     }
-    .font-mono-math {
-      font-family: 'JetBrains Mono', monospace;
+
+    main {
+      width: min(1120px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 1.5rem 0 3rem;
     }
-    /* Estilo personalizado para sliders */
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 0.35rem;
+      font-size: 2rem;
+      letter-spacing: -0.03em;
+    }
+
+    h2 { font-size: 1.25rem; letter-spacing: -0.02em; }
+
+    h3 { margin-bottom: 0.35rem; font-size: 1.05rem; }
+
+    .lede, .hint, .card p, .k-fixed, .slice-caption {
+      color: var(--muted);
+    }
+
+    .lede { max-width: 40rem; margin-bottom: 1.5rem; }
+
+    .setup {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 0.75rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    input[type="text"] {
+      font-family: Consolas, "Cascadia Mono", monospace;
+    }
+
+    input:focus-visible, select:focus-visible, button:focus-visible {
+      outline: 3px solid rgba(31, 107, 84, 0.35);
+      outline-offset: 2px;
+    }
+
+    .hint { margin: 0.55rem 0 0.9rem; font-size: 0.95rem; }
+
+    .error {
+      min-height: 1.4em;
+      margin: 0.4rem 0 0.8rem;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    button, .example {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .primary, .ghost {
+      min-height: 2.75rem;
+      border-radius: 999px;
+      padding: 0.65rem 1.2rem;
+    }
+
+    .primary {
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 650;
+    }
+
+    .primary:hover { background: var(--accent-dark); }
+
+    .ghost {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .ghost:hover { border-color: var(--accent); }
+
+    .examples {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .example {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      padding: 0.9rem 1rem;
+    }
+
+    .example strong { display: block; }
+
+    .example code, .formula {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 0.95rem;
+    }
+
+    .example p { margin: 0.35rem 0 0; }
+
+    .example.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .graph-bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin: 0 -0.25rem 1rem;
+      padding: 0.75rem 0.25rem;
+      background: rgba(243, 240, 232, 0.94);
+    }
+
+    .graph-bar h2 { margin-bottom: 0.15rem; }
+
+    .formula {
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .status {
+      margin: 0 0 0.8rem;
+      font-weight: 650;
+      color: var(--accent-dark);
+    }
+
+    .k-row, .slice-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem 1.25rem;
+      align-items: end;
+      margin-bottom: 1rem;
+    }
+
+    .k-row label, .slice-controls label { margin: 0; }
+
+    .k-row input[type="number"] { width: 8.5rem; }
+
+    .slice-controls select { width: auto; min-width: 5rem; }
+
     input[type="range"] {
-      accent-color: #2563eb;
+      width: min(280px, 70vw);
+      accent-color: var(--accent);
+    }
+
+    .readout {
+      min-width: 3.5rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+    }
+
+    .plots {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .plot {
+      min-height: 420px;
+    }
+
+    .boot {
+      padding: 1rem 1.1rem;
+      border-radius: 14px;
+      background: #f8e8e4;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    @media (min-width: 860px) {
+      .setup { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+      .plots { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+<body>
+  <main>
+    <header>
+      <h1>Superficies de nivel</h1>
+      <p class="lede">Elige una función de los ejemplos o escribe la tuya. En la siguiente pantalla verás la superficie en 3D y un corte en 2D.</p>
+    </header>
 
-  <!-- Barra superior académica -->
-  <header class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-4">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
-            MATG1046 · Cálculo Vectorial
-          </span>
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            ESPOL
-          </span>
+    <p id="boot-error" class="boot" hidden>
+      No se pudieron cargar las gráficas. Abre esta página con conexión a internet.
+    </p>
+
+    <section id="setup" class="setup">
+      <form id="custom-form" class="panel">
+        <h2>Tu función</h2>
+        <label for="formula">f(x, y, z)</label>
+        <input id="formula" type="text" autocomplete="off" spellcheck="false" placeholder="x^2 + y^2 + z^2">
+        <p class="hint">Puedes usar x, y, z, + − * / ^ **, paréntesis, y sin, cos, sqrt, exp, log, abs.</p>
+        <p id="formula-error" class="error" role="alert"></p>
+        <button class="primary" type="submit">Ver gráficas</button>
+      </form>
+
+      <section class="panel" aria-labelledby="examples-title">
+        <h2 id="examples-title">Ejemplos</h2>
+        <div id="examples" class="examples"></div>
+      </section>
+    </section>
+
+    <section id="graphs" hidden>
+      <div class="graph-bar">
+        <button id="back" class="ghost" type="button">Volver</button>
+        <div>
+          <h2 id="graph-name"></h2>
+          <p id="graph-desc" class="hint"></p>
+          <p id="graph-formula" class="formula"></p>
         </div>
-        <h1 class="text-xl sm:text-2xl font-bold text-white mt-1.5 tracking-tight">
-          Simulador de Superficies de Nivel y Modelos Topográficos
-        </h1>
-        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-          Visualización interactiva de campos escalares $z = g(x,y)$, cortes horizontales $z = k$, curvas de nivel y vector gradiente $\nabla g$.
-        </p>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="btn-help" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
-          ¿Cómo interpretar?
-        </button>
-      </div>
-    </div>
-  </header>
 
-  <!-- Modal / Banner de ayuda colapsable -->
-  <div id="help-panel" class="hidden bg-slate-900/95 border-b border-slate-800 px-4 sm:px-6 py-4">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
-      <div class="bg-slate-800/70 p-3.5 rounded-xl border border-slate-700/70">
-        <h3 class="font-semibold text-blue-400 mb-1">1. Superficie Topográfica z = g(x, y)</h3>
-        <p class="text-slate-300 leading-relaxed">
-          Representa la elevación o valor escalar sobre cada punto (x, y). Equivale a la superficie de nivel <span class="font-mono-math text-blue-300">f(x, y, z) = g(x, y) - z = 0</span>.
-        </p>
-      </div>
-      <div class="bg-slate-800/70 p-3.5 rounded-xl border border-slate-700/70">
-        <h3 class="font-semibold text-amber-400 mb-1">2. Corte z = k y Curvas de Nivel</h3>
-        <p class="text-slate-300 leading-relaxed">
-          Al mover el deslizador <span class="font-mono-math text-amber-300">k</span>, el plano horizontal corta la superficie en 3D y proyecta en el mapa 2D la curva donde <span class="font-mono-math text-amber-300">g(x, y) = k</span>.
-        </p>
-      </div>
-      <div class="bg-slate-800/70 p-3.5 rounded-xl border border-slate-700/70">
-        <h3 class="font-semibold text-emerald-400 mb-1">3. Vector Gradiente ∇g(x, y)</h3>
-        <p class="text-slate-300 leading-relaxed">
-          Las flechas indican la dirección de máximo ascenso del terreno y son siempre <strong>perpendiculares</strong> a las curvas de nivel.
-        </p>
-      </div>
-    </div>
-  </div>
+      <p id="status" class="status" aria-live="polite"></p>
 
-  <!-- Contenedor principal -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-    <!-- Panel izquierdo de controles -->
-    <aside class="lg:col-span-4 flex flex-col gap-4">
-
-      <!-- Tarjeta 1: Definición de la función -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-3">
-          1. Función Escalar z = g(x, y)
-        </h2>
-
-        <!-- Modelos predefinidos -->
-        <label class="block text-xs text-slate-400 mb-1.5">Modelos predefinidos:</label>
-        <div class="grid grid-cols-2 gap-2 mb-3" id="preset-buttons">
-          <button type="button" data-preset="topo" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-blue-600 text-white border border-blue-500 transition text-left cursor-pointer">
-            Relieve Topográfico
-          </button>
-          <button type="button" data-preset="paraboloid" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-left cursor-pointer">
-            Paraboloide
-          </button>
-          <button type="button" data-preset="saddle" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-left cursor-pointer">
-            Silla de Montar
-          </button>
-          <button type="button" data-preset="waves" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-left cursor-pointer">
-            Ondas Senoidales
-          </button>
-          <button type="button" data-preset="volcano" class="preset-btn col-span-2 px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-left cursor-pointer">
-            Volcán con Cráter Central
-          </button>
-        </div>
-
-        <!-- Input ecuación personalizada -->
-        <label for="expr-input" class="block text-xs text-slate-400 mb-1">
-          O escribe tu propia expresión en <span class="font-mono-math text-slate-200">x</span> e <span class="font-mono-math text-slate-200">y</span>:
+      <div id="k-controls" class="k-row">
+        <label>Nivel mínimo k
+          <input id="k-min" type="number" step="any">
         </label>
-        <div class="flex gap-2">
-          <input
-            id="expr-input"
-            type="text"
-            value="12*exp(-((x-1)^2+(y-1)^2)/8) - 6*exp(-((x+2)^2+(y+1.5)^2)/6) + 1.5*cos(x)*sin(y)"
-            class="w-full px-3 py-2 text-xs sm:text-sm font-mono-math bg-slate-950 border border-slate-700 rounded-xl text-blue-300 focus:outline-none focus:border-blue-500"
-            placeholder="Ej: sin(x) * cos(y)"
-          />
-          <button
-            id="btn-plot"
-            type="button"
-            class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-500 text-white transition shrink-0 cursor-pointer"
-          >
-            Graficar
-          </button>
-        </div>
-
-        <!-- Mensaje de error de sintaxis -->
-        <div id="error-box" class="hidden mt-2.5 p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs"></div>
-
-        <!-- Rango del dominio -->
-        <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between gap-2 text-xs">
-          <span class="text-slate-400">Dominio cuadrado [-L, L]:</span>
-          <div class="flex items-center gap-2">
-            <input id="domain-range" type="range" min="2" max="10" step="1" value="5" class="w-24" />
-            <span id="domain-val" class="font-mono-math text-slate-200 w-12 text-right">[-5, 5]</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Tarjeta 2: Control de Nivel k y Gradiente -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">
-            2. Nivel de Corte z = k
-          </h2>
-          <span id="k-badge" class="px-2.5 py-0.5 text-xs font-mono-math font-semibold rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">
-            k = 3.00
-          </span>
-        </div>
-
-        <input id="k-slider" type="range" min="-10" max="15" step="0.1" value="3" class="w-full my-1" />
-        <div class="flex justify-between text-[11px] font-mono-math text-slate-500">
-          <span id="k-min-label">-10.0</span>
-          <span>Plano de corte horizontal</span>
-          <span id="k-max-label">15.0</span>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-          <label for="toggle-grad" class="text-xs sm:text-sm text-slate-200 font-medium cursor-pointer">
-            Mostrar campo gradiente ∇g(x, y)
-          </label>
-          <input id="toggle-grad" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
-        </div>
-      </section>
-
-      <!-- Tarjeta 3: Inspector de Punto (x0, y0) y Derivadas Parciales -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-3">
-          3. Inspector de Punto P(x₀, y₀)
-        </h2>
-
-        <div class="grid grid-cols-2 gap-3 mb-3">
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-400">Coordenada x₀:</span>
-              <span id="x0-val" class="font-mono-math text-emerald-400">1.50</span>
-            </div>
-            <input id="x0-slider" type="range" min="-5" max="5" step="0.1" value="1.5" class="w-full" />
-          </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-400">Coordenada y₀:</span>
-              <span id="y0-val" class="font-mono-math text-emerald-400">1.00</span>
-            </div>
-            <input id="y0-slider" type="range" min="-5" max="5" step="0.1" value="1.0" class="w-full" />
-          </div>
-        </div>
-
-        <!-- Resultados numéricos en tiempo real -->
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 text-xs font-mono-math">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Elevación g(x₀, y₀):</span>
-            <span id="res-z0" class="text-white font-semibold">--</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">∂g/∂x (x₀, y₀):</span>
-            <span id="res-gx" class="text-blue-300">--</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">∂g/∂y (x₀, y₀):</span>
-            <span id="res-gy" class="text-blue-300">--</span>
-          </div>
-          <div class="pt-1.5 border-t border-slate-800 flex justify-between">
-            <span class="text-slate-400">Gradiente ∇g(x₀, y₀):</span>
-            <span id="res-grad" class="text-emerald-400 font-semibold">--</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Pendiente máx ||∇g||:</span>
-            <span id="res-mag" class="text-amber-300 font-semibold">--</span>
-          </div>
-        </div>
-      </section>
-
-    </aside>
-
-    <!-- Panel derecho de visualizaciones -->
-    <section class="lg:col-span-8 flex flex-col gap-5">
-
-      <!-- Gráfica 3D: Superficie y Plano de Corte z = k -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2 px-1">
-          <h3 class="text-sm sm:text-base font-semibold text-white">
-            Vista 3D: Superficie z = g(x, y) y Plano de Nivel z = k
-          </h3>
-          <span class="text-xs text-slate-400">Arrastra para rotar · Rueda para zoom</span>
-        </div>
-        <div id="plot-3d" class="w-full h-[360px] sm:h-[410px] rounded-xl overflow-hidden"></div>
+        <label>Nivel máximo k
+          <input id="k-max" type="number" step="any">
+        </label>
       </div>
+      <p id="k-fixed" class="k-fixed" hidden></p>
+      <p id="k-error" class="error" role="alert"></p>
 
-      <!-- Gráfica 2D: Mapa Topográfico de Curvas de Nivel y Gradiente -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2 px-1">
-          <h3 class="text-sm sm:text-base font-semibold text-white">
-            Mapa Topográfico 2D: Curvas de Nivel, Corte g(x, y) = k y Gradiente ∇g
-          </h3>
-          <div class="flex items-center gap-3 text-xs">
-            <span class="flex items-center gap-1.5 text-amber-300">
-              <span class="w-3 h-0.5 bg-amber-400 inline-block"></span> Curva g(x,y) = k
-            </span>
-            <span class="flex items-center gap-1.5 text-emerald-400">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Punto P(x₀,y₀)
-            </span>
-          </div>
-        </div>
-        <div id="plot-2d" class="w-full h-[360px] sm:h-[410px] rounded-xl overflow-hidden"></div>
+      <div class="slice-controls">
+        <label>Eje fijo
+          <select id="slice-axis">
+            <option value="x">x</option>
+            <option value="y">y</option>
+            <option value="z" selected>z</option>
+          </select>
+        </label>
+        <label>Valor
+          <input id="slice-value" type="range" min="-3" max="3" step="0.05" value="0">
+        </label>
+        <span id="slice-readout" class="readout">0.00</span>
       </div>
+      <p id="slice-caption" class="slice-caption">Mismo f, en el plano z = 0.00.</p>
 
+      <div class="plots">
+        <article class="panel">
+          <h3>Superficie en 3D</h3>
+          <div id="plot-3d" class="plot"></div>
+        </article>
+        <article class="panel">
+          <h3>Corte en 2D</h3>
+          <div id="plot-2d" class="plot"></div>
+        </article>
+      </div>
     </section>
   </main>
 
-  <footer class="bg-slate-900 border-t border-slate-800 px-4 sm:px-6 py-3 text-center text-xs text-slate-400">
-    Proyecto de Cálculo Vectorial (MATG1046) · ESPOL · Juan David Zambrano, Justin Salazar & Alexander Malavé
-  </footer>
-
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@14.4.0/lib/browser/math.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <script>
-    // Presets matemáticos representativos
-    const PRESETS = {
-      topo: {
-        expr: "12*exp(-((x-1)^2+(y-1)^2)/8) - 6*exp(-((x+2)^2+(y+1.5)^2)/6) + 1.5*cos(x)*sin(y)",
-        domain: 5,
-        k: 3.0,
-        x0: 1.5,
-        y0: 1.0
-      },
-      paraboloid: {
-        expr: "(x^2)/2 + (y^2)/2",
-        domain: 4,
-        k: 4.0,
-        x0: 1.5,
-        y0: 1.5
-      },
-      saddle: {
-        expr: "(x^2)/3 - (y^2)/3",
-        domain: 4,
-        k: 1.0,
-        x0: 1.5,
-        y0: 1.0
-      },
-      waves: {
-        expr: "3*sin(x)*cos(y)",
-        domain: 5,
-        k: 1.2,
-        x0: 0.8,
-        y0: 0.5
-      },
-      volcano: {
-        expr: "10*exp(-(x^2+y^2)/7) - 7*exp(-(x^2+y^2)/1.5)",
-        domain: 5,
-        k: 2.5,
-        x0: 1.6,
-        y0: 0.8
-      }
-    };
+    const DOMAIN = 3;
+    const N3 = 45;
+    const N2 = 80;
+    const SURFACE_COUNT = 5;
+    const CONTOUR_COUNT = 12;
+    const ALLOWED_FNS = new Set(["sin", "cos", "sqrt", "exp", "log", "abs"]);
+    const ALLOWED_SYMBOLS = new Set(["x", "y", "z", "pi", "e"]);
+    const ALLOWED_OPS = new Set(["+", "-", "*", "/", "^", "unaryMinus", "unaryPlus", "add", "subtract", "multiply", "divide", "pow"]);
 
-    // Estado global de la aplicación
+    const EXAMPLES = [
+      {
+        id: "sphere",
+        name: "Esfera",
+        formula: "x^2 + y^2 + z^2",
+        desc: "La función del cuaderno: esferas de radio √k.",
+        kMin: 1,
+        kMax: 6
+      },
+      {
+        id: "ellipsoid",
+        name: "Elipsoide",
+        formula: "x^2/4 + y^2 + z^2/9",
+        desc: "Elipsoides alargados en x y en z.",
+        kMin: 0.25,
+        kMax: 1
+      },
+      {
+        id: "hyperboloid",
+        name: "Hiperboloide de una hoja",
+        formula: "x^2 + y^2 - z^2",
+        desc: "Hiperboloides de una hoja para k positivo.",
+        kMin: 0.5,
+        kMax: 4
+      },
+      {
+        id: "cone",
+        name: "Cono",
+        formula: "x^2 + y^2 - z^2",
+        desc: "El cono aparece en k = 0, entre hiperboloides.",
+        kMin: -2,
+        kMax: 2
+      },
+      {
+        id: "paraboloid",
+        name: "Paraboloide hiperbólico",
+        formula: "x^2 - y^2 - z",
+        desc: "Sillas de montar como superficies de nivel.",
+        kMin: -4,
+        kMax: 4
+      }
+    ];
+
     const state = {
-      expr: PRESETS.topo.expr,
-      domain: PRESETS.topo.domain,
-      k: PRESETS.topo.k,
-      x0: PRESETS.topo.x0,
-      y0: PRESETS.topo.y0,
-      showGrad: true,
-      compiledExpr: null,
-      compiledDx: null,
-      compiledDy: null,
-      grid: {
-        x: [],
-        y: [],
-        z: [],
-        zMin: -10,
-        zMax: 15
-      }
+      job: 0,
+      mode: "custom",
+      name: "",
+      desc: "",
+      formula: "",
+      compiled: null,
+      volume: null,
+      volumeFormula: "",
+      customLevels: null
     };
 
-    // Referencias DOM
-    const exprInput = document.getElementById("expr-input");
-    const btnPlot = document.getElementById("btn-plot");
-    const errorBox = document.getElementById("error-box");
-    const domainRange = document.getElementById("domain-range");
-    const domainVal = document.getElementById("domain-val");
-    const kSlider = document.getElementById("k-slider");
-    const kBadge = document.getElementById("k-badge");
-    const kMinLabel = document.getElementById("k-min-label");
-    const kMaxLabel = document.getElementById("k-max-label");
-    const toggleGrad = document.getElementById("toggle-grad");
-    const x0Slider = document.getElementById("x0-slider");
-    const y0Slider = document.getElementById("y0-slider");
-    const x0Val = document.getElementById("x0-val");
-    const y0Val = document.getElementById("y0-val");
+    const $ = (id) => document.getElementById(id);
 
-    // Mostrar/ocultar ayuda
-    document.getElementById("btn-help").addEventListener("click", () => {
-      document.getElementById("help-panel").classList.toggle("hidden");
-    });
+    function showScreen(name) {
+      $("setup").hidden = name !== "setup";
+      $("graphs").hidden = name !== "graphs";
+    }
 
-    // Compilar expresión y derivadas parciales simbólicas con math.js
-    function compileFunction(expressionText) {
+    function normalize(source) {
+      return source.trim().replace(/\*\*/g, "^");
+    }
+
+    function reject(message) {
+      const error = new Error(message);
+      error.userFacing = true;
+      throw error;
+    }
+
+    function validate(node) {
+      if (!node || typeof node.type !== "string") reject("Expresión no permitida.");
+      if (node.type === "ConstantNode") {
+        if (!Number.isFinite(node.value)) reject("Constante no válida.");
+        return;
+      }
+      if (node.type === "SymbolNode") {
+        if (!ALLOWED_SYMBOLS.has(node.name)) reject("Símbolo no permitido: " + node.name + ".");
+        return;
+      }
+      if (node.type === "ParenthesisNode") {
+        validate(node.content);
+        return;
+      }
+      if (node.type === "OperatorNode") {
+        const op = node.fn || node.op;
+        if (!ALLOWED_OPS.has(op) && !ALLOWED_OPS.has(node.op)) {
+          reject("Operador no permitido: " + node.op + ".");
+        }
+        node.args.forEach(validate);
+        return;
+      }
+      if (node.type === "FunctionNode") {
+        const name = node.fn && node.fn.name ? node.fn.name : String(node.fn);
+        if (!ALLOWED_FNS.has(name)) reject("Función no permitida: " + name + ".");
+        if (node.args.length !== 1) reject(name + " admite un solo argumento.");
+        node.args.forEach(validate);
+        return;
+      }
+      reject("Expresión no permitida.");
+    }
+
+    function compileFormula(source) {
+      const formula = normalize(source);
+      if (!formula) reject("Escribe una fórmula.");
+      let node;
       try {
-        const node = math.parse(expressionText);
-        const compiled = node.compile();
-        // Prueba rápida de evaluación
-        const testVal = compiled.evaluate({ x: 0.5, y: 0.5 });
-        if (typeof testVal !== "number" || Number.isNaN(testVal)) {
-          throw new Error("La expresión no devuelve un número real válido.");
-        }
-
-        const dxNode = math.derivative(node, "x");
-        const dyNode = math.derivative(node, "y");
-
-        state.compiledExpr = compiled;
-        state.compiledDx = dxNode.compile();
-        state.compiledDy = dyNode.compile();
-        state.expr = expressionText;
-
-        errorBox.classList.add("hidden");
-        return true;
-      } catch (err) {
-        errorBox.textContent = "Error en la fórmula: " + err.message;
-        errorBox.classList.remove("hidden");
-        return false;
+        node = math.parse(formula);
+      } catch (error) {
+        reject("No se pudo leer la fórmula. Revisa paréntesis y operadores.");
       }
+      if (Array.isArray(node)) reject("Escribe una sola fórmula.");
+      validate(node);
+      return { formula, compiled: node.compile() };
     }
 
-    // Evaluar malla 2D para la superficie y curvas de nivel
-    function computeGrid() {
-      const N = 55;
-      const L = state.domain;
-      const step = (2 * L) / (N - 1);
+    function evaluateAt(compiled, x, y, z) {
+      const value = compiled.evaluate({ x, y, z });
+      if (typeof value === "number") return Number.isFinite(value) ? value : NaN;
+      return NaN;
+    }
 
-      const xArr = [];
-      const yArr = [];
-      for (let i = 0; i < N; i++) {
-        xArr.push(-L + i * step);
-        yArr.push(-L + i * step);
-      }
+    function linspace(count) {
+      const step = (2 * DOMAIN) / (count - 1);
+      const values = new Array(count);
+      for (let i = 0; i < count; i += 1) values[i] = -DOMAIN + step * i;
+      return values;
+    }
 
-      const zMatrix = [];
-      let zMin = Infinity;
-      let zMax = -Infinity;
-
-      for (let j = 0; j < N; j++) {
-        const row = [];
-        for (let i = 0; i < N; i++) {
-          let val = 0;
-          try {
-            val = state.compiledExpr.evaluate({ x: xArr[i], y: yArr[j] });
-            if (!Number.isFinite(val)) val = 0;
-          } catch {
-            val = 0;
+    function buildVolume(compiled) {
+      const axes = linspace(N3);
+      const count = N3 * N3 * N3;
+      const x = new Array(count);
+      const y = new Array(count);
+      const z = new Array(count);
+      const value = new Array(count);
+      let p = 0;
+      for (let i = 0; i < N3; i += 1) {
+        for (let j = 0; j < N3; j += 1) {
+          for (let k = 0; k < N3; k += 1) {
+            x[p] = axes[i];
+            y[p] = axes[j];
+            z[p] = axes[k];
+            value[p] = evaluateAt(compiled, axes[i], axes[j], axes[k]);
+            p += 1;
           }
-          if (val < zMin) zMin = val;
-          if (val > zMax) zMax = val;
-          row.push(val);
-        }
-        zMatrix.push(row);
-      }
-
-      // Evitar rango nulo si la función es constante
-      if (Math.abs(zMax - zMin) < 1e-6) {
-        zMin -= 1;
-        zMax += 1;
-      }
-
-      state.grid = { x: xArr, y: yArr, z: zMatrix, zMin, zMax };
-
-      // Ajustar rango del slider k al rango real de la superficie
-      kSlider.min = zMin.toFixed(2);
-      kSlider.max = zMax.toFixed(2);
-      kSlider.step = ((zMax - zMin) / 120).toFixed(3);
-      kMinLabel.textContent = zMin.toFixed(1);
-      kMaxLabel.textContent = zMax.toFixed(1);
-
-      if (state.k < zMin || state.k > zMax) {
-        state.k = (zMin + zMax) / 2;
-      }
-      kSlider.value = state.k;
-      kBadge.textContent = `k = ${Number(state.k).toFixed(2)}`;
-
-      // Ajustar sliders del punto (x0, y0) al dominio [-L, L]
-      x0Slider.min = -L;
-      x0Slider.max = L;
-      y0Slider.min = -L;
-      y0Slider.max = L;
-      state.x0 = Math.max(-L, Math.min(L, state.x0));
-      state.y0 = Math.max(-L, Math.min(L, state.y0));
-      x0Slider.value = state.x0;
-      y0Slider.value = state.y0;
-      x0Val.textContent = Number(state.x0).toFixed(2);
-      y0Val.textContent = Number(state.y0).toFixed(2);
-    }
-
-    // Calcular y actualizar el inspector numérico del punto (x0, y0)
-    function updatePointInspector() {
-      const x0 = Number(state.x0);
-      const y0 = Number(state.y0);
-      let z0 = 0, gx = 0, gy = 0;
-
-      try {
-        z0 = state.compiledExpr.evaluate({ x: x0, y: y0 });
-        gx = state.compiledDx.evaluate({ x: x0, y: y0 });
-        gy = state.compiledDy.evaluate({ x: x0, y: y0 });
-      } catch (e) {
-        console.warn(e);
-      }
-
-      const mag = Math.hypot(gx, gy);
-
-      document.getElementById("res-z0").textContent = z0.toFixed(3);
-      document.getElementById("res-gx").textContent = gx.toFixed(3);
-      document.getElementById("res-gy").textContent = gy.toFixed(3);
-      document.getElementById("res-grad").textContent = `(${gx.toFixed(2)}, ${gy.toFixed(2)})`;
-      document.getElementById("res-mag").textContent = mag.toFixed(3);
-
-      return { x0, y0, z0, gx, gy, mag };
-    }
-
-    // Generar segmentos de flechas para el campo gradiente 2D en Plotly
-    function buildGradientTraces() {
-      if (!state.showGrad) return [];
-
-      const L = state.domain;
-      const gridCount = 11;
-      const step = (2 * L) / (gridCount - 1);
-
-      const arrowX = [];
-      const arrowY = [];
-      const arrowLen = step * 0.42;
-
-      for (let j = 0; j < gridCount; j++) {
-        for (let i = 0; i < gridCount; i++) {
-          const px = -L + i * step;
-          const py = -L + j * step;
-          let gx = 0, gy = 0;
-          try {
-            gx = state.compiledDx.evaluate({ x: px, y: py });
-            gy = state.compiledDy.evaluate({ x: px, y: py });
-          } catch {
-            continue;
-          }
-          const mag = Math.hypot(gx, gy);
-          if (!Number.isFinite(mag) || mag < 1e-6) continue;
-
-          // Normalizamos longitud visual manteniendo dirección exacta del gradiente
-          const ux = (gx / mag) * arrowLen;
-          const uy = (gy / mag) * arrowLen;
-          const ex = px + ux;
-          const ey = py + uy;
-
-          // Cabeza de flecha
-          const angle = Math.atan2(uy, ux);
-          const headLen = arrowLen * 0.32;
-          const a1 = angle + Math.PI * 0.82;
-          const a2 = angle - Math.PI * 0.82;
-
-          arrowX.push(px, ex, null, ex, ex + headLen * Math.cos(a1), null, ex, ex + headLen * Math.cos(a2), null);
-          arrowY.push(py, ey, null, ey, ey + headLen * Math.sin(a1), null, ey, ey + headLen * Math.sin(a2), null);
         }
       }
-
-      return [{
-        type: "scatter",
-        mode: "lines",
-        x: arrowX,
-        y: arrowY,
-        line: { color: "rgba(248, 113, 113, 0.82)", width: 1.4 },
-        hoverinfo: "skip",
-        name: "Campo ∇g"
-      }];
+      return { x, y, z, value };
     }
 
-    // Renderizar ambas gráficas (3D y 2D)
-    function renderPlots() {
-      const { x, y, z } = state.grid;
-      const kVal = Number(state.k);
-      const pt = updatePointInspector();
+    function quantile(sorted, p) {
+      const index = (sorted.length - 1) * p;
+      const low = Math.floor(index);
+      const high = Math.ceil(index);
+      if (low === high) return sorted[low];
+      return sorted[low] * (high - index) + sorted[high] * (index - low);
+    }
 
-      // Plano horizontal z = k para la vista 3D
-      const zPlane = y.map(() => x.map(() => kVal));
+    function levelsFromValues(values) {
+      const finite = [];
+      for (let i = 0; i < values.length; i += 1) {
+        if (Number.isFinite(values[i])) finite.push(values[i]);
+      }
+      if (finite.length < 2) reject("La función no da valores finitos en [−3, 3].");
+      finite.sort((a, b) => a - b);
+      let min = quantile(finite, 0.2);
+      let max = quantile(finite, 0.8);
+      if (!(max > min)) {
+        const pad = Math.max(Math.abs(min) * 0.1, 0.5);
+        min -= pad;
+        max += pad;
+      }
+      return {
+        min: Math.round(min * 1000) / 1000,
+        max: Math.round(max * 1000) / 1000
+      };
+    }
 
-      const data3D = [
-        {
-          type: "surface",
-          x: x,
-          y: y,
-          z: z,
-          colorscale: "Viridis",
-          showscale: true,
-          colorbar: {
-            title: { text: "z = g(x,y)", font: { color: "#cbd5e1", size: 11 } },
-            tickfont: { color: "#94a3b8", size: 10 },
-            thickness: 14
-          },
-          contours: {
-            z: {
-              show: true,
-              usecolormap: true,
-              highlightcolor: "#ffffff",
-              project: { z: false }
-            }
-          },
-          name: "Superficie g(x,y)"
+    function currentLevels() {
+      if (state.mode === "example") {
+        const example = EXAMPLES.find((item) => item.formula === state.formula && item.name === state.name);
+        return { min: example.kMin, max: example.kMax };
+      }
+      return {
+        min: Number($("k-min").value),
+        max: Number($("k-max").value)
+      };
+    }
+
+    function plotHeight() {
+      return window.innerWidth < 860 ? 420 : 520;
+    }
+
+    function draw3d() {
+      const levels = currentLevels();
+      const trace = {
+        type: "isosurface",
+        x: state.volume.x,
+        y: state.volume.y,
+        z: state.volume.z,
+        value: state.volume.value,
+        isomin: levels.min,
+        isomax: levels.max,
+        surface: { count: SURFACE_COUNT, fill: 0.85 },
+        caps: {
+          x: { show: false },
+          y: { show: false },
+          z: { show: false }
         },
-        {
-          type: "surface",
-          x: x,
-          y: y,
-          z: zPlane,
-          opacity: 0.45,
-          showscale: false,
-          colorscale: [[0, "#f59e0b"], [1, "#f59e0b"]],
-          hoverinfo: "skip",
-          name: `Plano z = ${kVal.toFixed(2)}`
-        },
-        {
-          type: "scatter3d",
-          mode: "markers",
-          x: [pt.x0],
-          y: [pt.y0],
-          z: [pt.z0],
-          marker: { size: 5, color: "#34d399", line: { color: "#064e3b", width: 1 } },
-          name: "Punto P(x₀,y₀,z₀)"
-        }
-      ];
-
-      const layout3D = {
-        paper_bgcolor: "#0f172a",
-        plot_bgcolor: "#0f172a",
-        margin: { l: 0, r: 0, t: 10, b: 0 },
-        showlegend: false,
+        colorscale: "Viridis",
+        opacity: 0.6,
+        colorbar: { title: { text: "k" } },
+        hovertemplate: "x=%{x:.2f}<br>y=%{y:.2f}<br>z=%{z:.2f}<br>f=%{value:.2f}<extra></extra>"
+      };
+      const layout = {
+        height: plotHeight(),
+        margin: { l: 0, r: 0, b: 0, t: 8 },
+        paper_bgcolor: "#fffdf8",
         scene: {
-          xaxis: { title: "x", color: "#94a3b8", gridcolor: "#1e293b", zerolinecolor: "#334155" },
-          yaxis: { title: "y", color: "#94a3b8", gridcolor: "#1e293b", zerolinecolor: "#334155" },
-          zaxis: { title: "z", color: "#94a3b8", gridcolor: "#1e293b", zerolinecolor: "#334155" },
-          camera: { eye: { x: 1.55, y: 1.55, z: 1.15 } }
+          xaxis: { title: "x" },
+          yaxis: { title: "y" },
+          zaxis: { title: "z" },
+          aspectmode: "cube",
+          bgcolor: "#fffdf8"
         }
       };
+      Plotly.newPlot("plot-3d", [trace], layout, { responsive: true, displayModeBar: false });
+    }
 
-      Plotly.react("plot-3d", data3D, layout3D, { responsive: true, displayModeBar: false });
+    function sliceAxes(axis, fixed) {
+      const grid = linspace(N2);
+      if (axis === "x") return { horizontal: grid, vertical: grid, at: (h, v) => [fixed, h, v], hTitle: "y", vTitle: "z" };
+      if (axis === "y") return { horizontal: grid, vertical: grid, at: (h, v) => [h, fixed, v], hTitle: "x", vTitle: "z" };
+      return { horizontal: grid, vertical: grid, at: (h, v) => [h, v, fixed], hTitle: "x", vTitle: "y" };
+    }
 
-      // Trazas 2D: Mapa topográfico + curva de nivel destacada g(x,y) = k + gradiente + punto P
-      const data2D = [
-        {
-          type: "contour",
-          x: x,
-          y: y,
-          z: z,
-          colorscale: "Viridis",
-          ncontours: 18,
-          contours: {
-            coloring: "heatmap",
-            showlabels: true,
-            labelfont: { size: 10, color: "#f8fafc" }
-          },
-          line: { color: "rgba(15, 23, 42, 0.55)", width: 1 },
-          colorbar: {
-            title: { text: "Nivel", font: { color: "#cbd5e1", size: 11 } },
-            tickfont: { color: "#94a3b8", size: 10 },
-            thickness: 14
-          },
-          name: "Curvas de nivel"
+    function draw2d() {
+      const axis = $("slice-axis").value;
+      const fixed = Number($("slice-value").value);
+      const plane = sliceAxes(axis, fixed);
+      const z = plane.vertical.map((v) => plane.horizontal.map((h) => {
+        const [x, y, zz] = plane.at(h, v);
+        return evaluateAt(state.compiled, x, y, zz);
+      }));
+      const text = fixed.toFixed(2);
+      $("slice-readout").textContent = text;
+      $("slice-caption").textContent = "Mismo f, en el plano " + axis + " = " + text + ".";
+      const trace = {
+        type: "contour",
+        x: plane.horizontal,
+        y: plane.vertical,
+        z,
+        colorscale: "Viridis",
+        ncontours: CONTOUR_COUNT,
+        contours: {
+          coloring: "heatmap",
+          showlabels: true,
+          labelfont: { size: 11, color: "#102018" }
         },
-        // Curva de nivel exacta g(x, y) = k resaltada en ámbar
-        {
-          type: "contour",
-          x: x,
-          y: y,
-          z: z,
-          showscale: false,
-          contours: {
-            type: "constraint",
-            operation: "=",
-            value: kVal
-          },
-          line: { color: "#fbbf24", width: 3.5 },
-          name: `g(x,y) = ${kVal.toFixed(2)}`
-        },
-        ...buildGradientTraces()
-      ];
-
-      // Vector gradiente en el punto inspector P(x0, y0)
-      if (pt.mag > 1e-6) {
-        const L = state.domain;
-        const scaleVec = (L * 0.22) / Math.max(pt.mag, 1);
-        const vx = pt.x0 + pt.gx * scaleVec;
-        const vy = pt.y0 + pt.gy * scaleVec;
-
-        data2D.push({
-          type: "scatter",
-          mode: "lines+markers",
-          x: [pt.x0, vx],
-          y: [pt.y0, vy],
-          line: { color: "#34d399", width: 3 },
-          marker: { size: [9, 6], color: ["#34d399", "#6ee7b7"] },
-          name: "∇g(x₀,y₀)"
-        });
-      } else {
-        data2D.push({
-          type: "scatter",
-          mode: "markers",
-          x: [pt.x0],
-          y: [pt.y0],
-          marker: { size: 9, color: "#34d399" },
-          name: "P(x₀,y₀)"
-        });
-      }
-
-      const layout2D = {
-        paper_bgcolor: "#0f172a",
-        plot_bgcolor: "#0f172a",
-        margin: { l: 45, r: 15, t: 15, b: 40 },
-        showlegend: false,
-        xaxis: {
-          title: { text: "x", font: { color: "#94a3b8", size: 12 } },
-          tickfont: { color: "#94a3b8", size: 11 },
-          gridcolor: "#1e293b",
-          zerolinecolor: "#475569",
-          scaleanchor: "y"
-        },
-        yaxis: {
-          title: { text: "y", font: { color: "#94a3b8", size: 12 } },
-          tickfont: { color: "#94a3b8", size: 11 },
-          gridcolor: "#1e293b",
-          zerolinecolor: "#475569"
-        }
+        colorbar: { title: { text: "f" } },
+        hovertemplate: plane.hTitle + "=%{x:.2f}<br>" + plane.vTitle + "=%{y:.2f}<br>f=%{z:.2f}<extra></extra>",
+        connectgaps: false
       };
-
-      Plotly.react("plot-2d", data2D, layout2D, { responsive: true, displayModeBar: false });
+      const layout = {
+        height: plotHeight(),
+        margin: { l: 48, r: 12, b: 48, t: 8 },
+        paper_bgcolor: "#fffdf8",
+        plot_bgcolor: "#fffdf8",
+        xaxis: { title: plane.hTitle, range: [-DOMAIN, DOMAIN] },
+        yaxis: { title: plane.vTitle, range: [-DOMAIN, DOMAIN], scaleanchor: "x", scaleratio: 1 }
+      };
+      Plotly.newPlot("plot-2d", [trace], layout, { responsive: true, displayModeBar: false });
     }
 
-    // Flujo completo al cambiar ecuación o dominio
-    function updateAll() {
-      if (compileFunction(exprInput.value.trim())) {
-        computeGrid();
-        renderPlots();
-      }
-    }
-
-    // Eventos de botones predefinidos
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.getAttribute("data-preset");
-        const p = PRESETS[key];
-        if (!p) return;
-
-        // Actualizar estilos activos de botones
-        document.querySelectorAll(".preset-btn").forEach((b) => {
-          b.className = "preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-left cursor-pointer" + (b.getAttribute("data-preset") === "volcano" ? " col-span-2" : "");
-        });
-        btn.className = "preset-btn px-3 py-2 text-xs font-medium rounded-xl bg-blue-600 text-white border border-blue-500 transition text-left cursor-pointer" + (key === "volcano" ? " col-span-2" : "");
-
-        exprInput.value = p.expr;
-        state.domain = p.domain;
-        domainRange.value = p.domain;
-        domainVal.textContent = `[-${p.domain}, ${p.domain}]`;
-        state.k = p.k;
-        state.x0 = p.x0;
-        state.y0 = p.y0;
-
-        updateAll();
+    function paint() {
+      return new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
       });
-    });
+    }
 
-    // Evento botón Graficar y tecla Enter en el input
-    btnPlot.addEventListener("click", updateAll);
-    exprInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") updateAll();
-    });
+    function messageOf(error) {
+      if (error && error.userFacing) return error.message;
+      return "No se pudo calcular la función.";
+    }
 
-    // Cambio de dominio [-L, L]
-    domainRange.addEventListener("input", () => {
-      state.domain = Number(domainRange.value);
-      domainVal.textContent = `[-${state.domain}, ${state.domain}]`;
-      computeGrid();
-      renderPlots();
-    });
+    function applyLevels(levels, editable) {
+      $("k-controls").hidden = !editable;
+      $("k-fixed").hidden = editable;
+      $("k-error").textContent = "";
+      if (editable) {
+        $("k-min").value = String(levels.min);
+        $("k-max").value = String(levels.max);
+      } else {
+        $("k-fixed").textContent = "Niveles de k = " + levels.min + " a k = " + levels.max + ".";
+      }
+    }
 
-    // Cambio del nivel k en tiempo real
-    kSlider.addEventListener("input", () => {
-      state.k = Number(kSlider.value);
-      kBadge.textContent = `k = ${state.k.toFixed(2)}`;
-      renderPlots();
-    });
+    async function openGraphs() {
+      const job = ++state.job;
+      $("graph-name").textContent = state.name;
+      $("graph-desc").textContent = state.desc;
+      $("graph-formula").textContent = "f(x, y, z) = " + state.formula;
+      $("slice-axis").value = "z";
+      $("slice-value").value = "0";
+      $("slice-readout").textContent = "0.00";
+      $("slice-caption").textContent = "Mismo f, en el plano z = 0.00.";
+      showScreen("graphs");
+      $("status").textContent = "Calculando…";
+      await paint();
+      if (job !== state.job) return;
 
-    // Mostrar/ocultar campo gradiente
-    toggleGrad.addEventListener("change", () => {
-      state.showGrad = toggleGrad.checked;
-      renderPlots();
-    });
+      try {
+        if (state.volumeFormula !== state.formula) {
+          state.volume = buildVolume(state.compiled);
+          state.volumeFormula = state.formula;
+        }
+        if (job !== state.job) return;
+        let levels;
+        if (state.mode === "custom") {
+          const saved = state.customLevels;
+          levels = saved && saved.formula === state.formula
+            ? { min: saved.min, max: saved.max }
+            : levelsFromValues(state.volume.value);
+          state.customLevels = { formula: state.formula, min: levels.min, max: levels.max };
+          applyLevels(levels, true);
+        } else {
+          const example = EXAMPLES.find((item) => item.name === state.name);
+          levels = { min: example.kMin, max: example.kMax };
+          applyLevels(levels, false);
+        }
+        draw3d();
+        draw2d();
+        if (job === state.job) $("status").textContent = "";
+      } catch (error) {
+        if (job !== state.job) return;
+        showScreen("setup");
+        $("formula-error").textContent = messageOf(error);
+        $("status").textContent = "";
+      }
+    }
 
-    // Cambio del punto inspector (x0, y0)
-    x0Slider.addEventListener("input", () => {
-      state.x0 = Number(x0Slider.value);
-      x0Val.textContent = state.x0.toFixed(2);
-      renderPlots();
-    });
+    function selectExample(example) {
+      document.querySelectorAll(".example").forEach((button) => {
+        const selected = button.dataset.id === example.id;
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-pressed", selected ? "true" : "false");
+      });
+      let compiled;
+      try {
+        compiled = compileFormula(example.formula);
+      } catch (error) {
+        $("formula-error").textContent = messageOf(error);
+        return;
+      }
+      state.mode = "example";
+      state.name = example.name;
+      state.desc = example.desc;
+      state.formula = compiled.formula;
+      state.compiled = compiled.compiled;
+      $("formula-error").textContent = "";
+      openGraphs();
+    }
 
-    y0Slider.addEventListener("input", () => {
-      state.y0 = Number(y0Slider.value);
-      y0Val.textContent = state.y0.toFixed(2);
-      renderPlots();
-    });
+    function renderExamples() {
+      const root = $("examples");
+      EXAMPLES.forEach((example) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "example";
+        button.dataset.id = example.id;
+        button.setAttribute("aria-pressed", "false");
+        const name = document.createElement("strong");
+        name.textContent = example.name;
+        const code = document.createElement("code");
+        code.textContent = example.formula;
+        const desc = document.createElement("p");
+        desc.textContent = example.desc;
+        button.append(name, document.createTextNode(" "), code, desc);
+        button.addEventListener("click", () => selectExample(example));
+        root.append(button);
+      });
+    }
 
-    // Inicialización al cargar la página
-    window.addEventListener("load", () => {
-      updateAll();
+    function readCustomLevels() {
+      const min = Number($("k-min").value);
+      const max = Number($("k-max").value);
+      if (!Number.isFinite(min) || !Number.isFinite(max) || !(min < max)) {
+        $("k-error").textContent = "El nivel mínimo tiene que ser menor que el máximo.";
+        return null;
+      }
+      $("k-error").textContent = "";
+      state.customLevels = { formula: state.formula, min, max };
+      return { min, max };
+    }
+
+    function init() {
+      renderExamples();
+
+      $("custom-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        try {
+          const compiled = compileFormula($("formula").value);
+          state.mode = "custom";
+          state.name = "Tu función";
+          state.desc = "Superficies de nivel de la fórmula que escribiste.";
+          state.formula = compiled.formula;
+          state.compiled = compiled.compiled;
+          $("formula-error").textContent = "";
+          document.querySelectorAll(".example").forEach((button) => {
+            button.classList.remove("selected");
+            button.setAttribute("aria-pressed", "false");
+          });
+          openGraphs();
+        } catch (error) {
+          $("formula-error").textContent = messageOf(error);
+        }
+      });
+
+      $("back").addEventListener("click", () => {
+        state.job += 1;
+        $("status").textContent = "";
+        showScreen("setup");
+      });
+
+      $("slice-axis").addEventListener("change", () => {
+        if (state.compiled) draw2d();
+      });
+      $("slice-value").addEventListener("input", () => {
+        if (state.compiled) draw2d();
+      });
+
+      let kTimer = 0;
+      function onKChange() {
+        window.clearTimeout(kTimer);
+        kTimer = window.setTimeout(() => {
+          if (state.mode !== "custom" || !state.volume) return;
+          const levels = readCustomLevels();
+          if (!levels) return;
+          Plotly.restyle("plot-3d", { isomin: [levels.min], isomax: [levels.max] });
+        }, 200);
+      }
+      $("k-min").addEventListener("input", onKChange);
+      $("k-max").addEventListener("input", onKChange);
+
+      window.addEventListener("resize", () => {
+        if ($("graphs").hidden) return;
+        Plotly.Plots.resize("plot-3d");
+        Plotly.Plots.resize("plot-2d");
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!window.math || !window.Plotly) {
+        $("boot-error").hidden = false;
+        $("setup").hidden = true;
+        return;
+      }
+      init();
     });
   </script>
 </body>
