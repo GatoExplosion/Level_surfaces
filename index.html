@@ -6,16 +6,24 @@
   <title>Superficies de nivel</title>
   <style>
     :root {
-      --bg: #f3f0e8;
-      --ink: #1c2430;
-      --muted: #5c6570;
-      --card: #fffdf8;
-      --line: #e2dccf;
-      --accent: #1f6b54;
-      --accent-dark: #174f3e;
-      --accent-soft: #e7f3ee;
-      --danger: #8c2f2f;
-      --shadow: 0 10px 30px rgba(28, 36, 48, 0.06);
+      --bg: #efeae0;
+      --bg-grad: radial-gradient(circle at 12% 8%, #f8f4eb 0%, var(--bg) 52%, #e6dfd1 100%);
+      --ink: #16202a;
+      --muted: #52606d;
+      --card: #fcfaf4;
+      --card-alt: #f4efe4;
+      --line: #dcd4c3;
+      --line-strong: #c7bca6;
+      --accent: #0f6b5b;
+      --accent-dark: #094d41;
+      --accent-soft: #e3f2ee;
+      --warm: #b45309;
+      --warm-soft: #fef3c7;
+      --danger: #9f2a2a;
+      --danger-soft: #fdecec;
+      --ring: rgba(15, 107, 91, 0.28);
+      --shadow: 0 12px 28px rgba(22, 32, 42, 0.06);
+      --shadow-sm: 0 4px 12px rgba(22, 32, 42, 0.05);
     }
 
     * { box-sizing: border-box; }
@@ -25,34 +33,39 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
+      background: var(--bg-grad);
       color: var(--ink);
-      font: 1.05rem/1.5 "Segoe UI", system-ui, sans-serif;
+      font: 1.02rem/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
     }
 
     main {
-      width: min(1120px, calc(100% - 2rem));
+      width: min(1160px, calc(100% - 2rem));
       margin: 0 auto;
-      padding: 1.5rem 0 3rem;
+      padding: 1.6rem 0 3.2rem;
     }
 
     h1, h2, h3, p { margin-top: 0; }
 
     h1 {
       margin-bottom: 0.35rem;
-      font-size: 2rem;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
       letter-spacing: -0.03em;
+      line-height: 1.12;
     }
 
-    h2 { font-size: 1.25rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.24rem; letter-spacing: -0.02em; margin-bottom: 0.65rem; }
 
-    h3 { margin-bottom: 0.35rem; font-size: 1.05rem; }
+    h3 { margin-bottom: 0.45rem; font-size: 1.04rem; letter-spacing: -0.01em; }
 
     .lede, .hint, .card p, .k-fixed, .slice-caption {
       color: var(--muted);
     }
 
-    .lede { max-width: 40rem; margin-bottom: 1.5rem; }
+    .lede {
+      max-width: 46rem;
+      margin-bottom: 1.5rem;
+      font-size: 1.04rem;
+    }
 
     .setup {
       display: grid;
@@ -64,23 +77,25 @@
       border: 1px solid var(--line);
       border-radius: 18px;
       box-shadow: var(--shadow);
-      padding: 1.25rem;
+      padding: 1.25rem 1.35rem;
     }
 
     label {
       display: block;
       font-weight: 600;
       margin-bottom: 0.4rem;
+      font-size: 0.96rem;
     }
 
-    input[type="text"], input[type="number"], select {
+    input[type="text"], input[type="number"], input[type="url"], select {
       width: 100%;
-      padding: 0.75rem 0.85rem;
-      border: 1px solid var(--line);
+      padding: 0.72rem 0.85rem;
+      border: 1px solid var(--line-strong);
       border-radius: 12px;
       background: #fff;
       color: var(--ink);
       font: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     input[type="text"] {
@@ -93,22 +108,22 @@
 
     .keyboard-toggle {
       position: absolute;
-      right: 0.55rem;
+      right: 0.5rem;
       top: 50%;
-      width: 2.25rem;
-      min-height: 2.25rem;
+      width: 2.3rem;
+      min-height: 2.3rem;
       padding: 0;
       transform: translateY(-50%);
       border: 1px solid var(--line);
       border-radius: 9px;
-      background: #fff;
-      color: var(--accent);
+      background: var(--card-alt);
+      color: var(--accent-dark);
       font-size: 1.1rem;
       line-height: 1;
     }
 
     .formula-editor input {
-      padding-right: 3.25rem;
+      padding-right: 3.2rem;
     }
 
     .math-keyboard {
@@ -116,73 +131,68 @@
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 0.45rem;
       margin-top: 0.75rem;
-      padding: 0.65rem;
+      padding: 0.7rem;
       border: 1px solid var(--line);
       border-radius: 14px;
-      background: #f8f6ef;
-      box-shadow: 0 6px 18px rgba(28, 36, 48, 0.08);
+      background: var(--card-alt);
+      box-shadow: var(--shadow-sm);
     }
-
-    .math-keyboard[hidden] { display: none; }
 
     .math-key {
       min-width: 0;
-      min-height: 2.75rem;
-      border: 1px solid #d8d1c2;
+      min-height: 2.7rem;
+      border: 1px solid var(--line-strong);
       border-radius: 9px;
       background: #fff;
       color: var(--ink);
       font-family: Consolas, "Cascadia Mono", monospace;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 650;
-      box-shadow: 0 2px 0 #ddd6c8;
+      box-shadow: 0 2px 0 var(--line);
     }
 
     .math-key:hover {
       border-color: var(--accent);
       background: var(--accent-soft);
+      color: var(--accent-dark);
     }
 
-    .math-key.operator {
-      background: #edf2ee;
-    }
+    .math-key.operator { background: #e8f0ed; }
+    .math-key.action { background: #e4ddd0; font-family: "Segoe UI", system-ui, sans-serif; }
+    .math-key.delete-key { color: var(--danger); }
 
-    .math-key.action {
-      background: #e8e4da;
-      font-family: "Segoe UI", system-ui, sans-serif;
-    }
-
-    .math-key.delete-key {
-      color: var(--danger);
-    }
-
-<<<<<<< HEAD
     input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
-=======
-    input:focus-visible, select:focus-visible, button:focus-visible {
->>>>>>> 8ab45f6e8b04b0c562b670126b5728e9f2f16625
-      outline: 3px solid rgba(31, 107, 84, 0.35);
+      outline: 3px solid var(--ring);
       outline-offset: 2px;
+      border-color: var(--accent);
     }
 
-    .hint { margin: 0.55rem 0 0.9rem; font-size: 0.95rem; }
+    .hint { margin: 0.55rem 0 0.85rem; font-size: 0.92rem; }
 
     .error {
-      min-height: 1.4em;
-      margin: 0.4rem 0 0.8rem;
+      min-height: 1.3em;
+      margin: 0.35rem 0 0.75rem;
       color: var(--danger);
       font-weight: 600;
+      font-size: 0.94rem;
     }
 
     button, .example {
       font: inherit;
       cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
     }
+
+    button:active, .example:active { transform: translateY(1px); }
 
     .primary, .ghost {
       min-height: 2.75rem;
       border-radius: 999px;
-      padding: 0.65rem 1.2rem;
+      padding: 0.65rem 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
     }
 
     .primary {
@@ -190,22 +200,27 @@
       background: var(--accent);
       color: #fff;
       font-weight: 650;
+      box-shadow: 0 6px 16px rgba(15, 107, 91, 0.2);
     }
 
     .primary:hover { background: var(--accent-dark); }
 
     .ghost {
-      border: 1px solid var(--line);
-      background: var(--card);
+      border: 1px solid var(--line-strong);
+      background: #fff;
       color: var(--ink);
       font-weight: 600;
     }
 
-    .ghost:hover { border-color: var(--accent); }
+    .ghost:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
 
     .examples {
       display: grid;
-      gap: 0.75rem;
+      gap: 0.7rem;
     }
 
     .example {
@@ -214,17 +229,23 @@
       border: 1px solid var(--line);
       border-radius: 14px;
       background: #fff;
-      padding: 0.9rem 1rem;
+      padding: 0.85rem 1rem;
     }
 
-    .example strong { display: block; }
+    .example:hover {
+      border-color: var(--accent);
+      background: #f8fbfa;
+    }
+
+    .example strong { display: inline; color: var(--ink); }
 
     .example code, .formula {
       font-family: Consolas, "Cascadia Mono", monospace;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
+      color: var(--accent-dark);
     }
 
-    .example p { margin: 0.35rem 0 0; }
+    .example p { margin: 0.3rem 0 0; font-size: 0.92rem; }
 
     .example.selected {
       border-color: var(--accent);
@@ -234,26 +255,33 @@
     .graph-bar {
       position: sticky;
       top: 0;
-      z-index: 2;
+      z-index: 5;
       display: flex;
       gap: 1rem;
       align-items: center;
-      margin: 0 -0.25rem 1rem;
-      padding: 0.75rem 0.25rem;
-      background: rgba(243, 240, 232, 0.94);
+      margin: 0 -0.25rem 1.1rem;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(252, 250, 244, 0.92);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-sm);
     }
 
-    .graph-bar h2 { margin-bottom: 0.15rem; }
+    .graph-bar h2 { margin-bottom: 0.1rem; }
 
-    .formula {
-      margin: 0;
-      word-break: break-word;
-    }
+    .formula { margin: 0; word-break: break-word; }
 
     .status {
-      margin: 0 0 0.8rem;
+      margin: 0 0 0.85rem;
       font-weight: 650;
       color: var(--accent-dark);
+    }
+
+    .inspector-grid {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.15rem;
     }
 
     .k-row, .slice-controls {
@@ -261,67 +289,61 @@
       flex-wrap: wrap;
       gap: 0.9rem 1.25rem;
       align-items: end;
-      margin-bottom: 1rem;
+      margin-bottom: 0.85rem;
     }
 
     .k-row label, .slice-controls label { margin: 0; }
-
     .k-row input[type="number"] { width: 8.5rem; }
 
     .range-controls {
       display: grid;
-      gap: 0.75rem;
-      margin: 1rem 0;
+      gap: 0.7rem;
+      margin: 0.85rem 0;
     }
 
     .axis-range {
       display: grid;
-      grid-template-columns: minmax(3rem, 0.3fr) repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: 2.2rem repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
       align-items: end;
     }
 
+    .axis-range strong { color: var(--accent-dark); padding-bottom: 0.65rem; }
     .axis-range label { margin: 0; }
-
     .axis-range input[type="number"], #mesh-density { width: 100%; }
-
-    .range-controls h3 { margin-bottom: 0; }
 
     .mesh-controls {
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
       align-items: end;
-      margin-top: 1rem;
+      margin-top: 0.85rem;
     }
 
     .mesh-controls label { margin: 0; }
-
-    .mesh-controls .primary { align-self: end; }
 
     .gradient-controls, .comparison-controls {
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
       align-items: end;
-      margin-top: 0.75rem;
+      margin-top: 0.65rem;
     }
 
     .gradient-controls label, .comparison-controls label { margin: 0; }
+    .gradient-controls input[type="number"], .comparison-controls input[type="number"] { width: 7.5rem; }
 
-    .gradient-controls input[type="number"], .comparison-controls input[type="number"] {
-      width: 8rem;
-    }
-
-    .level-mode {
-      margin: 0.75rem 0;
-    }
+    .level-mode { margin: 0.35rem 0 0.9rem; }
 
     .level-mode label {
-      display: flex;
-      gap: 0.5rem;
+      display: inline-flex;
+      gap: 0.55rem;
       align-items: center;
       margin: 0;
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
     }
 
     .level-mode input { accent-color: var(--accent); }
@@ -329,71 +351,89 @@
     .level-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem 1rem;
-      margin-top: 0.5rem;
+      gap: 0.55rem 1rem;
+      margin-top: 0.55rem;
     }
 
     .legend-item {
       display: inline-flex;
-      gap: 0.4rem;
+      gap: 0.45rem;
       align-items: center;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--card-alt);
+      border: 1px solid var(--line);
+      font-size: 0.9rem;
+      font-weight: 600;
     }
 
     .legend-swatch {
-      width: 0.9rem;
-      height: 0.9rem;
+      width: 0.75rem;
+      height: 0.75rem;
       border-radius: 50%;
     }
 
     .surface-empty {
       margin: 0 0 1rem;
       padding: 0.85rem 1rem;
-      border: 1px solid #d5b86b;
+      border: 1px solid #e3be62;
       border-radius: 12px;
-      background: #fff7dc;
-      color: #5d4917;
+      background: var(--warm-soft);
+      color: #6b4407;
       font-weight: 650;
     }
 
     .graph-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.65rem;
+      gap: 0.6rem;
       align-items: center;
       margin: 0 0 1rem;
     }
 
-    .graph-actions .ghost { font-size: 0.95rem; }
-
+    .graph-actions .ghost { font-size: 0.93rem; }
     .share-url { flex: 1 1 100%; }
 
-    .project-links {
+    .slice-toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem 1rem;
-      align-items: center;
-      margin-top: 1.5rem;
-      padding: 1rem 1.25rem;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 0.95rem;
+      gap: 0.85rem 1.25rem;
+      align-items: end;
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      background: var(--card-alt);
+      border: 1px solid var(--line);
+      margin-bottom: 0.85rem;
     }
 
-    .project-links strong { color: var(--ink); }
-
-    .project-links a { color: var(--accent-dark); }
-
-    .slice-controls select { width: auto; min-width: 5rem; }
+    .slice-toolbar label { margin: 0; }
+    .slice-toolbar select { width: auto; min-width: 5.5rem; }
 
     input[type="range"] {
-      width: min(280px, 70vw);
+      width: min(260px, 68vw);
       accent-color: var(--accent);
     }
 
     .readout {
-      min-width: 3.5rem;
+      display: inline-block;
+      min-width: 3.8rem;
+      padding: 0.28rem 0.55rem;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      text-align: center;
       font-variant-numeric: tabular-nums;
-      font-weight: 650;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .plot-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
     }
 
     .plots {
@@ -402,13 +442,33 @@
     }
 
     .plot {
-      min-height: 420px;
+      min-height: 440px;
+      border-radius: 12px;
+      overflow: hidden;
     }
 
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      align-items: center;
+      margin-top: 1.6rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .project-links strong { color: var(--ink); }
+    .project-links a { color: var(--accent-dark); font-weight: 600; }
+
     .boot {
-      padding: 1rem 1.1rem;
-      border-radius: 14px;
-      background: #f8e8e4;
+      padding: 1.1rem 1.25rem;
+      border-radius: 16px;
+      border: 1px solid #e6b8b8;
+      background: var(--danger-soft);
       color: var(--danger);
       font-weight: 600;
     }
@@ -416,8 +476,9 @@
     .boot p { margin-bottom: 0.75rem; }
 
     @media (min-width: 860px) {
-      .setup { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
-      .plots { grid-template-columns: 1fr 1fr; }
+      .setup { grid-template-columns: 0.92fr 1.08fr; align-items: start; }
+      .inspector-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+      .plots { grid-template-columns: 1.05fr 0.95fr; }
     }
   </style>
 </head>
@@ -443,12 +504,8 @@
           <button id="keyboard-toggle" class="keyboard-toggle" type="button" aria-label="Ocultar teclado matemático" aria-controls="math-keyboard" aria-expanded="true">⌨</button>
         </div>
         <div id="math-keyboard" class="math-keyboard" role="group" aria-label="Teclado matemático"></div>
-<<<<<<< HEAD
         <p class="hint">Puedes usar x, y, z, pi, e, +, −, *, /, ^ o **, paréntesis y sin, cos, sqrt, exp, log, ln, abs. ^ y ** son equivalentes: la potencia se agrupa de derecha a izquierda (2^3^2 = 2^(3^2)).</p>
         <p class="hint keyboard-hint">Atajos: Ctrl+Enter para calcular; Esc para cerrar el teclado o volver desde las gráficas.</p>
-=======
-        <p class="hint">Puedes usar x, y, z, + − * / ^ **, paréntesis, y sin, cos, sqrt, exp, log, abs.</p>
->>>>>>> 8ab45f6e8b04b0c562b670126b5728e9f2f16625
         <p id="formula-error" class="error" role="alert"></p>
         <button class="primary" type="submit" aria-keyshortcuts="Control+Enter">Ver gráficas</button>
       </form>
@@ -464,7 +521,7 @@
         <button id="back" class="ghost" type="button">Volver</button>
         <div>
           <h2 id="graph-name"></h2>
-          <p id="graph-desc" class="hint"></p>
+          <p id="graph-desc" class="hint" style="margin-bottom:0.2rem;"></p>
           <p id="graph-formula" class="formula"></p>
         </div>
       </div>
@@ -474,52 +531,73 @@
         <button id="export-2d" class="ghost" type="button" aria-label="Descargar el corte 2D como imagen PNG">Descargar corte 2D (PNG)</button>
         <button id="copy-share-link" class="ghost" type="button" aria-label="Copiar un enlace a esta vista">Copiar enlace de esta vista</button>
         <input id="share-url" class="share-url" type="url" readonly aria-label="Enlace compartible" hidden>
-        <p id="share-status" class="hint" role="status" aria-live="polite"></p>
+        <p id="share-status" class="hint" style="margin:0;" role="status" aria-live="polite"></p>
       </div>
 
       <p id="status" class="status" aria-live="polite"></p>
 
-      <section class="panel" aria-labelledby="range-title">
-        <h3 id="range-title">Rango y resolución</h3>
-        <div class="range-controls">
-          <div class="axis-range">
-            <strong>x</strong>
-            <label>Límite mínimo
-              <input id="x-min" type="number" step="any" value="-3" aria-label="Límite mínimo de x">
-            </label>
-            <label>Límite máximo
-              <input id="x-max" type="number" step="any" value="3" aria-label="Límite máximo de x">
-            </label>
+      <div class="inspector-grid">
+        <section class="panel" aria-labelledby="range-title">
+          <h3 id="range-title">Rango y resolución</h3>
+          <div class="range-controls">
+            <div class="axis-range">
+              <strong>x</strong>
+              <label>Límite mínimo
+                <input id="x-min" type="number" step="any" value="-3" aria-label="Límite mínimo de x">
+              </label>
+              <label>Límite máximo
+                <input id="x-max" type="number" step="any" value="3" aria-label="Límite máximo de x">
+              </label>
+            </div>
+            <div class="axis-range">
+              <strong>y</strong>
+              <label>Límite mínimo
+                <input id="y-min" type="number" step="any" value="-3" aria-label="Límite mínimo de y">
+              </label>
+              <label>Límite máximo
+                <input id="y-max" type="number" step="any" value="3" aria-label="Límite máximo de y">
+              </label>
+            </div>
+            <div class="axis-range">
+              <strong>z</strong>
+              <label>Límite mínimo
+                <input id="z-min" type="number" step="any" value="-3" aria-label="Límite mínimo de z">
+              </label>
+              <label>Límite máximo
+                <input id="z-max" type="number" step="any" value="3" aria-label="Límite máximo de z">
+              </label>
+            </div>
           </div>
-          <div class="axis-range">
-            <strong>y</strong>
-            <label>Límite mínimo
-              <input id="y-min" type="number" step="any" value="-3" aria-label="Límite mínimo de y">
+          <div class="mesh-controls">
+            <label for="mesh-density">Puntos por eje (malla 3D)
+              <input id="mesh-density" type="number" min="12" max="60" step="1" value="45">
             </label>
-            <label>Límite máximo
-              <input id="y-max" type="number" step="any" value="3" aria-label="Límite máximo de y">
-            </label>
+            <button id="laptop-preset" class="ghost" type="button">Modo laptop / GPU integrada</button>
+            <button id="apply-range" class="primary" type="button">Aplicar</button>
           </div>
-          <div class="axis-range">
-            <strong>z</strong>
-            <label>Límite mínimo
-              <input id="z-min" type="number" step="any" value="-3" aria-label="Límite mínimo de z">
+          <p class="hint">Más puntos mejoran el detalle, pero consumen más memoria y GPU. La malla 3D permite de 12 a 60 puntos por eje.</p>
+          <p id="range-error" class="error" role="alert"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="gradient-title">
+          <h3 id="gradient-title">Gradiente y vector normal</h3>
+          <p class="hint">El gradiente en P es normal a la superficie de nivel que pasa por P. En el corte 2D se marca su proyección si cae cerca del plano.</p>
+          <div class="gradient-controls">
+            <label for="gradient-x">Punto x
+              <input id="gradient-x" type="number" step="any" value="1">
             </label>
-            <label>Límite máximo
-              <input id="z-max" type="number" step="any" value="3" aria-label="Límite máximo de z">
+            <label for="gradient-y">Punto y
+              <input id="gradient-y" type="number" step="any" value="0">
             </label>
+            <label for="gradient-z">Punto z
+              <input id="gradient-z" type="number" step="any" value="0">
+            </label>
+            <button id="center-on-p" class="ghost" type="button">Cortar en P</button>
           </div>
-        </div>
-        <div class="mesh-controls">
-          <label for="mesh-density">Puntos por eje (malla 3D)
-            <input id="mesh-density" type="number" min="12" max="60" step="1" value="45">
-          </label>
-          <button id="laptop-preset" class="ghost" type="button">Modo laptop / GPU integrada</button>
-          <button id="apply-range" class="primary" type="button">Aplicar rango y resolución</button>
-        </div>
-        <p class="hint">Más puntos mejoran el detalle, pero consumen más memoria y GPU. La malla 3D permite de 12 a 60 puntos por eje.</p>
-        <p id="range-error" class="error" role="alert"></p>
-      </section>
+          <p id="gradient-result" class="status" style="margin-top:0.75rem;" aria-live="polite"></p>
+          <p id="gradient-error" class="error" role="alert"></p>
+        </section>
+      </div>
 
       <div id="k-controls" class="k-row">
         <label>Nivel mínimo k
@@ -538,7 +616,7 @@
           Comparar niveles superpuestos
         </label>
       </div>
-      <section id="compare-controls" class="panel" aria-labelledby="compare-title" hidden>
+      <section id="compare-controls" class="panel" style="margin-bottom:1.1rem;" aria-labelledby="compare-title" hidden>
         <h3 id="compare-title">Valores de k para comparar</h3>
         <div class="comparison-controls">
           <label for="compare-count">Niveles
@@ -562,48 +640,41 @@
         <div id="compare-legend" class="level-legend" aria-live="polite"></div>
       </section>
 
-      <section class="panel" aria-labelledby="gradient-title">
-        <h3 id="gradient-title">Gradiente y vector normal</h3>
-        <p class="hint">El gradiente en P es normal a la superficie de nivel que pasa por P. El vector mostrado se calcula simbólicamente.</p>
-        <div class="gradient-controls">
-          <label for="gradient-x">Punto x
-            <input id="gradient-x" type="number" step="any" value="1">
-          </label>
-          <label for="gradient-y">Punto y
-            <input id="gradient-y" type="number" step="any" value="0">
-          </label>
-          <label for="gradient-z">Punto z
-            <input id="gradient-z" type="number" step="any" value="0">
-          </label>
-        </div>
-        <p id="gradient-result" class="status" aria-live="polite"></p>
-        <p id="gradient-error" class="error" role="alert"></p>
-      </section>
-
       <p id="surface-empty" class="surface-empty" role="status" hidden></p>
-
-      <div class="slice-controls">
-        <label>Eje fijo
-          <select id="slice-axis">
-            <option value="x">x</option>
-            <option value="y">y</option>
-            <option value="z" selected>z</option>
-          </select>
-        </label>
-        <label>Valor
-          <input id="slice-value" type="range" min="-3" max="3" step="0.05" value="0" aria-label="Coordenada fija del corte 2D">
-        </label>
-        <span id="slice-readout" class="readout">0.00</span>
-      </div>
-      <p id="slice-caption" class="slice-caption">Mismo f, en el plano z = 0.00.</p>
 
       <div class="plots">
         <article class="panel">
-          <h3>Superficie en 3D</h3>
+          <div class="plot-header">
+            <h3>Superficie en 3D</h3>
+          </div>
           <div id="plot-3d" class="plot" role="region" aria-label="Gráfica 3D de la superficie de nivel"></div>
         </article>
+
         <article class="panel">
-          <h3>Corte en 2D</h3>
+          <div class="plot-header">
+            <h3>Corte y curvas de nivel en 2D</h3>
+          </div>
+          <div class="slice-toolbar">
+            <label>Eje fijo
+              <select id="slice-axis">
+                <option value="x">x</option>
+                <option value="y">y</option>
+                <option value="z" selected>z</option>
+              </select>
+            </label>
+            <label>Valor
+              <input id="slice-value" type="range" min="-3" max="3" step="0.05" value="0" aria-label="Coordenada fija del corte 2D">
+            </label>
+            <span id="slice-readout" class="readout">0.00</span>
+            <label>Estilo 2D
+              <select id="slice-style" aria-label="Estilo visual del corte 2D">
+                <option value="hybrid" selected>Mapa + curvas</option>
+                <option value="lines">Solo curvas</option>
+                <option value="heatmap">Solo mapa</option>
+              </select>
+            </label>
+          </div>
+          <p id="slice-caption" class="slice-caption">Curvas de nivel k = f en el plano z = 0.00.</p>
           <div id="plot-2d" class="plot" role="region" aria-label="Gráfica 2D de curvas de nivel"></div>
         </article>
       </div>
@@ -622,74 +693,24 @@
   <script>
     const DEFAULT_RANGE = { min: -3, max: 3 };
     const DEFAULT_N3 = 45;
-    const N2 = 80;
+    const N2 = 110;
     const LAPTOP_N3 = 24;
-    const LAPTOP_N2 = 40;
+    const LAPTOP_N2 = 64;
     const SURFACE_COUNT = 5;
-    const CONTOUR_COUNT = 12;
+    const CONTOUR_COUNT = 16;
     const ALLOWED_FNS = new Set(["sin", "cos", "sqrt", "exp", "log", "ln", "abs"]);
     const ALLOWED_SYMBOLS = new Set(["x", "y", "z", "pi", "e"]);
     const ALLOWED_OPS = new Set(["+", "-", "*", "/", "^", "unaryMinus", "unaryPlus", "add", "subtract", "multiply", "divide", "pow"]);
+    const COMPARE_COLORS = ["#1d4ed8", "#dc2626", "#059669"];
 
     const EXAMPLES = [
-      {
-        id: "sphere",
-        name: "Esfera",
-        formula: "x^2 + y^2 + z^2",
-        desc: "Observa cómo k > 0 fija el radio y k = 0 colapsa la esfera al origen.",
-        kMin: 1,
-        kMax: 6
-      },
-      {
-        id: "ellipsoid",
-        name: "Elipsoide",
-        formula: "x^2/4 + y^2 + z^2/9",
-        desc: "Compara los semiejes: los denominadores estiran la superficie en x y z.",
-        kMin: 0.25,
-        kMax: 1
-      },
-      {
-        id: "elliptic-paraboloid",
-        name: "Paraboloide elíptico",
-        formula: "x^2 + y^2 - z",
-        desc: "Observa las secciones parabólicas y cómo k desplaza el vértice.",
-        kMin: -2,
-        kMax: 3
-      },
-      {
-        id: "hyperboloid",
-        name: "Hiperboloide de una hoja",
-        formula: "x^2 + y^2 - z^2",
-        desc: "Para k > 0 aparece una sola pieza conectada alrededor del eje z.",
-        kMin: 0.5,
-        kMax: 4
-      },
-      {
-        id: "two-sheet-hyperboloid",
-        name: "Hiperboloide de dos hojas",
-        formula: "x^2 + y^2 - z^2",
-        desc: "Para k < 0 aparecen dos piezas separadas, una a cada lado del plano xy.",
-        kMin: -4,
-        kMax: -0.5,
-        gradientPoint: { x: 0, y: 0, z: 2 }
-      },
-      {
-        id: "cone",
-        name: "Cono",
-        formula: "x^2 + y^2 - z^2",
-        desc: "En k = 0 aparece el cono, transición entre los hiperboloides de una y dos hojas.",
-        kMin: -0.5,
-        kMax: 0.5,
-        gradientPoint: { x: 1, y: 0, z: 1 }
-      },
-      {
-        id: "saddle",
-        name: "Silla de montar",
-        formula: "x^2 - y^2 - z",
-        desc: "Observa curvatura opuesta en las direcciones x e y.",
-        kMin: -4,
-        kMax: 4
-      }
+      { id: "sphere", name: "Esfera", formula: "x^2 + y^2 + z^2", desc: "Observa cómo k > 0 fija el radio y k = 0 colapsa la esfera al origen.", kMin: 1, kMax: 6 },
+      { id: "ellipsoid", name: "Elipsoide", formula: "x^2/4 + y^2 + z^2/9", desc: "Compara los semiejes: los denominadores estiran la superficie en x y z.", kMin: 0.25, kMax: 1 },
+      { id: "elliptic-paraboloid", name: "Paraboloide elíptico", formula: "x^2 + y^2 - z", desc: "Observa las secciones parabólicas y cómo k desplaza el vértice.", kMin: -2, kMax: 3 },
+      { id: "hyperboloid", name: "Hiperboloide de una hoja", formula: "x^2 + y^2 - z^2", desc: "Para k > 0 aparece una sola pieza conectada alrededor del eje z.", kMin: 0.5, kMax: 4 },
+      { id: "two-sheet-hyperboloid", name: "Hiperboloide de dos hojas", formula: "x^2 + y^2 - z^2", desc: "Para k < 0 aparecen dos piezas separadas, una a cada lado del plano xy.", kMin: -4, kMax: -0.5, gradientPoint: { x: 0, y: 0, z: 2 } },
+      { id: "cone", name: "Cono", formula: "x^2 + y^2 - z^2", desc: "En k = 0 aparece el cono, transición entre los hiperboloides de una y dos hojas.", kMin: -0.5, kMax: 0.5, gradientPoint: { x: 1, y: 0, z: 1 } },
+      { id: "saddle", name: "Silla de montar", formula: "x^2 - y^2 - z", desc: "Observa curvatura opuesta en las direcciones x e y.", kMin: -4, kMax: 4 }
     ];
 
     const state = {
@@ -884,7 +905,7 @@
     }
 
     function plotHeight() {
-      return window.innerWidth < 860 ? 420 : 520;
+      return window.innerWidth < 860 ? 430 : 540;
     }
 
     function finiteValueBounds() {
@@ -947,7 +968,6 @@
     }
 
     function renderComparisonLegend(values) {
-      const colors = ["#2563a6", "#d34b45", "#23845b"];
       const root = $("compare-legend");
       root.replaceChildren();
       values.forEach((value, index) => {
@@ -955,7 +975,7 @@
         item.className = "legend-item";
         const swatch = document.createElement("span");
         swatch.className = "legend-swatch";
-        swatch.style.backgroundColor = colors[index];
+        swatch.style.backgroundColor = COMPARE_COLORS[index];
         const label = document.createElement("span");
         label.textContent = "k = " + value;
         item.append(swatch, label);
@@ -963,7 +983,7 @@
       });
     }
 
-    function updateSurfaceStatus(levels, comparisonLevels, comparisonAvailability, rangeAvailable) {
+    function updateSurfaceStatus(comparisonLevels, comparisonAvailability, rangeAvailable) {
       const message = $("surface-empty");
       if (comparisonLevels) {
         const missing = comparisonLevels.filter((level, index) => !comparisonAvailability[index]);
@@ -989,20 +1009,40 @@
     function gradientTrace() {
       if (!state.gradientData) return null;
       const { point, vector } = state.gradientData;
-      const magnitude = Math.hypot(vector.x, vector.y, vector.z);
-      if (!(magnitude > 0) || !Number.isFinite(magnitude)) return null;
-      return {
-        type: "cone",
-        x: [point.x], y: [point.y], z: [point.z],
-        u: [vector.x / magnitude], v: [vector.y / magnitude], w: [vector.z / magnitude],
-        anchor: "tail",
-        sizemode: "scaled",
-        sizeref: 0.7,
-        colorscale: [[0, "#c0392b"], [1, "#c0392b"]],
-        showscale: false,
-        name: "Dirección del gradiente",
-        hovertemplate: "Dirección de ∇f en P<extra></extra>"
-      };
+      const mag = Math.hypot(vector.x, vector.y, vector.z);
+      if (!(mag > 0) || !Number.isFinite(mag)) return null;
+
+      const span = Math.max(
+        state.ranges.x.max - state.ranges.x.min,
+        state.ranges.y.max - state.ranges.y.min,
+        state.ranges.z.max - state.ranges.z.min
+      );
+      const ux = vector.x / mag;
+      const uy = vector.y / mag;
+      const uz = vector.z / mag;
+
+      return [
+        {
+          type: "scatter3d",
+          mode: "markers",
+          x: [point.x], y: [point.y], z: [point.z],
+          marker: { size: 5, color: "#111827", line: { color: "#fff", width: 1.5 } },
+          name: "Punto P",
+          hovertemplate: "P=(%{x:.2f}, %{y:.2f}, %{z:.2f})<extra></extra>"
+        },
+        {
+          type: "cone",
+          x: [point.x], y: [point.y], z: [point.z],
+          u: [ux], v: [uy], w: [uz],
+          anchor: "tail",
+          sizemode: "absolute",
+          sizeref: Math.max(0.45, span * 0.14),
+          colorscale: [[0, "#dc2626"], [1, "#dc2626"]],
+          showscale: false,
+          name: "∇f(P)",
+          hovertemplate: "∇f unitario=(%{u:.2f}, %{v:.2f}, %{w:.2f})<extra></extra>"
+        }
+      ];
     }
 
     function draw3d() {
@@ -1010,28 +1050,34 @@
       const comparisonLevels = comparison ? readComparisonLevels() : null;
       if (comparison && !comparisonLevels) return;
       const levels = currentLevels();
-      const colors = ["#2563a6", "#d34b45", "#23845b"];
       const traces = [];
       const comparisonAvailability = comparison ? comparisonLevels.map(levelInVolume) : null;
       const rangeAvailable = comparison ? false : rangeInVolume(levels.min, levels.max);
+
+      const lighting = {
+        ambient: 0.58,
+        diffuse: 0.78,
+        specular: 0.35,
+        roughness: 0.42,
+        fresnel: 0.18
+      };
+
       if (comparison) {
         renderComparisonLegend(comparisonLevels);
-        comparisonLevels.forEach((level, index) => {
-          if (!comparisonAvailability[index]) return;
+        comparisonLevels.forEach((level, idx) => {
+          if (!comparisonAvailability[idx]) return;
           const epsilon = Math.max(1, Math.abs(level)) * 1e-7;
-          const color = colors[index];
+          const color = COMPARE_COLORS[idx];
           traces.push({
             type: "isosurface",
-            x: state.volume.x,
-            y: state.volume.y,
-            z: state.volume.z,
-            value: state.volume.value,
-            isomin: level - epsilon,
-            isomax: level + epsilon,
-            surface: { count: 1, fill: 0.9 },
+            x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value,
+            isomin: level - epsilon, isomax: level + epsilon,
+            surface: { count: 1, fill: 0.95 },
             caps: { x: { show: false }, y: { show: false }, z: { show: false } },
             colorscale: [[0, color], [1, color]],
-            opacity: 0.38,
+            opacity: 0.44,
+            lighting,
+            lightposition: { x: 120, y: 160, z: 220 },
             showscale: false,
             name: "k = " + level,
             hovertemplate: "k=" + level + "<br>x=%{x:.2f}<br>y=%{y:.2f}<br>z=%{z:.2f}<extra></extra>"
@@ -1042,38 +1088,51 @@
         if (rangeAvailable) {
           traces.push({
             type: "isosurface",
-            x: state.volume.x,
-            y: state.volume.y,
-            z: state.volume.z,
-            value: state.volume.value,
-            isomin: levels.min,
-            isomax: levels.max,
-            surface: { count: SURFACE_COUNT, fill: 0.85 },
-            caps: {
-              x: { show: false },
-              y: { show: false },
-              z: { show: false }
-            },
-            colorscale: "Viridis",
-            opacity: 0.6,
-            colorbar: { title: { text: "k" } },
-            hovertemplate: "x=%{x:.2f}<br>y=%{y:.2f}<br>z=%{z:.2f}<br>k=f=%{value:.2f}<extra></extra>"
+            x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value,
+            isomin: levels.min, isomax: levels.max,
+            surface: { count: SURFACE_COUNT, fill: 0.9 },
+            caps: { x: { show: false }, y: { show: false }, z: { show: false } },
+            colorscale: "Cividis",
+            opacity: 0.68,
+            lighting,
+            lightposition: { x: 120, y: 160, z: 220 },
+            colorbar: { title: { text: "k" }, thickness: 14, outlinewidth: 0 },
+            hovertemplate: "x=%{x:.2f} · y=%{y:.2f} · z=%{z:.2f} · k=%{value:.3f}<extra></extra>"
           });
         }
       }
-      const vectorTrace = gradientTrace();
-      if (vectorTrace) traces.push(vectorTrace);
-      updateSurfaceStatus(levels, comparisonLevels, comparisonAvailability, rangeAvailable);
+
+      const gTraces = gradientTrace();
+      if (gTraces) traces.push(...gTraces);
+      updateSurfaceStatus(comparisonLevels, comparisonAvailability, rangeAvailable);
+
+      const axisStyle = (title) => ({
+        title,
+        gridcolor: "rgba(22, 32, 42, 0.14)",
+        zerolinecolor: "rgba(15, 107, 91, 0.45)",
+        showbackground: true,
+        backgroundcolor: "rgba(244, 239, 228, 0.45)"
+      });
+
       const layout = {
         height: plotHeight(),
-        margin: { l: 0, r: 0, b: 0, t: 8 },
-        paper_bgcolor: "#fffdf8",
+        margin: { l: 0, r: 0, b: 0, t: 6 },
+        paper_bgcolor: "#fcfaf4",
+        hovermode: "closest",
+        legend: {
+          x: 0.02, y: 0.98,
+          bgcolor: "rgba(252, 250, 244, 0.85)",
+          bordercolor: "#dcd4c3",
+          borderwidth: 1,
+          font: { size: 11 }
+        },
         scene: {
-          xaxis: { title: "x" },
-          yaxis: { title: "y" },
-          zaxis: { title: "z" },
+          xaxis: axisStyle("x"),
+          yaxis: axisStyle("y"),
+          zaxis: axisStyle("z"),
           aspectmode: "cube",
-          bgcolor: "#fffdf8"
+          bgcolor: "#fcfaf4",
+          camera: { eye: { x: 1.55, y: 1.55, z: 1.15 } }
         },
         uirevision: "level-surface"
       };
@@ -1101,40 +1160,111 @@
     function draw2d() {
       const axis = $("slice-axis").value;
       const fixed = Number($("slice-value").value);
+      const style = $("slice-style").value;
       const plane = sliceAxes(axis, fixed);
+
       const z = plane.vertical.map((v) => plane.horizontal.map((h) => {
         const [x, y, zz] = plane.at(h, v);
         return evaluateAt(state.compiled, x, y, zz);
       }));
+
       const text = fixed.toFixed(2);
       $("slice-readout").textContent = text;
-      $("slice-caption").textContent = "Curvas de nivel k = f en el plano " + axis + " = " + text + ". Etiquetas y barra de color indican k.";
-      const trace = {
+      $("slice-caption").textContent = `Plano ${axis} = ${text} · Ejes: ${plane.hTitle} (horizontal) vs ${plane.vTitle} (vertical) · Curvas de f(x, y, z) = k.`;
+
+      const showHeatmap = style === "hybrid" || style === "heatmap";
+      const showLines = style === "hybrid" || style === "lines";
+
+      const contourTrace = {
         type: "contour",
         x: plane.horizontal,
         y: plane.vertical,
         z,
-        colorscale: "Viridis",
+        colorscale: [
+          [0.0, "#1d4ed8"],
+          [0.25, "#0891b2"],
+          [0.5, "#f8fafc"],
+          [0.75, "#d97706"],
+          [1.0, "#b91c1c"]
+        ],
+        zmid: 0,
         ncontours: CONTOUR_COUNT,
         contours: {
-          coloring: "heatmap",
-          showlabels: true,
-          showlines: true,
-          labelfont: { size: 11, color: "#102018" }
+          coloring: showHeatmap ? "heatmap" : "lines",
+          showlabels: showLines,
+          showlines: showLines,
+          labelfont: { size: 11, color: "#0f172a" }
         },
-        colorbar: { title: { text: "k = f" } },
-        hovertemplate: plane.hTitle + "=%{x:.2f}<br>" + plane.vTitle + "=%{y:.2f}<br>k=f=%{z:.2f}<extra></extra>",
+        line: { width: showLines ? 1.5 : 0, color: "rgba(15, 23, 42, 0.55)" },
+        colorbar: { title: { text: "k" }, thickness: 14, len: 0.92 },
+        hovertemplate: `${plane.hTitle}=%{x:.2f} · ${plane.vTitle}=%{y:.2f} · k=%{z:.3f}<extra></extra>`,
         connectgaps: false
       };
+
+      const traces = [contourTrace];
+
+      const flat = z.flat().filter(Number.isFinite);
+      if (flat.length && Math.min(...flat) < 0 && Math.max(...flat) > 0) {
+        traces.push({
+          type: "contour",
+          x: plane.horizontal,
+          y: plane.vertical,
+          z,
+          showscale: false,
+          contours: { type: "levels", start: 0, end: 0, size: 1, coloring: "none" },
+          line: { color: "#0f6b5b", width: 3, dash: "dash" },
+          hoverinfo: "skip",
+          name: "k = 0"
+        });
+      }
+
+      if (state.gradientData) {
+        const { point, vector } = state.gradientData;
+        const planeCoord = axis === "x" ? point.x : axis === "y" ? point.y : point.z;
+        const tol = Math.max(0.15, (state.ranges[axis].max - state.ranges[axis].min) * 0.04);
+        if (Math.abs(planeCoord - fixed) <= tol) {
+          const px = axis === "x" ? point.y : point.x;
+          const py = axis === "z" ? point.y : point.z;
+          const gx = axis === "x" ? vector.y : vector.x;
+          const gy = axis === "z" ? vector.y : vector.z;
+          const gMag = Math.hypot(gx, gy);
+
+          traces.push({
+            type: "scatter",
+            mode: "markers+text",
+            x: [px], y: [py],
+            text: ["P"], textposition: "top right",
+            marker: { size: 10, color: "#dc2626", line: { color: "#fff", width: 2 } },
+            name: "Punto P"
+          });
+
+          if (gMag > 0 && Number.isFinite(gMag)) {
+            const span = Math.min(
+              state.ranges[plane.hAxis].max - state.ranges[plane.hAxis].min,
+              state.ranges[plane.vAxis].max - state.ranges[plane.vAxis].min
+            ) * 0.14;
+            traces.push({
+              type: "scatter",
+              mode: "lines",
+              x: [px, px + (gx / gMag) * span],
+              y: [py, py + (gy / gMag) * span],
+              line: { color: "#dc2626", width: 3 },
+              name: "Proyección ∇f"
+            });
+          }
+        }
+      }
+
       const layout = {
         height: plotHeight(),
-        margin: { l: 48, r: 12, b: 48, t: 8 },
-        paper_bgcolor: "#fffdf8",
-        plot_bgcolor: "#fffdf8",
-        xaxis: { title: plane.hTitle, range: [state.ranges[plane.hAxis].min, state.ranges[plane.hAxis].max] },
-        yaxis: { title: plane.vTitle, range: [state.ranges[plane.vAxis].min, state.ranges[plane.vAxis].max], scaleanchor: "x", scaleratio: 1 }
+        margin: { l: 52, r: 16, b: 50, t: 10 },
+        paper_bgcolor: "#fcfaf4",
+        plot_bgcolor: "#fff",
+        xaxis: { title: plane.hTitle, range: [state.ranges[plane.hAxis].min, state.ranges[plane.hAxis].max], gridcolor: "rgba(15,23,42,0.12)" },
+        yaxis: { title: plane.vTitle, range: [state.ranges[plane.vAxis].min, state.ranges[plane.vAxis].max], scaleanchor: "x", scaleratio: 1, gridcolor: "rgba(15,23,42,0.12)" },
+        showlegend: false
       };
-      Plotly.newPlot("plot-2d", [trace], layout, { responsive: true, displayModeBar: false });
+      Plotly.newPlot("plot-2d", traces, layout, { responsive: true, displayModeBar: false });
     }
 
     function paint() {
@@ -1255,10 +1385,10 @@
         }
         state.gradientData = { point, vector, value };
         const magnitude = Math.hypot(vector.x, vector.y, vector.z);
-        const result = "P = (" + formatNumber(point.x) + ", " + formatNumber(point.y) + ", " + formatNumber(point.z) + "), f(P) = " + formatNumber(value) + "; ∇f(P) = (" + formatNumber(vector.x) + ", " + formatNumber(vector.y) + ", " + formatNumber(vector.z) + ").";
+        const base = `f(P) = ${formatNumber(value)} · ∇f(P) = (${formatNumber(vector.x)}, ${formatNumber(vector.y)}, ${formatNumber(vector.z)}) · ||∇f|| = ${formatNumber(magnitude)}`;
         $("gradient-result").textContent = magnitude > 0
-          ? result + " Normal unitario: (" + formatNumber(vector.x / magnitude) + ", " + formatNumber(vector.y / magnitude) + ", " + formatNumber(vector.z / magnitude) + ")."
-          : result + " El gradiente es cero; no determina una dirección normal única.";
+          ? `${base} · u = (${formatNumber(vector.x / magnitude)}, ${formatNumber(vector.y / magnitude)}, ${formatNumber(vector.z / magnitude)})`
+          : `${base} · El gradiente es cero; no determina una dirección normal única.`;
       } catch (error) {
         $("gradient-result").textContent = "";
         $("gradient-error").textContent = "No se pudo evaluar el gradiente en P: " + error.message;
@@ -1318,8 +1448,7 @@
       $("slice-value").value = pendingShare ? String(pendingShare.value) : "0";
       setSliceBounds();
       setGradientBounds();
-      $("slice-readout").textContent = "0.00";
-      $("slice-caption").textContent = "Mismo f, en el plano z = 0.00.";
+      $("slice-readout").textContent = Number($("slice-value").value).toFixed(2);
       setMathKeyboard(false);
       showScreen("graphs");
       $("status").textContent = "Calculando…";
@@ -1410,12 +1539,12 @@
         button.dataset.id = example.id;
         button.setAttribute("aria-pressed", "false");
         const name = document.createElement("strong");
-        name.textContent = example.name;
+        name.textContent = example.name + " · ";
         const code = document.createElement("code");
         code.textContent = example.formula;
         const desc = document.createElement("p");
         desc.textContent = example.desc;
-        button.append(name, document.createTextNode(" "), code, desc);
+        button.append(name, code, desc);
         button.addEventListener("click", () => selectExample(example));
         root.append(button);
       });
@@ -1425,7 +1554,6 @@
       $("math-keyboard").hidden = !open;
       $("keyboard-toggle").setAttribute("aria-expanded", open ? "true" : "false");
       $("keyboard-toggle").setAttribute("aria-label", open ? "Ocultar teclado matemático" : "Abrir teclado matemático");
-      $("keyboard-toggle").textContent = open ? "⌨" : "⌨";
     }
 
     function insertInFormula(text) {
@@ -1705,14 +1833,25 @@
         setSliceBounds();
         if (state.compiled) draw2d();
       });
+      $("slice-style").addEventListener("change", () => {
+        if (state.compiled) draw2d();
+      });
       let sliceTimer = 0;
       $("slice-value").addEventListener("input", () => {
+        $("slice-readout").textContent = Number($("slice-value").value).toFixed(2);
         if (!state.compiled || window.matchMedia("(max-width: 859px)").matches) return;
         window.clearTimeout(sliceTimer);
-        sliceTimer = window.setTimeout(() => draw2d(), 120);
+        sliceTimer = window.setTimeout(() => draw2d(), 90);
       });
       $("slice-value").addEventListener("change", () => {
         window.clearTimeout(sliceTimer);
+        if (state.compiled) draw2d();
+      });
+
+      $("center-on-p").addEventListener("click", () => {
+        const axis = $("slice-axis").value;
+        $("slice-value").value = $("gradient-" + axis).value;
+        setSliceBounds();
         if (state.compiled) draw2d();
       });
 
@@ -1734,6 +1873,7 @@
           if (!state.compiled) return;
           updateGradient();
           draw3d();
+          draw2d();
         });
       });
 
@@ -1745,7 +1885,7 @@
           const levels = readCustomLevels();
           if (!levels) return;
           draw3d();
-        }, 200);
+        }, 180);
       }
       $("k-min").addEventListener("input", onKChange);
       $("k-max").addEventListener("input", onKChange);
