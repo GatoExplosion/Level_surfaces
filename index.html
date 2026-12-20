@@ -87,6 +87,75 @@
       font-family: Consolas, "Cascadia Mono", monospace;
     }
 
+    .formula-editor {
+      position: relative;
+    }
+
+    .keyboard-toggle {
+      position: absolute;
+      right: 0.55rem;
+      top: 50%;
+      width: 2.25rem;
+      min-height: 2.25rem;
+      padding: 0;
+      transform: translateY(-50%);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--accent);
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .formula-editor input {
+      padding-right: 3.25rem;
+    }
+
+    .math-keyboard {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+      padding: 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f8f6ef;
+      box-shadow: 0 6px 18px rgba(28, 36, 48, 0.08);
+    }
+
+    .math-keyboard[hidden] { display: none; }
+
+    .math-key {
+      min-width: 0;
+      min-height: 2.75rem;
+      border: 1px solid #d8d1c2;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 1rem;
+      font-weight: 650;
+      box-shadow: 0 2px 0 #ddd6c8;
+    }
+
+    .math-key:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .math-key.operator {
+      background: #edf2ee;
+    }
+
+    .math-key.action {
+      background: #e8e4da;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    .math-key.delete-key {
+      color: var(--danger);
+    }
+
     input:focus-visible, select:focus-visible, button:focus-visible {
       outline: 3px solid rgba(31, 107, 84, 0.35);
       outline-offset: 2px;
@@ -246,7 +315,11 @@
       <form id="custom-form" class="panel">
         <h2>Tu función</h2>
         <label for="formula">f(x, y, z)</label>
-        <input id="formula" type="text" autocomplete="off" spellcheck="false" placeholder="x^2 + y^2 + z^2">
+        <div class="formula-editor">
+          <input id="formula" type="text" autocomplete="off" spellcheck="false" placeholder="x^2 + y^2 + z^2">
+          <button id="keyboard-toggle" class="keyboard-toggle" type="button" aria-label="Ocultar teclado matemático" aria-controls="math-keyboard" aria-expanded="true">⌨</button>
+        </div>
+        <div id="math-keyboard" class="math-keyboard" role="group" aria-label="Teclado matemático"></div>
         <p class="hint">Puedes usar x, y, z, + − * / ^ **, paréntesis, y sin, cos, sqrt, exp, log, abs.</p>
         <p id="formula-error" class="error" role="alert"></p>
         <button class="primary" type="submit">Ver gráficas</button>
@@ -707,6 +780,66 @@
       });
     }
 
+    function setMathKeyboard(open) {
+      $("math-keyboard").hidden = !open;
+      $("keyboard-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+      $("keyboard-toggle").setAttribute("aria-label", open ? "Ocultar teclado matemático" : "Abrir teclado matemático");
+      $("keyboard-toggle").textContent = open ? "⌨" : "⌨";
+    }
+
+    function insertInFormula(text) {
+      const input = $("formula");
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? start;
+      input.value = input.value.slice(0, start) + text + input.value.slice(end);
+      const caret = start + text.length;
+      input.focus();
+      input.setSelectionRange(caret, caret);
+    }
+
+    function renderMathKeyboard() {
+      const keys = [
+        ["x", "x", "symbol"], ["y", "y", "symbol"], ["z", "z", "symbol"],
+        ["π", "pi", "symbol"], ["e", "e", "symbol"], ["^", "^", "operator"],
+        ["7", "7", "number"], ["8", "8", "number"], ["9", "9", "number"],
+        ["÷", "/", "operator"], ["(", "(", "operator"], [")", ")", "operator"],
+        ["4", "4", "number"], ["5", "5", "number"], ["6", "6", "number"],
+        ["×", "*", "operator"], ["√", "sqrt(", "symbol"], ["abs", "abs(", "symbol"],
+        ["1", "1", "number"], ["2", "2", "number"], ["3", "3", "number"],
+        ["−", "-", "operator"], ["sin", "sin(", "symbol"], ["cos", "cos(", "symbol"],
+        ["0", "0", "number"], [".", ".", "number"], ["+", "+", "operator"],
+        ["log", "log(", "symbol"], ["exp", "exp(", "symbol"], ["⌫", "backspace", "action delete-key"]
+      ];
+      const root = $("math-keyboard");
+      root.replaceChildren();
+      keys.forEach(([label, value, kind]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "math-key " + kind;
+        button.textContent = label;
+        button.setAttribute("aria-label", label === "⌫" ? "Borrar" : label);
+        button.addEventListener("pointerdown", (event) => event.preventDefault());
+        button.addEventListener("click", () => {
+          if (value === "backspace") {
+            const input = $("formula");
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? start;
+            if (start !== end) {
+              input.value = input.value.slice(0, start) + input.value.slice(end);
+              input.setSelectionRange(start, start);
+            } else if (start > 0) {
+              input.value = input.value.slice(0, start - 1) + input.value.slice(start);
+              input.setSelectionRange(start - 1, start - 1);
+            }
+            input.focus();
+          } else {
+            insertInFormula(value);
+          }
+        });
+        root.append(button);
+      });
+    }
+
     function readCustomLevels() {
       const min = Number($("k-min").value);
       const max = Number($("k-max").value);
@@ -721,6 +854,13 @@
 
     function init() {
       renderExamples();
+      renderMathKeyboard();
+
+      $("formula").addEventListener("focus", () => setMathKeyboard(true));
+      $("keyboard-toggle").addEventListener("click", () => {
+        setMathKeyboard($("math-keyboard").hidden);
+        if (!$("math-keyboard").hidden) $("formula").focus();
+      });
 
       $("custom-form").addEventListener("submit", (event) => {
         event.preventDefault();
