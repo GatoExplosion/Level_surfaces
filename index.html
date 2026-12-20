@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Superficies de nivel</title>
+  <title>Superficies de nivel · MATG1046 · ESPOL</title>
   <style>
     :root {
-      --bg: #efeae0;
-      --bg-grad: radial-gradient(circle at 12% 8%, #f8f4eb 0%, var(--bg) 52%, #e6dfd1 100%);
+      --bg: #f3efe6;
+      --bg-deep: #102420;
       --ink: #16202a;
       --muted: #52606d;
       --card: #fcfaf4;
@@ -24,60 +24,334 @@
       --ring: rgba(15, 107, 91, 0.28);
       --shadow: 0 12px 28px rgba(22, 32, 42, 0.06);
       --shadow-sm: 0 4px 12px rgba(22, 32, 42, 0.05);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; }
-
     [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg-grad);
       color: var(--ink);
       font: 1.02rem/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 14% 10%, rgba(15, 107, 91, 0.08), transparent 42%),
+        radial-gradient(circle at 86% 18%, rgba(217, 119, 6, 0.06), transparent 38%),
+        linear-gradient(160deg, #f8f4ec 0%, var(--bg) 56%, #e7e0d2 100%);
+      background-attachment: fixed;
     }
 
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+
+    @keyframes floatArrow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    .reveal { animation: fadeUp 0.6s var(--ease-out) both; }
+    .reveal-delay-1 { animation-delay: 0.08s; }
+    .reveal-delay-2 { animation-delay: 0.16s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal, .reveal-delay-1, .reveal-delay-2, .scroll-cue { animation: none; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+
+    /* Hero editorial estilo landing inmersiva */
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 3rem 1.5rem 2.5rem;
+      color: #f6f4ee;
+      background:
+        radial-gradient(circle at 22% 20%, rgba(30, 138, 115, 0.35), transparent 48%),
+        radial-gradient(circle at 78% 80%, rgba(180, 130, 50, 0.22), transparent 46%),
+        linear-gradient(155deg, #0b1c19 0%, #12332c 52%, #0e2420 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      width: min(860px, 100%);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge {
+      padding: 0.36rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 244, 238, 0.28);
+      background: rgba(246, 244, 238, 0.08);
+      backdrop-filter: blur(8px);
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #dff3ed;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.9rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.6rem, 6vw, 4.6rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      color: #fffdf8;
+    }
+
+    .hero-sub {
+      max-width: 38rem;
+      margin: 0 auto 2rem;
+      font-size: clamp(1.05rem, 2vw, 1.24rem);
+      color: rgba(246, 244, 238, 0.84);
+    }
+
+    .hero-meta {
+      display: grid;
+      gap: 0.25rem;
+      margin-bottom: 2.2rem;
+      color: rgba(223, 243, 237, 0.92);
+      font-size: 0.98rem;
+    }
+
+    .hero-meta strong { color: #fff; font-weight: 650; }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.85rem 1.7rem;
+      border-radius: 999px;
+      background: #e3f2ee;
+      color: #094d41;
+      text-decoration: none;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      transition: transform 0.18s var(--ease-out), background-color 0.18s ease;
+    }
+
+    .hero-cta:hover { background: #fff; transform: translateY(-2px); }
+
+    .scroll-cue {
+      display: block;
+      margin: 2rem auto 0;
+      color: rgba(246, 244, 238, 0.68);
+      font-size: 1.4rem;
+      animation: floatArrow 2s ease-in-out infinite;
+    }
+
+    /* Contenedor principal */
     main {
       width: min(1160px, calc(100% - 2rem));
       margin: 0 auto;
-      padding: 1.6rem 0 3.2rem;
+      padding: 0 0 3.2rem;
     }
 
-    h1, h2, h3, p { margin-top: 0; }
-
-    h1 {
-      margin-bottom: 0.35rem;
-      font-size: clamp(1.75rem, 3vw, 2.35rem);
-      letter-spacing: -0.03em;
-      line-height: 1.12;
+    .story-section {
+      padding: 4rem 0 2rem;
     }
 
-    h2 { font-size: 1.24rem; letter-spacing: -0.02em; margin-bottom: 0.65rem; }
+    .section-head {
+      text-align: center;
+      max-width: 42rem;
+      margin: 0 auto 2.2rem;
+    }
 
-    h3 { margin-bottom: 0.45rem; font-size: 1.04rem; letter-spacing: -0.01em; }
+    .section-kicker {
+      display: inline-block;
+      margin-bottom: 0.45rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
 
-    .lede, .hint, .card p, .k-fixed, .slice-caption {
+    .section-head h2 {
+      margin: 0 0 0.5rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+      color: var(--ink);
+    }
+
+    .section-head p { margin: 0; color: var(--muted); }
+
+    /* 3 Flashcards giratorias */
+    .flashcards-grid {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      perspective: 1200px;
+    }
+
+    .flashcard {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      height: 270px;
+      text-align: left;
+      cursor: pointer;
+      perspective: 1200px;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s var(--ease-out);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 1.6rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .flashcard-front {
+      background: var(--card);
+    }
+
+    .flashcard-front:hover { border-color: var(--accent); }
+
+    .flashcard-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .flashcard-front h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.38rem;
+      line-height: 1.22;
+      margin: 0.5rem 0;
+      color: var(--ink);
+    }
+
+    .flashcard-tap {
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--muted);
     }
 
-    .lede {
-      max-width: 46rem;
-      margin-bottom: 1.5rem;
-      font-size: 1.04rem;
+    .flashcard-back {
+      background: linear-gradient(155deg, #0f6b5b 0%, #094d41 100%);
+      color: #f8f6f0;
+      border-color: #094d41;
+      transform: rotateY(180deg);
     }
 
-    .setup {
-      display: grid;
-      gap: 1.25rem;
+    .flashcard-back p {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: #eef7f4;
     }
+
+    .flashcard-back code {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.12rem 0.38rem;
+      border-radius: 6px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 0.92rem;
+      color: #fff;
+    }
+
+    .flashcard-back .flashcard-tap { color: rgba(227, 242, 238, 0.82); }
+
+    /* Sección del simulador */
+    .simulator-entry {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.15rem;
+    }
+
+    .examples-drawer {
+      background: rgba(252, 250, 244, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .examples-drawer summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1rem 1.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--card);
+      transition: background-color 0.15s ease;
+    }
+
+    .examples-drawer summary::-webkit-details-marker { display: none; }
+    .examples-drawer summary:hover { background: var(--accent-soft); color: var(--accent-dark); }
+
+    .drawer-chevron {
+      font-size: 0.95rem;
+      color: var(--accent-dark);
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .examples-drawer[open] .drawer-chevron { transform: rotate(180deg); }
+
+    .examples-drawer-body {
+      padding: 0 1.25rem 1.25rem;
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+    }
+
+    h2 { font-size: 1.24rem; letter-spacing: -0.02em; margin-bottom: 0.65rem; margin-top: 0; }
+    h3 { margin-bottom: 0.45rem; font-size: 1.04rem; letter-spacing: -0.01em; margin-top: 0; }
+    p { margin-top: 0; }
+
+    .hint, .k-fixed, .slice-caption { color: var(--muted); }
 
     .panel {
-      background: var(--card);
+      background: rgba(252, 250, 244, 0.95);
       border: 1px solid var(--line);
       border-radius: 18px;
       box-shadow: var(--shadow);
-      padding: 1.25rem 1.35rem;
+      padding: 1.35rem;
     }
 
     label {
@@ -95,16 +369,12 @@
       background: #fff;
       color: var(--ink);
       font: inherit;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
-    input[type="text"] {
-      font-family: Consolas, "Cascadia Mono", monospace;
-    }
+    input[type="text"] { font-family: Consolas, "Cascadia Mono", monospace; }
 
-    .formula-editor {
-      position: relative;
-    }
+    .formula-editor { position: relative; }
 
     .keyboard-toggle {
       position: absolute;
@@ -122,9 +392,7 @@
       line-height: 1;
     }
 
-    .formula-editor input {
-      padding-right: 3.2rem;
-    }
+    .formula-editor input { padding-right: 3.2rem; }
 
     .math-keyboard {
       display: grid;
@@ -151,17 +419,12 @@
       box-shadow: 0 2px 0 var(--line);
     }
 
-    .math-key:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-    }
-
+    .math-key:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
     .math-key.operator { background: #e8f0ed; }
     .math-key.action { background: #e4ddd0; font-family: "Segoe UI", system-ui, sans-serif; }
     .math-key.delete-key { color: var(--danger); }
 
-    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible {
       outline: 3px solid var(--ring);
       outline-offset: 2px;
       border-color: var(--accent);
@@ -180,19 +443,20 @@
     button, .example {
       font: inherit;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s var(--ease-out), box-shadow 0.16s ease;
     }
 
-    button:active, .example:active { transform: translateY(1px); }
+    button:active, .example:active { transform: translateY(1px) scale(0.99); }
 
     .primary, .ghost {
-      min-height: 2.75rem;
+      min-height: 2.65rem;
       border-radius: 999px;
-      padding: 0.65rem 1.25rem;
+      padding: 0.58rem 1.15rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
+      font-size: 0.95rem;
     }
 
     .primary {
@@ -200,7 +464,7 @@
       background: var(--accent);
       color: #fff;
       font-weight: 650;
-      box-shadow: 0 6px 16px rgba(15, 107, 91, 0.2);
+      box-shadow: 0 6px 16px rgba(15, 107, 91, 0.22);
     }
 
     .primary:hover { background: var(--accent-dark); }
@@ -212,16 +476,10 @@
       font-weight: 600;
     }
 
-    .ghost:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-    }
+    .ghost:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+    .ghost.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); box-shadow: 0 0 0 3px var(--ring); }
 
-    .examples {
-      display: grid;
-      gap: 0.7rem;
-    }
+    .examples { display: grid; gap: 0.7rem; }
 
     .example {
       width: 100%;
@@ -232,292 +490,256 @@
       padding: 0.85rem 1rem;
     }
 
-    .example:hover {
-      border-color: var(--accent);
-      background: #f8fbfa;
-    }
-
+    .example:hover { border-color: var(--accent); background: #f8fbfa; transform: translateX(3px); }
     .example strong { display: inline; color: var(--ink); }
-
-    .example code, .formula {
-      font-family: Consolas, "Cascadia Mono", monospace;
-      font-size: 0.93rem;
-      color: var(--accent-dark);
-    }
-
+    .example code, .formula { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.93rem; color: var(--accent-dark); }
     .example p { margin: 0.3rem 0 0; font-size: 0.92rem; }
+    .example.selected { border-color: var(--accent); background: var(--accent-soft); }
 
-    .example.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
+    /* Pantalla de gráficas */
+    #graphs { padding-top: 1.5rem; }
 
     .graph-bar {
       position: sticky;
-      top: 0;
-      z-index: 5;
+      top: 0.5rem;
+      z-index: 8;
       display: flex;
       gap: 1rem;
       align-items: center;
-      margin: 0 -0.25rem 1.1rem;
-      padding: 0.8rem 0.9rem;
+      margin: 0 0 1.1rem;
+      padding: 0.78rem 0.95rem;
       border: 1px solid var(--line);
       border-radius: 16px;
-      background: rgba(252, 250, 244, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(252, 250, 244, 0.9);
+      backdrop-filter: blur(12px);
       box-shadow: var(--shadow-sm);
     }
 
     .graph-bar h2 { margin-bottom: 0.1rem; }
-
     .formula { margin: 0; word-break: break-word; }
 
     .status {
       margin: 0 0 0.85rem;
       font-weight: 650;
       color: var(--accent-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
     }
+    .status:empty { display: none; }
+    .status-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--accent); animation: pulseDot 1s ease-in-out infinite; }
 
-    .inspector-grid {
-      display: grid;
-      gap: 1rem;
-      margin-bottom: 1.15rem;
-    }
-
-    .k-row, .slice-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.9rem 1.25rem;
-      align-items: end;
-      margin-bottom: 0.85rem;
-    }
-
-    .k-row label, .slice-controls label { margin: 0; }
+    .inspector-grid { display: grid; gap: 1rem; margin-bottom: 1.15rem; }
+    .k-row { display: flex; flex-wrap: wrap; gap: 0.9rem 1.25rem; align-items: end; margin-bottom: 0.85rem; }
+    .k-row label { margin: 0; }
     .k-row input[type="number"] { width: 8.5rem; }
 
-    .range-controls {
-      display: grid;
-      gap: 0.7rem;
-      margin: 0.85rem 0;
-    }
-
-    .axis-range {
-      display: grid;
-      grid-template-columns: 2.2rem repeat(2, minmax(0, 1fr));
-      gap: 0.7rem;
-      align-items: end;
-    }
-
+    .range-controls { display: grid; gap: 0.7rem; margin: 0.85rem 0; }
+    .axis-range { display: grid; grid-template-columns: 2.2rem repeat(2, minmax(0, 1fr)); gap: 0.7rem; align-items: end; }
     .axis-range strong { color: var(--accent-dark); padding-bottom: 0.65rem; }
     .axis-range label { margin: 0; }
-    .axis-range input[type="number"], #mesh-density { width: 100%; }
 
-    .mesh-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: end;
-      margin-top: 0.85rem;
+    .mesh-controls, .gradient-controls, .comparison-controls {
+      display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-top: 0.75rem;
     }
-
-    .mesh-controls label { margin: 0; }
-
-    .gradient-controls, .comparison-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: end;
-      margin-top: 0.65rem;
-    }
-
-    .gradient-controls label, .comparison-controls label { margin: 0; }
+    .mesh-controls label, .gradient-controls label, .comparison-controls label { margin: 0; }
     .gradient-controls input[type="number"], .comparison-controls input[type="number"] { width: 7.5rem; }
 
     .level-mode { margin: 0.35rem 0 0.9rem; }
-
     .level-mode label {
-      display: inline-flex;
-      gap: 0.55rem;
-      align-items: center;
-      margin: 0;
-      padding: 0.45rem 0.8rem;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--line);
+      display: inline-flex; gap: 0.55rem; align-items: center; margin: 0;
+      padding: 0.45rem 0.85rem; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
     }
-
     .level-mode input { accent-color: var(--accent); }
 
-    .level-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem 1rem;
-      margin-top: 0.55rem;
-    }
-
+    .level-legend { display: flex; flex-wrap: wrap; gap: 0.55rem 1rem; margin-top: 0.55rem; }
     .legend-item {
-      display: inline-flex;
-      gap: 0.45rem;
-      align-items: center;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      background: var(--card-alt);
-      border: 1px solid var(--line);
-      font-size: 0.9rem;
-      font-weight: 600;
+      display: inline-flex; gap: 0.45rem; align-items: center;
+      padding: 0.25rem 0.65rem; border-radius: 999px; background: var(--card-alt); border: 1px solid var(--line);
+      font-size: 0.9rem; font-weight: 600;
     }
-
-    .legend-swatch {
-      width: 0.75rem;
-      height: 0.75rem;
-      border-radius: 50%;
-    }
+    .legend-swatch { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
 
     .surface-empty {
-      margin: 0 0 1rem;
-      padding: 0.85rem 1rem;
-      border: 1px solid #e3be62;
-      border-radius: 12px;
-      background: var(--warm-soft);
-      color: #6b4407;
-      font-weight: 650;
+      margin: 0 0 1rem; padding: 0.85rem 1rem; border: 1px solid #e3be62;
+      border-radius: 12px; background: var(--warm-soft); color: #6b4407; font-weight: 650;
     }
 
-    .graph-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
-      margin: 0 0 1rem;
-    }
-
-    .graph-actions .ghost { font-size: 0.93rem; }
+    .graph-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0 0 1rem; }
     .share-url { flex: 1 1 100%; }
 
     .slice-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.85rem 1.25rem;
-      align-items: end;
-      padding: 0.85rem 1rem;
-      border-radius: 14px;
-      background: var(--card-alt);
-      border: 1px solid var(--line);
-      margin-bottom: 0.85rem;
+      display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: end;
+      padding: 0.85rem 1rem; border-radius: 14px; background: var(--card-alt); border: 1px solid var(--line); margin-bottom: 0.85rem;
     }
-
     .slice-toolbar label { margin: 0; }
     .slice-toolbar select { width: auto; min-width: 5.5rem; }
 
-    input[type="range"] {
-      width: min(260px, 68vw);
-      accent-color: var(--accent);
-    }
+    input[type="range"] { width: min(240px, 65vw); accent-color: var(--accent); }
 
     .readout {
-      display: inline-block;
-      min-width: 3.8rem;
-      padding: 0.28rem 0.55rem;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid var(--line);
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-      color: var(--accent-dark);
+      display: inline-block; min-width: 3.8rem; padding: 0.28rem 0.55rem; border-radius: 8px;
+      background: #fff; border: 1px solid var(--line); text-align: center;
+      font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent-dark);
     }
 
-    .plot-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.5rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .plots {
-      display: grid;
-      gap: 1.25rem;
-    }
-
-    .plot {
-      min-height: 440px;
-      border-radius: 12px;
-      overflow: hidden;
-    }
+    .plot-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem; }
+    .plots { display: grid; gap: 1.25rem; }
+    .plot { min-height: 440px; border-radius: 12px; overflow: hidden; }
 
     .project-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem 1rem;
-      align-items: center;
-      margin-top: 1.6rem;
-      padding: 1rem 1.25rem;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: var(--card);
-      color: var(--muted);
-      font-size: 0.94rem;
+      display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: center;
+      margin-top: 2.5rem; padding: 1rem 1.25rem; border: 1px solid var(--line);
+      border-radius: 16px; background: var(--card); color: var(--muted); font-size: 0.94rem;
     }
-
     .project-links strong { color: var(--ink); }
     .project-links a { color: var(--accent-dark); font-weight: 600; }
 
     .boot {
-      padding: 1.1rem 1.25rem;
-      border-radius: 16px;
-      border: 1px solid #e6b8b8;
-      background: var(--danger-soft);
-      color: var(--danger);
-      font-weight: 600;
+      margin: 1.5rem 0;
+      padding: 1.1rem 1.25rem; border-radius: 16px; border: 1px solid #e6b8b8;
+      background: var(--danger-soft); color: var(--danger); font-weight: 600;
     }
-
     .boot p { margin-bottom: 0.75rem; }
 
     @media (min-width: 860px) {
-      .setup { grid-template-columns: 0.92fr 1.08fr; align-items: start; }
       .inspector-grid { grid-template-columns: 1fr 1fr; align-items: start; }
       .plots { grid-template-columns: 1.05fr 0.95fr; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Superficies de nivel</h1>
-      <p class="lede">Elige una función de los ejemplos o escribe la tuya. Explora sus curvas de nivel, compara valores de k y consulta el gradiente en un punto.</p>
+  <section id="setup">
+    <!-- 1. Hero institucional -->
+    <header class="hero">
+      <div class="hero-inner reveal">
+        <div class="hero-badges">
+          <span class="badge">ESPOL</span>
+          <span class="badge">FCNM</span>
+          <span class="badge">MATG1046</span>
+        </div>
+        <h1>Superficies de nivel</h1>
+        <p class="hero-sub">Visualización interactiva en 3D, curvas de nivel en 2D y análisis del vector gradiente para funciones de tres variables.</p>
+        <div class="hero-meta">
+          <span><strong>Universidad:</strong> Escuela Superior Politécnica del Litoral (ESPOL)</span>
+          <span><strong>Facultad:</strong> Facultad de Ciencias Naturales y Matemáticas (FCNM)</span>
+          <span><strong>Materia:</strong> Cálculo Vectorial · MATG1046</span>
+        </div>
+        <a class="hero-cta" href="#conceptos">Explorar conceptos</a>
+        <span class="scroll-cue" aria-hidden="true">↓</span>
+      </div>
     </header>
 
-    <section id="boot-error" class="boot" role="alert" hidden>
-      <p id="boot-message">No se pudieron cargar las gráficas.</p>
-      <p id="boot-details"></p>
-      <button id="retry-load" class="ghost" type="button">Reintentar carga</button>
-    </section>
-
-    <section id="setup" class="setup">
-      <form id="custom-form" class="panel">
-        <h2>Tu función</h2>
-        <label for="formula">f(x, y, z)</label>
-        <div class="formula-editor">
-          <input id="formula" type="text" autocomplete="off" spellcheck="false" placeholder="x^2 + y^2 + z^2">
-          <button id="keyboard-toggle" class="keyboard-toggle" type="button" aria-label="Ocultar teclado matemático" aria-controls="math-keyboard" aria-expanded="true">⌨</button>
-        </div>
-        <div id="math-keyboard" class="math-keyboard" role="group" aria-label="Teclado matemático"></div>
-        <p class="hint">Puedes usar x, y, z, pi, e, +, −, *, /, ^ o **, paréntesis y sin, cos, sqrt, exp, log, ln, abs. ^ y ** son equivalentes: la potencia se agrupa de derecha a izquierda (2^3^2 = 2^(3^2)).</p>
-        <p class="hint keyboard-hint">Atajos: Ctrl+Enter para calcular; Esc para cerrar el teclado o volver desde las gráficas.</p>
-        <p id="formula-error" class="error" role="alert"></p>
-        <button class="primary" type="submit" aria-keyshortcuts="Control+Enter">Ver gráficas</button>
-      </form>
-
-      <section class="panel" aria-labelledby="examples-title">
-        <h2 id="examples-title">Galería de superficies clásicas</h2>
-        <div id="examples" class="examples"></div>
+    <main>
+      <section id="boot-error" class="boot reveal" role="alert" hidden>
+        <p id="boot-message">No se pudieron cargar las gráficas.</p>
+        <p id="boot-details"></p>
+        <button id="retry-load" class="ghost" type="button">Reintentar carga</button>
       </section>
-    </section>
 
+      <!-- 2. Tres flashcards -->
+      <section id="conceptos" class="story-section">
+        <div class="section-head reveal">
+          <span class="section-kicker">Fundamentos</span>
+          <h2>3 ideas clave antes de graficar</h2>
+          <p>Haz clic en cada tarjeta para ver la definición y cómo leerla en el simulador.</p>
+        </div>
+
+        <div class="flashcards-grid reveal reveal-delay-1">
+          <button type="button" class="flashcard" aria-pressed="false">
+            <div class="flashcard-inner">
+              <div class="flashcard-face flashcard-front">
+                <span class="flashcard-num">Tarjeta 01</span>
+                <h3>¿Qué es una superficie de nivel?</h3>
+                <span class="flashcard-tap">Toca para voltear ↻</span>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <span class="flashcard-num" style="color:#bfe8dc;">Definición</span>
+                <p>Es el conjunto de puntos <code>(x, y, z)</code> donde una función escalar toma un valor constante: <code>f(x, y, z) = k</code>. Cada valor de <code>k</code> produce una capa geométrica distinta.</p>
+                <span class="flashcard-tap">Toca para volver ↻</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="flashcard" aria-pressed="false">
+            <div class="flashcard-inner">
+              <div class="flashcard-face flashcard-front">
+                <span class="flashcard-num">Tarjeta 02</span>
+                <h3>¿Cómo influye el valor de k?</h3>
+                <span class="flashcard-tap">Toca para voltear ↻</span>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <span class="flashcard-num" style="color:#bfe8dc;">Geometría</span>
+                <p>Cambiar <code>k</code> puede escalar, desplazar o incluso transformar la topología. En <code>x² + y² - z² = k</code>, <code>k &gt; 0</code> da una hoja, <code>k = 0</code> un cono y <code>k &lt; 0</code> dos hojas.</p>
+                <span class="flashcard-tap">Toca para volver ↻</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="flashcard" aria-pressed="false">
+            <div class="flashcard-inner">
+              <div class="flashcard-face flashcard-front">
+                <span class="flashcard-num">Tarjeta 03</span>
+                <h3>El gradiente ∇f y la normal</h3>
+                <span class="flashcard-tap">Toca para voltear ↻</span>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <span class="flashcard-num" style="color:#bfe8dc;">Cálculo Vectorial</span>
+                <p>En cualquier punto <code>P</code> de la superficie, si <code>∇f(P) ≠ 0</code>, el vector gradiente <code>∇f(P)</code> es perpendicular a la superficie de nivel y apunta hacia donde <code>f</code> crece más rápido.</p>
+                <span class="flashcard-tap">Toca para volver ↻</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Simulador al final + ejemplos minimizados -->
+      <section id="simulador" class="story-section">
+        <div class="section-head reveal">
+          <span class="section-kicker">Laboratorio interactivo</span>
+          <h2>Prueba tu propia ecuación</h2>
+          <p>Escribe cualquier función de tres variables o despliega la galería de ejemplos clásicos.</p>
+        </div>
+
+        <div class="simulator-entry reveal reveal-delay-1">
+          <form id="custom-form" class="panel">
+            <h2>Tu función</h2>
+            <label for="formula">f(x, y, z)</label>
+            <div class="formula-editor">
+              <input id="formula" type="text" autocomplete="off" spellcheck="false" placeholder="x^2 + y^2 + z^2">
+              <button id="keyboard-toggle" class="keyboard-toggle" type="button" aria-label="Ocultar teclado matemático" aria-controls="math-keyboard" aria-expanded="true">⌨</button>
+            </div>
+            <div id="math-keyboard" class="math-keyboard" role="group" aria-label="Teclado matemático"></div>
+            <p class="hint">Puedes usar x, y, z, pi, e, +, −, *, /, ^ o **, paréntesis y sin, cos, sqrt, exp, log, ln, abs. ^ y ** se agrupan de derecha a izquierda (2^3^2 = 2^(3^2)).</p>
+            <p class="hint">Atajos: Ctrl+Enter para calcular; Esc para cerrar el teclado o volver desde las gráficas.</p>
+            <p id="formula-error" class="error" role="alert"></p>
+            <button class="primary" type="submit" aria-keyshortcuts="Control+Enter">Ver gráficas</button>
+          </form>
+
+          <details class="examples-drawer">
+            <summary>
+              <span>Galería de superficies clásicas (7 ejemplos)</span>
+              <span class="drawer-chevron" aria-hidden="true">▼</span>
+            </summary>
+            <div class="examples-drawer-body">
+              <div id="examples" class="examples"></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <footer class="project-links" aria-label="Recursos del proyecto">
+        <strong>Material del proyecto:</strong>
+        <a href="01_superficies_nivel.ipynb" target="_blank" rel="noopener">Notebook de Python</a>
+        <a href="README.md" target="_blank" rel="noopener">README del repositorio</a>
+      </footer>
+    </main>
+  </section>
+
+  <!-- Vista interactiva de gráficas -->
+  <main>
     <section id="graphs" hidden>
-      <div class="graph-bar">
+      <div class="graph-bar reveal">
         <button id="back" class="ghost" type="button">Volver</button>
         <div>
           <h2 id="graph-name"></h2>
@@ -526,46 +748,34 @@
         </div>
       </div>
 
-      <div class="graph-actions" aria-label="Exportar y compartir">
-        <button id="export-3d" class="ghost" type="button" aria-label="Descargar la superficie 3D como imagen PNG">Descargar vista 3D (PNG)</button>
-        <button id="export-2d" class="ghost" type="button" aria-label="Descargar el corte 2D como imagen PNG">Descargar corte 2D (PNG)</button>
-        <button id="copy-share-link" class="ghost" type="button" aria-label="Copiar un enlace a esta vista">Copiar enlace de esta vista</button>
+      <div class="graph-actions reveal reveal-delay-1" aria-label="Exportar y compartir">
+        <button id="export-3d" class="ghost" type="button">Descargar vista 3D (PNG)</button>
+        <button id="export-2d" class="ghost" type="button">Descargar corte 2D (PNG)</button>
+        <button id="copy-share-link" class="ghost" type="button">Copiar enlace de esta vista</button>
         <input id="share-url" class="share-url" type="url" readonly aria-label="Enlace compartible" hidden>
         <p id="share-status" class="hint" style="margin:0;" role="status" aria-live="polite"></p>
       </div>
 
       <p id="status" class="status" aria-live="polite"></p>
 
-      <div class="inspector-grid">
+      <div class="inspector-grid reveal reveal-delay-1">
         <section class="panel" aria-labelledby="range-title">
           <h3 id="range-title">Rango y resolución</h3>
           <div class="range-controls">
             <div class="axis-range">
               <strong>x</strong>
-              <label>Límite mínimo
-                <input id="x-min" type="number" step="any" value="-3" aria-label="Límite mínimo de x">
-              </label>
-              <label>Límite máximo
-                <input id="x-max" type="number" step="any" value="3" aria-label="Límite máximo de x">
-              </label>
+              <label>Límite mínimo <input id="x-min" type="number" step="any" value="-3"></label>
+              <label>Límite máximo <input id="x-max" type="number" step="any" value="3"></label>
             </div>
             <div class="axis-range">
               <strong>y</strong>
-              <label>Límite mínimo
-                <input id="y-min" type="number" step="any" value="-3" aria-label="Límite mínimo de y">
-              </label>
-              <label>Límite máximo
-                <input id="y-max" type="number" step="any" value="3" aria-label="Límite máximo de y">
-              </label>
+              <label>Límite mínimo <input id="y-min" type="number" step="any" value="-3"></label>
+              <label>Límite máximo <input id="y-max" type="number" step="any" value="3"></label>
             </div>
             <div class="axis-range">
               <strong>z</strong>
-              <label>Límite mínimo
-                <input id="z-min" type="number" step="any" value="-3" aria-label="Límite mínimo de z">
-              </label>
-              <label>Límite máximo
-                <input id="z-max" type="number" step="any" value="3" aria-label="Límite máximo de z">
-              </label>
+              <label>Límite mínimo <input id="z-min" type="number" step="any" value="-3"></label>
+              <label>Límite máximo <input id="z-max" type="number" step="any" value="3"></label>
             </div>
           </div>
           <div class="mesh-controls">
@@ -575,23 +785,17 @@
             <button id="laptop-preset" class="ghost" type="button">Modo laptop / GPU integrada</button>
             <button id="apply-range" class="primary" type="button">Aplicar</button>
           </div>
-          <p class="hint">Más puntos mejoran el detalle, pero consumen más memoria y GPU. La malla 3D permite de 12 a 60 puntos por eje.</p>
+          <p class="hint">La malla 3D permite de 12 a 60 puntos por eje.</p>
           <p id="range-error" class="error" role="alert"></p>
         </section>
 
         <section class="panel" aria-labelledby="gradient-title">
           <h3 id="gradient-title">Gradiente y vector normal</h3>
-          <p class="hint">El gradiente en P es normal a la superficie de nivel que pasa por P. En el corte 2D se marca su proyección si cae cerca del plano.</p>
+          <p class="hint">El gradiente en P es normal a la superficie de nivel que pasa por P.</p>
           <div class="gradient-controls">
-            <label for="gradient-x">Punto x
-              <input id="gradient-x" type="number" step="any" value="1">
-            </label>
-            <label for="gradient-y">Punto y
-              <input id="gradient-y" type="number" step="any" value="0">
-            </label>
-            <label for="gradient-z">Punto z
-              <input id="gradient-z" type="number" step="any" value="0">
-            </label>
+            <label for="gradient-x">Punto x <input id="gradient-x" type="number" step="any" value="1"></label>
+            <label for="gradient-y">Punto y <input id="gradient-y" type="number" step="any" value="0"></label>
+            <label for="gradient-z">Punto z <input id="gradient-z" type="number" step="any" value="0"></label>
             <button id="center-on-p" class="ghost" type="button">Cortar en P</button>
           </div>
           <p id="gradient-result" class="status" style="margin-top:0.75rem;" aria-live="polite"></p>
@@ -600,12 +804,8 @@
       </div>
 
       <div id="k-controls" class="k-row">
-        <label>Nivel mínimo k
-          <input id="k-min" type="number" step="any" aria-label="Nivel mínimo k">
-        </label>
-        <label>Nivel máximo k
-          <input id="k-max" type="number" step="any" aria-label="Nivel máximo k">
-        </label>
+        <label>Nivel mínimo k <input id="k-min" type="number" step="any"></label>
+        <label>Nivel máximo k <input id="k-max" type="number" step="any"></label>
       </div>
       <p id="k-fixed" class="k-fixed" hidden></p>
       <p id="k-error" class="error" role="alert"></p>
@@ -625,15 +825,9 @@
               <option value="3" selected>3 niveles</option>
             </select>
           </label>
-          <label for="compare-k-1">k₁
-            <input id="compare-k-1" type="number" step="any">
-          </label>
-          <label for="compare-k-2">k₂
-            <input id="compare-k-2" type="number" step="any">
-          </label>
-          <label id="compare-k-3-label" for="compare-k-3">k₃
-            <input id="compare-k-3" type="number" step="any">
-          </label>
+          <label for="compare-k-1">k₁ <input id="compare-k-1" type="number" step="any"></label>
+          <label for="compare-k-2">k₂ <input id="compare-k-2" type="number" step="any"></label>
+          <label id="compare-k-3-label" for="compare-k-3">k₃ <input id="compare-k-3" type="number" step="any"></label>
         </div>
         <p class="hint">Las superficies se muestran semitransparentes; los colores identifican cada valor de k.</p>
         <p id="compare-error" class="error" role="alert"></p>
@@ -642,10 +836,11 @@
 
       <p id="surface-empty" class="surface-empty" role="status" hidden></p>
 
-      <div class="plots">
+      <div class="plots reveal reveal-delay-2">
         <article class="panel">
           <div class="plot-header">
             <h3>Superficie en 3D</h3>
+            <button id="toggle-orbit" class="ghost" type="button" aria-pressed="false">Rotar 3D</button>
           </div>
           <div id="plot-3d" class="plot" role="region" aria-label="Gráfica 3D de la superficie de nivel"></div>
         </article>
@@ -653,6 +848,7 @@
         <article class="panel">
           <div class="plot-header">
             <h3>Corte y curvas de nivel en 2D</h3>
+            <button id="toggle-sweep" class="ghost" type="button" aria-pressed="false">Barrer corte</button>
           </div>
           <div class="slice-toolbar">
             <label>Eje fijo
@@ -663,11 +859,11 @@
               </select>
             </label>
             <label>Valor
-              <input id="slice-value" type="range" min="-3" max="3" step="0.05" value="0" aria-label="Coordenada fija del corte 2D">
+              <input id="slice-value" type="range" min="-3" max="3" step="0.05" value="0">
             </label>
             <span id="slice-readout" class="readout">0.00</span>
             <label>Estilo 2D
-              <select id="slice-style" aria-label="Estilo visual del corte 2D">
+              <select id="slice-style">
                 <option value="hybrid" selected>Mapa + curvas</option>
                 <option value="lines">Solo curvas</option>
                 <option value="heatmap">Solo mapa</option>
@@ -679,12 +875,6 @@
         </article>
       </div>
     </section>
-
-    <footer class="project-links" aria-label="Recursos del proyecto">
-      <strong>Material del proyecto:</strong>
-      <a href="01_superficies_nivel.ipynb" target="_blank" rel="noopener">Notebook de Python</a>
-      <a href="README.md" target="_blank" rel="noopener">README del repositorio</a>
-    </footer>
   </main>
 
   <script>window.libraryLoadFailures = [];</script>
@@ -693,9 +883,9 @@
   <script>
     const DEFAULT_RANGE = { min: -3, max: 3 };
     const DEFAULT_N3 = 45;
-    const N2 = 110;
+    const N2 = 100;
     const LAPTOP_N3 = 24;
-    const LAPTOP_N2 = 64;
+    const LAPTOP_N2 = 60;
     const SURFACE_COUNT = 5;
     const CONTOUR_COUNT = 16;
     const ALLOWED_FNS = new Set(["sin", "cos", "sqrt", "exp", "log", "ln", "abs"]);
@@ -714,77 +904,103 @@
     ];
 
     const state = {
-      job: 0,
-      mode: "custom",
-      name: "",
-      desc: "",
-      formula: "",
-      containsAbs: false,
-      compiled: null,
-      gradientCompiled: null,
-      gradientCompileError: "",
-      gradientData: null,
-      levelsEditable: true,
-      volume: null,
-      valueBounds: null,
-      volumeFormula: "",
-      volumeSettings: "",
-      ranges: {
-        x: { min: DEFAULT_RANGE.min, max: DEFAULT_RANGE.max },
-        y: { min: DEFAULT_RANGE.min, max: DEFAULT_RANGE.max },
-        z: { min: DEFAULT_RANGE.min, max: DEFAULT_RANGE.max }
-      },
-      mesh3d: DEFAULT_N3,
-      mesh2d: N2,
-      customLevels: null,
-      pendingShare: null
+      job: 0, mode: "custom", name: "", desc: "", formula: "", containsAbs: false,
+      compiled: null, gradientCompiled: null, gradientCompileError: "", gradientData: null,
+      levelsEditable: true, volume: null, valueBounds: null, volumeFormula: "", volumeSettings: "",
+      ranges: { x: { ...DEFAULT_RANGE }, y: { ...DEFAULT_RANGE }, z: { ...DEFAULT_RANGE } },
+      mesh3d: DEFAULT_N3, mesh2d: N2, customLevels: null, pendingShare: null,
+      orbitRaf: 0, orbitAngle: Math.PI / 4, sweepRaf: 0, sweepDir: 1, sweepLastTs: 0, plot2dInitialized: false
     };
 
     const $ = (id) => document.getElementById(id);
 
+    function setStatus(text, loading = false) {
+      const el = $("status"); el.replaceChildren();
+      if (!text) return;
+      if (loading) {
+        const dot = document.createElement("span"); dot.className = "status-dot"; dot.setAttribute("aria-hidden", "true");
+        el.append(dot);
+      }
+      el.append(document.createTextNode(text));
+    }
+
+    function stopAnimations() {
+      if (state.orbitRaf) {
+        cancelAnimationFrame(state.orbitRaf); state.orbitRaf = 0;
+        const btn = $("toggle-orbit"); btn.classList.remove("active"); btn.setAttribute("aria-pressed", "false"); btn.textContent = "Rotar 3D";
+      }
+      if (state.sweepRaf) {
+        cancelAnimationFrame(state.sweepRaf); state.sweepRaf = 0; state.sweepLastTs = 0;
+        const btn = $("toggle-sweep"); btn.classList.remove("active"); btn.setAttribute("aria-pressed", "false"); btn.textContent = "Barrer corte";
+      }
+    }
+
+    function toggleOrbit() {
+      if ($("graphs").hidden || !state.volume) return;
+      if (state.orbitRaf) {
+        cancelAnimationFrame(state.orbitRaf); state.orbitRaf = 0;
+        $("toggle-orbit").classList.remove("active"); $("toggle-orbit").setAttribute("aria-pressed", "false"); $("toggle-orbit").textContent = "Rotar 3D";
+        return;
+      }
+      const btn = $("toggle-orbit"); btn.classList.add("active"); btn.setAttribute("aria-pressed", "true"); btn.textContent = "Pausar rotación";
+      const step = () => {
+        if ($("graphs").hidden) { stopAnimations(); return; }
+        state.orbitAngle += 0.0085;
+        const r = 2.15;
+        Plotly.relayout("plot-3d", { "scene.camera.eye": { x: r * Math.cos(state.orbitAngle), y: r * Math.sin(state.orbitAngle), z: 1.05 + 0.18 * Math.sin(state.orbitAngle * 0.7) } });
+        state.orbitRaf = requestAnimationFrame(step);
+      };
+      state.orbitRaf = requestAnimationFrame(step);
+    }
+
+    function toggleSweep() {
+      if ($("graphs").hidden || !state.compiled) return;
+      if (state.sweepRaf) {
+        cancelAnimationFrame(state.sweepRaf); state.sweepRaf = 0; state.sweepLastTs = 0;
+        $("toggle-sweep").classList.remove("active"); $("toggle-sweep").setAttribute("aria-pressed", "false"); $("toggle-sweep").textContent = "Barrer corte";
+        return;
+      }
+      const btn = $("toggle-sweep"); btn.classList.add("active"); btn.setAttribute("aria-pressed", "true"); btn.textContent = "Pausar barrido";
+      const slider = $("slice-value"); let lastDraw = 0;
+      const step = (ts) => {
+        if ($("graphs").hidden) { stopAnimations(); return; }
+        if (!state.sweepLastTs) state.sweepLastTs = ts;
+        const dt = Math.min(0.08, (ts - state.sweepLastTs) / 1000); state.sweepLastTs = ts;
+        const min = Number(slider.min), max = Number(slider.max);
+        let val = Number(slider.value) + state.sweepDir * (max - min) * 0.22 * dt;
+        if (val >= max) { val = max; state.sweepDir = -1; } else if (val <= min) { val = min; state.sweepDir = 1; }
+        slider.value = String(val); $("slice-readout").textContent = val.toFixed(2);
+        if (ts - lastDraw >= 42) { lastDraw = ts; draw2d(); }
+        state.sweepRaf = requestAnimationFrame(step);
+      };
+      state.sweepRaf = requestAnimationFrame(step);
+    }
+
     function showScreen(name) {
+      if (name !== "graphs") stopAnimations();
       $("setup").hidden = name !== "setup";
       $("graphs").hidden = name !== "graphs";
+      if (name === "graphs") window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function normalize(source) {
-      return source.trim().replace(/\*\*/g, "^").replace(/\bln\s*\(/gi, "log(");
-    }
-
-    function reject(message) {
-      const error = new Error(message);
-      error.userFacing = true;
-      throw error;
-    }
+    function normalize(source) { return source.trim().replace(/\*\*/g, "^").replace(/\bln\s*\(/gi, "log("); }
+    function reject(message) { const e = new Error(message); e.userFacing = true; throw e; }
 
     function validate(node) {
       if (!node || typeof node.type !== "string") reject("Expresión no permitida.");
-      if (node.type === "ConstantNode") {
-        if (!Number.isFinite(node.value)) reject("Constante no válida.");
-        return;
-      }
-      if (node.type === "SymbolNode") {
-        if (!ALLOWED_SYMBOLS.has(node.name)) reject("Variable o símbolo no permitido: " + node.name + ".");
-        return;
-      }
-      if (node.type === "ParenthesisNode") {
-        validate(node.content);
-        return;
-      }
+      if (node.type === "ConstantNode") { if (!Number.isFinite(node.value)) reject("Constante no válida."); return; }
+      if (node.type === "SymbolNode") { if (!ALLOWED_SYMBOLS.has(node.name)) reject("Símbolo no permitido: " + node.name + "."); return; }
+      if (node.type === "ParenthesisNode") return validate(node.content);
       if (node.type === "OperatorNode") {
         const op = node.fn || node.op;
-        if (!ALLOWED_OPS.has(op) && !ALLOWED_OPS.has(node.op)) {
-          reject("Operador no permitido: " + node.op + ".");
-        }
-        node.args.forEach(validate);
-        return;
+        if (!ALLOWED_OPS.has(op) && !ALLOWED_OPS.has(node.op)) reject("Operador no permitido: " + node.op + ".");
+        node.args.forEach(validate); return;
       }
       if (node.type === "FunctionNode") {
         const name = node.fn && node.fn.name ? node.fn.name : String(node.fn);
         if (!ALLOWED_FNS.has(name)) reject("Función no permitida: " + name + ".");
         if (node.args.length !== 1) reject(name + " admite un solo argumento.");
-        node.args.forEach(validate);
-        return;
+        node.args.forEach(validate); return;
       }
       reject("Expresión no permitida.");
     }
@@ -793,72 +1009,37 @@
       const formula = normalize(source);
       if (!formula) reject("Escribe una fórmula.");
       let node;
-      try {
-        node = math.parse(formula);
-      } catch (error) {
-        reject("No se pudo leer la fórmula. Revisa que los paréntesis estén balanceados y que los operadores estén completos.");
-      }
+      try { node = math.parse(formula); } catch { reject("No se pudo leer la fórmula. Revisa paréntesis y operadores."); }
       if (Array.isArray(node)) reject("Escribe una sola fórmula.");
       validate(node);
-      let gradientCompiled = null;
-      let gradientCompileError = "";
-      try {
-        gradientCompiled = ["x", "y", "z"].map((axis) => math.derivative(node, axis).compile());
-      } catch (error) {
-        gradientCompileError = "No se pudo obtener el gradiente simbólico: " + error.message;
-      }
-      return {
-        formula,
-        containsAbs: /\babs\s*\(/i.test(formula),
-        compiled: node.compile(),
-        gradientCompiled,
-        gradientCompileError
-      };
-    }
-
-    function evaluateAt(compiled, x, y, z) {
-      const value = compiled.evaluate({ x, y, z });
-      if (typeof value === "number") return Number.isFinite(value) ? value : NaN;
-      return NaN;
+      let gradientCompiled = null, gradientCompileError = "";
+      try { gradientCompiled = ["x", "y", "z"].map((axis) => math.derivative(node, axis).compile()); }
+      catch (err) { gradientCompileError = "No se pudo obtener el gradiente simbólico: " + err.message; }
+      return { formula, containsAbs: /\babs\s*\(/i.test(formula), compiled: node.compile(), gradientCompiled, gradientCompileError };
     }
 
     function linspace(count, range) {
       if (count % 2 === 0 && range.min < 0 && range.max > 0) {
-        const leftCount = count / 2;
-        const rightCount = count - leftCount + 1;
-        const values = new Array(count);
-        for (let i = 0; i < leftCount; i += 1) {
-          values[i] = range.min + ((-range.min) / (leftCount - 1)) * i;
-        }
-        for (let i = 1; i < rightCount; i += 1) {
-          values[leftCount + i - 1] = (range.max / (rightCount - 1)) * i;
-        }
-        return values;
+        const leftCount = count / 2, rightCount = count - leftCount + 1, values = new Float64Array(count);
+        for (let i = 0; i < leftCount; i += 1) values[i] = range.min + ((-range.min) / (leftCount - 1)) * i;
+        for (let i = 1; i < rightCount; i += 1) values[leftCount + i - 1] = (range.max / (rightCount - 1)) * i;
+        return Array.from(values);
       }
       const step = (range.max - range.min) / (count - 1);
-      const values = new Array(count);
-      for (let i = 0; i < count; i += 1) values[i] = range.min + step * i;
-      return values;
+      return Array.from({ length: count }, (_, i) => range.min + step * i);
     }
 
     function buildVolume(compiled) {
-      const xAxis = linspace(state.mesh3d, state.ranges.x);
-      const yAxis = linspace(state.mesh3d, state.ranges.y);
-      const zAxis = linspace(state.mesh3d, state.ranges.z);
-      const count = state.mesh3d * state.mesh3d * state.mesh3d;
-      const x = new Array(count);
-      const y = new Array(count);
-      const z = new Array(count);
-      const value = new Array(count);
-      let p = 0;
-      for (let i = 0; i < state.mesh3d; i += 1) {
-        for (let j = 0; j < state.mesh3d; j += 1) {
-          for (let k = 0; k < state.mesh3d; k += 1) {
-            x[p] = xAxis[i];
-            y[p] = yAxis[j];
-            z[p] = zAxis[k];
-            value[p] = evaluateAt(compiled, xAxis[i], yAxis[j], zAxis[k]);
-            p += 1;
+      const n = state.mesh3d, xAxis = linspace(n, state.ranges.x), yAxis = linspace(n, state.ranges.y), zAxis = linspace(n, state.ranges.z);
+      const count = n * n * n, x = new Float64Array(count), y = new Float64Array(count), z = new Float64Array(count), value = new Float64Array(count);
+      const scope = { x: 0, y: 0, z: 0 }; let p = 0;
+      for (let i = 0; i < n; i += 1) {
+        scope.x = xAxis[i];
+        for (let j = 0; j < n; j += 1) {
+          scope.y = yAxis[j];
+          for (let k = 0; k < n; k += 1) {
+            scope.z = zAxis[k]; x[p] = scope.x; y[p] = scope.y; z[p] = scope.z;
+            const v = compiled.evaluate(scope); value[p] = typeof v === "number" && Number.isFinite(v) ? v : NaN; p += 1;
           }
         }
       }
@@ -866,1092 +1047,418 @@
     }
 
     function quantile(sorted, p) {
-      const index = (sorted.length - 1) * p;
-      const low = Math.floor(index);
-      const high = Math.ceil(index);
-      if (low === high) return sorted[low];
-      return sorted[low] * (high - index) + sorted[high] * (index - low);
+      const idx = (sorted.length - 1) * p, lo = Math.floor(idx), hi = Math.ceil(idx);
+      return lo === hi ? sorted[lo] : sorted[lo] * (hi - idx) + sorted[hi] * (idx - lo);
     }
 
     function levelsFromValues(values) {
-      const finite = [];
-      for (let i = 0; i < values.length; i += 1) {
-        if (Number.isFinite(values[i])) finite.push(values[i]);
-      }
+      const finite = []; for (let i = 0; i < values.length; i += 1) if (Number.isFinite(values[i])) finite.push(values[i]);
       if (finite.length < 2) reject("La función no da valores finitos en el rango configurado.");
       finite.sort((a, b) => a - b);
-      let min = quantile(finite, 0.2);
-      let max = quantile(finite, 0.8);
-      if (!(max > min)) {
-        const pad = Math.max(Math.abs(min) * 0.1, 0.5);
-        min -= pad;
-        max += pad;
-      }
-      return {
-        min: Math.round(min * 1000) / 1000,
-        max: Math.round(max * 1000) / 1000
-      };
+      let min = quantile(finite, 0.2), max = quantile(finite, 0.8);
+      if (!(max > min)) { const pad = Math.max(Math.abs(min) * 0.1, 0.5); min -= pad; max += pad; }
+      return { min: Math.round(min * 1000) / 1000, max: Math.round(max * 1000) / 1000 };
     }
 
     function currentLevels() {
       if (state.mode === "example") {
-        const example = EXAMPLES.find((item) => item.formula === state.formula && item.name === state.name);
-        return { min: example.kMin, max: example.kMax };
+        const ex = EXAMPLES.find((item) => item.formula === state.formula && item.name === state.name);
+        return { min: ex.kMin, max: ex.kMax };
       }
-      return {
-        min: Number($("k-min").value),
-        max: Number($("k-max").value)
-      };
+      return { min: Number($("k-min").value), max: Number($("k-max").value) };
     }
 
-    function plotHeight() {
-      return window.innerWidth < 860 ? 430 : 540;
-    }
+    function plotHeight() { return window.innerWidth < 860 ? 430 : 540; }
 
     function finiteValueBounds() {
-      let min = Infinity;
-      let max = -Infinity;
-      for (const value of state.volume.value) {
-        if (!Number.isFinite(value)) continue;
-        if (value < min) min = value;
-        if (value > max) max = value;
-      }
+      let min = Infinity, max = -Infinity; const vals = state.volume.value;
+      for (let i = 0; i < vals.length; i += 1) { const v = vals[i]; if (!Number.isFinite(v)) continue; if (v < min) min = v; if (v > max) max = v; }
       return { min, max };
     }
 
     function rangeInVolume(minLevel, maxLevel) {
-      const bounds = state.valueBounds;
-      const tolerance = Math.max(1, Math.abs(bounds.min), Math.abs(bounds.max)) * 1e-10;
-      if (maxLevel < bounds.min - tolerance || minLevel > bounds.max + tolerance) return false;
-
-      const size = state.mesh3d;
-      const plane = size * size;
-      const values = state.volume.value;
-      const crosses = (left, right) => Number.isFinite(left) && Number.isFinite(right)
-        && Math.min(left, right) <= maxLevel + tolerance
-        && Math.max(left, right) >= minLevel - tolerance;
-      for (let i = 0; i < size; i += 1) {
-        for (let j = 0; j < size; j += 1) {
-          for (let k = 0; k < size; k += 1) {
-            const index = i * plane + j * size + k;
-            if (i + 1 < size && crosses(values[index], values[index + plane])) return true;
-            if (j + 1 < size && crosses(values[index], values[index + size])) return true;
-            if (k + 1 < size && crosses(values[index], values[index + 1])) return true;
-          }
-        }
+      const b = state.valueBounds, tol = Math.max(1, Math.abs(b.min), Math.abs(b.max)) * 1e-10;
+      if (maxLevel < b.min - tol || minLevel > b.max + tol) return false;
+      const n = state.mesh3d, plane = n * n, vals = state.volume.value;
+      const crosses = (a, c) => Number.isFinite(a) && Number.isFinite(c) && Math.min(a, c) <= maxLevel + tol && Math.max(a, c) >= minLevel - tol;
+      for (let i = 0; i < n; i += 1) for (let j = 0; j < n; j += 1) for (let k = 0; k < n; k += 1) {
+        const idx = i * plane + j * n + k;
+        if (i + 1 < n && crosses(vals[idx], vals[idx + plane])) return true;
+        if (j + 1 < n && crosses(vals[idx], vals[idx + n])) return true;
+        if (k + 1 < n && crosses(vals[idx], vals[idx + 1])) return true;
       }
       return false;
     }
 
-    function levelInVolume(level) {
-      return rangeInVolume(level, level);
-    }
+    function levelInVolume(level) { return rangeInVolume(level, level); }
 
     function readComparisonLevels() {
-      const count = Number($("compare-count").value);
-      const values = [];
+      const count = Number($("compare-count").value), values = [];
       for (let i = 1; i <= count; i += 1) {
-        const input = $("compare-k-" + i);
-        const level = Number(input.value);
-        if (!input.value.trim() || !Number.isFinite(level)) {
-          $("compare-error").textContent = "Escribe un valor k válido para cada nivel seleccionado.";
-          return null;
-        }
+        const input = $("compare-k-" + i), level = Number(input.value);
+        if (!input.value.trim() || !Number.isFinite(level)) { $("compare-error").textContent = "Escribe un valor k válido."; return null; }
         values.push(level);
       }
-      if (new Set(values).size !== values.length) {
-        $("compare-error").textContent = "Los niveles k de comparación deben ser distintos.";
-        return null;
-      }
-      $("compare-error").textContent = "";
-      return values;
+      if (new Set(values).size !== values.length) { $("compare-error").textContent = "Los niveles k deben ser distintos."; return null; }
+      $("compare-error").textContent = ""; return values;
     }
 
     function renderComparisonLegend(values) {
-      const root = $("compare-legend");
-      root.replaceChildren();
-      values.forEach((value, index) => {
-        const item = document.createElement("span");
-        item.className = "legend-item";
-        const swatch = document.createElement("span");
-        swatch.className = "legend-swatch";
-        swatch.style.backgroundColor = COMPARE_COLORS[index];
-        const label = document.createElement("span");
-        label.textContent = "k = " + value;
-        item.append(swatch, label);
-        root.append(item);
+      const root = $("compare-legend"); root.replaceChildren();
+      values.forEach((v, i) => {
+        const item = document.createElement("span"); item.className = "legend-item";
+        const sw = document.createElement("span"); sw.className = "legend-swatch"; sw.style.backgroundColor = COMPARE_COLORS[i];
+        const lbl = document.createElement("span"); lbl.textContent = "k = " + v;
+        item.append(sw, lbl); root.append(item);
       });
     }
 
-    function updateSurfaceStatus(comparisonLevels, comparisonAvailability, rangeAvailable) {
-      const message = $("surface-empty");
-      if (comparisonLevels) {
-        const missing = comparisonLevels.filter((level, index) => !comparisonAvailability[index]);
-        if (missing.length === comparisonLevels.length) {
-          message.textContent = "Conjunto vacío en este rango: la malla no alcanza ninguno de los niveles k seleccionados (" + missing.join(", ") + ").";
-          message.hidden = false;
-          return;
-        }
-        if (missing.length) {
-          message.textContent = "No se detectan superficies para estos niveles k en el rango actual: " + missing.join(", ") + ".";
-          message.hidden = false;
-          return;
-        }
-      } else if (!rangeAvailable) {
-        message.textContent = "Conjunto vacío en este rango: no se detecta una intersección de los niveles k seleccionados con la malla del dominio actual.";
-        message.hidden = false;
-        return;
-      }
-      message.hidden = true;
-      message.textContent = "";
+    function updateSurfaceStatus(cmpLevels, cmpAvail, rangeAvail) {
+      const el = $("surface-empty");
+      if (cmpLevels) {
+        const miss = cmpLevels.filter((_, i) => !cmpAvail[i]);
+        if (miss.length === cmpLevels.length) { el.textContent = "Conjunto vacío en este rango para: " + miss.join(", ") + "."; el.hidden = false; return; }
+        if (miss.length) { el.textContent = "Sin intersección visible para k = " + miss.join(", ") + "."; el.hidden = false; return; }
+      } else if (!rangeAvail) { el.textContent = "Conjunto vacío en este rango."; el.hidden = false; return; }
+      el.hidden = true; el.textContent = "";
     }
 
     function gradientTrace() {
       if (!state.gradientData) return null;
-      const { point, vector } = state.gradientData;
-      const mag = Math.hypot(vector.x, vector.y, vector.z);
+      const { point, vector } = state.gradientData, mag = Math.hypot(vector.x, vector.y, vector.z);
       if (!(mag > 0) || !Number.isFinite(mag)) return null;
-
-      const span = Math.max(
-        state.ranges.x.max - state.ranges.x.min,
-        state.ranges.y.max - state.ranges.y.min,
-        state.ranges.z.max - state.ranges.z.min
-      );
-      const ux = vector.x / mag;
-      const uy = vector.y / mag;
-      const uz = vector.z / mag;
-
+      const span = Math.max(state.ranges.x.max - state.ranges.x.min, state.ranges.y.max - state.ranges.y.min, state.ranges.z.max - state.ranges.z.min);
       return [
-        {
-          type: "scatter3d",
-          mode: "markers",
-          x: [point.x], y: [point.y], z: [point.z],
-          marker: { size: 5, color: "#111827", line: { color: "#fff", width: 1.5 } },
-          name: "Punto P",
-          hovertemplate: "P=(%{x:.2f}, %{y:.2f}, %{z:.2f})<extra></extra>"
-        },
-        {
-          type: "cone",
-          x: [point.x], y: [point.y], z: [point.z],
-          u: [ux], v: [uy], w: [uz],
-          anchor: "tail",
-          sizemode: "absolute",
-          sizeref: Math.max(0.45, span * 0.14),
-          colorscale: [[0, "#dc2626"], [1, "#dc2626"]],
-          showscale: false,
-          name: "∇f(P)",
-          hovertemplate: "∇f unitario=(%{u:.2f}, %{v:.2f}, %{w:.2f})<extra></extra>"
-        }
+        { type: "scatter3d", mode: "markers", x: [point.x], y: [point.y], z: [point.z], marker: { size: 5, color: "#111827", line: { color: "#fff", width: 1.5 } }, name: "Punto P" },
+        { type: "cone", x: [point.x], y: [point.y], z: [point.z], u: [vector.x / mag], v: [vector.y / mag], w: [vector.z / mag], anchor: "tail", sizemode: "absolute", sizeref: Math.max(0.45, span * 0.14), colorscale: [[0, "#dc2626"], [1, "#dc2626"]], showscale: false, name: "∇f(P)" }
       ];
     }
 
     function draw3d() {
-      const comparison = $("compare-enabled").checked;
-      const comparisonLevels = comparison ? readComparisonLevels() : null;
-      if (comparison && !comparisonLevels) return;
-      const levels = currentLevels();
-      const traces = [];
-      const comparisonAvailability = comparison ? comparisonLevels.map(levelInVolume) : null;
-      const rangeAvailable = comparison ? false : rangeInVolume(levels.min, levels.max);
-
-      const lighting = {
-        ambient: 0.58,
-        diffuse: 0.78,
-        specular: 0.35,
-        roughness: 0.42,
-        fresnel: 0.18
-      };
-
+      const comparison = $("compare-enabled").checked, cmpLevels = comparison ? readComparisonLevels() : null;
+      if (comparison && !cmpLevels) return;
+      const levels = currentLevels(), traces = [];
+      const cmpAvail = comparison ? cmpLevels.map(levelInVolume) : null;
+      const rangeAvail = comparison ? false : rangeInVolume(levels.min, levels.max);
+      const lighting = { ambient: 0.58, diffuse: 0.78, specular: 0.35, roughness: 0.42, fresnel: 0.18 };
       if (comparison) {
-        renderComparisonLegend(comparisonLevels);
-        comparisonLevels.forEach((level, idx) => {
-          if (!comparisonAvailability[idx]) return;
-          const epsilon = Math.max(1, Math.abs(level)) * 1e-7;
-          const color = COMPARE_COLORS[idx];
-          traces.push({
-            type: "isosurface",
-            x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value,
-            isomin: level - epsilon, isomax: level + epsilon,
-            surface: { count: 1, fill: 0.95 },
-            caps: { x: { show: false }, y: { show: false }, z: { show: false } },
-            colorscale: [[0, color], [1, color]],
-            opacity: 0.44,
-            lighting,
-            lightposition: { x: 120, y: 160, z: 220 },
-            showscale: false,
-            name: "k = " + level,
-            hovertemplate: "k=" + level + "<br>x=%{x:.2f}<br>y=%{y:.2f}<br>z=%{z:.2f}<extra></extra>"
-          });
+        renderComparisonLegend(cmpLevels);
+        cmpLevels.forEach((lvl, i) => {
+          if (!cmpAvail[i]) return;
+          const eps = Math.max(1, Math.abs(lvl)) * 1e-7, color = COMPARE_COLORS[i];
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: lvl - eps, isomax: lvl + eps, surface: { count: 1, fill: 0.95 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, color], [1, color]], opacity: 0.44, lighting, lightposition: { x: 120, y: 160, z: 220 }, showscale: false, name: "k = " + lvl });
         });
       } else {
         renderComparisonLegend([]);
-        if (rangeAvailable) {
-          traces.push({
-            type: "isosurface",
-            x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value,
-            isomin: levels.min, isomax: levels.max,
-            surface: { count: SURFACE_COUNT, fill: 0.9 },
-            caps: { x: { show: false }, y: { show: false }, z: { show: false } },
-            colorscale: "Cividis",
-            opacity: 0.68,
-            lighting,
-            lightposition: { x: 120, y: 160, z: 220 },
-            colorbar: { title: { text: "k" }, thickness: 14, outlinewidth: 0 },
-            hovertemplate: "x=%{x:.2f} · y=%{y:.2f} · z=%{z:.2f} · k=%{value:.3f}<extra></extra>"
-          });
-        }
+        if (rangeAvail) traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: levels.min, isomax: levels.max, surface: { count: SURFACE_COUNT, fill: 0.9 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: "Cividis", opacity: 0.68, lighting, lightposition: { x: 120, y: 160, z: 220 }, colorbar: { title: { text: "k" }, thickness: 14, outlinewidth: 0 } });
       }
-
-      const gTraces = gradientTrace();
-      if (gTraces) traces.push(...gTraces);
-      updateSurfaceStatus(comparisonLevels, comparisonAvailability, rangeAvailable);
-
-      const axisStyle = (title) => ({
-        title,
-        gridcolor: "rgba(22, 32, 42, 0.14)",
-        zerolinecolor: "rgba(15, 107, 91, 0.45)",
-        showbackground: true,
-        backgroundcolor: "rgba(244, 239, 228, 0.45)"
-      });
-
-      const layout = {
-        height: plotHeight(),
-        margin: { l: 0, r: 0, b: 0, t: 6 },
-        paper_bgcolor: "#fcfaf4",
-        hovermode: "closest",
-        legend: {
-          x: 0.02, y: 0.98,
-          bgcolor: "rgba(252, 250, 244, 0.85)",
-          bordercolor: "#dcd4c3",
-          borderwidth: 1,
-          font: { size: 11 }
-        },
-        scene: {
-          xaxis: axisStyle("x"),
-          yaxis: axisStyle("y"),
-          zaxis: axisStyle("z"),
-          aspectmode: "cube",
-          bgcolor: "#fcfaf4",
-          camera: { eye: { x: 1.55, y: 1.55, z: 1.15 } }
-        },
-        uirevision: "level-surface"
-      };
+      const gTraces = gradientTrace(); if (gTraces) traces.push(...gTraces);
+      updateSurfaceStatus(cmpLevels, cmpAvail, rangeAvail);
+      const axisStyle = (title) => ({ title, gridcolor: "rgba(22,32,42,0.14)", zerolinecolor: "rgba(15,107,91,0.45)", showbackground: true, backgroundcolor: "rgba(244,239,228,0.45)" });
+      const layout = { height: plotHeight(), margin: { l: 0, r: 0, b: 0, t: 6 }, paper_bgcolor: "#fcfaf4", hovermode: "closest", legend: { x: 0.02, y: 0.98, bgcolor: "rgba(252,250,244,0.85)", bordercolor: "#dcd4c3", borderwidth: 1, font: { size: 11 } }, scene: { xaxis: axisStyle("x"), yaxis: axisStyle("y"), zaxis: axisStyle("z"), aspectmode: "cube", bgcolor: "#fcfaf4", camera: { eye: { x: 1.55, y: 1.55, z: 1.15 } } }, uirevision: "level-surface" };
       Plotly.react("plot-3d", traces, layout, { responsive: true, displayModeBar: false });
     }
 
     function sliceAxes(axis, fixed) {
-      if (axis === "x") return {
-        horizontal: linspace(state.mesh2d, state.ranges.y),
-        vertical: linspace(state.mesh2d, state.ranges.z),
-        at: (h, v) => [fixed, h, v], hTitle: "y", vTitle: "z", hAxis: "y", vAxis: "z"
-      };
-      if (axis === "y") return {
-        horizontal: linspace(state.mesh2d, state.ranges.x),
-        vertical: linspace(state.mesh2d, state.ranges.z),
-        at: (h, v) => [h, fixed, v], hTitle: "x", vTitle: "z", hAxis: "x", vAxis: "z"
-      };
-      return {
-        horizontal: linspace(state.mesh2d, state.ranges.x),
-        vertical: linspace(state.mesh2d, state.ranges.y),
-        at: (h, v) => [h, v, fixed], hTitle: "x", vTitle: "y", hAxis: "x", vAxis: "y"
-      };
+      if (axis === "x") return { horizontal: linspace(state.mesh2d, state.ranges.y), vertical: linspace(state.mesh2d, state.ranges.z), at: (h, v) => [fixed, h, v], hTitle: "y", vTitle: "z", hAxis: "y", vAxis: "z" };
+      if (axis === "y") return { horizontal: linspace(state.mesh2d, state.ranges.x), vertical: linspace(state.mesh2d, state.ranges.z), at: (h, v) => [h, fixed, v], hTitle: "x", vTitle: "z", hAxis: "x", vAxis: "z" };
+      return { horizontal: linspace(state.mesh2d, state.ranges.x), vertical: linspace(state.mesh2d, state.ranges.y), at: (h, v) => [h, v, fixed], hTitle: "x", vTitle: "y", hAxis: "x", vAxis: "y" };
     }
 
     function draw2d() {
-      const axis = $("slice-axis").value;
-      const fixed = Number($("slice-value").value);
-      const style = $("slice-style").value;
-      const plane = sliceAxes(axis, fixed);
-
-      const z = plane.vertical.map((v) => plane.horizontal.map((h) => {
-        const [x, y, zz] = plane.at(h, v);
-        return evaluateAt(state.compiled, x, y, zz);
-      }));
-
-      const text = fixed.toFixed(2);
-      $("slice-readout").textContent = text;
-      $("slice-caption").textContent = `Plano ${axis} = ${text} · Ejes: ${plane.hTitle} (horizontal) vs ${plane.vTitle} (vertical) · Curvas de f(x, y, z) = k.`;
-
-      const showHeatmap = style === "hybrid" || style === "heatmap";
-      const showLines = style === "hybrid" || style === "lines";
-
-      const contourTrace = {
-        type: "contour",
-        x: plane.horizontal,
-        y: plane.vertical,
-        z,
-        colorscale: [
-          [0.0, "#1d4ed8"],
-          [0.25, "#0891b2"],
-          [0.5, "#f8fafc"],
-          [0.75, "#d97706"],
-          [1.0, "#b91c1c"]
-        ],
-        zmid: 0,
-        ncontours: CONTOUR_COUNT,
-        contours: {
-          coloring: showHeatmap ? "heatmap" : "lines",
-          showlabels: showLines,
-          showlines: showLines,
-          labelfont: { size: 11, color: "#0f172a" }
-        },
-        line: { width: showLines ? 1.5 : 0, color: "rgba(15, 23, 42, 0.55)" },
-        colorbar: { title: { text: "k" }, thickness: 14, len: 0.92 },
-        hovertemplate: `${plane.hTitle}=%{x:.2f} · ${plane.vTitle}=%{y:.2f} · k=%{z:.3f}<extra></extra>`,
-        connectgaps: false
-      };
-
-      const traces = [contourTrace];
-
-      const flat = z.flat().filter(Number.isFinite);
-      if (flat.length && Math.min(...flat) < 0 && Math.max(...flat) > 0) {
-        traces.push({
-          type: "contour",
-          x: plane.horizontal,
-          y: plane.vertical,
-          z,
-          showscale: false,
-          contours: { type: "levels", start: 0, end: 0, size: 1, coloring: "none" },
-          line: { color: "#0f6b5b", width: 3, dash: "dash" },
-          hoverinfo: "skip",
-          name: "k = 0"
-        });
+      const axis = $("slice-axis").value, fixed = Number($("slice-value").value), style = $("slice-style").value, plane = sliceAxes(axis, fixed);
+      const scope = { x: 0, y: 0, z: 0 }, z = new Array(plane.vertical.length); let zMin = Infinity, zMax = -Infinity;
+      for (let j = 0; j < plane.vertical.length; j += 1) {
+        const v = plane.vertical[j], row = new Array(plane.horizontal.length);
+        for (let i = 0; i < plane.horizontal.length; i += 1) {
+          const [x, y, zz] = plane.at(plane.horizontal[i], v); scope.x = x; scope.y = y; scope.z = zz;
+          const val = state.compiled.evaluate(scope), ok = typeof val === "number" && Number.isFinite(val);
+          row[i] = ok ? val : NaN; if (ok) { if (val < zMin) zMin = val; if (val > zMax) zMax = val; }
+        }
+        z[j] = row;
       }
-
+      const text = fixed.toFixed(2); $("slice-readout").textContent = text;
+      $("slice-caption").textContent = `Plano ${axis} = ${text} · Ejes: ${plane.hTitle} vs ${plane.vTitle} · Curvas de f(x, y, z) = k.`;
+      const showHeatmap = style === "hybrid" || style === "heatmap", showLines = style === "hybrid" || style === "lines";
+      const traces = [{ type: "contour", x: plane.horizontal, y: plane.vertical, z, colorscale: [[0.0, "#1d4ed8"], [0.25, "#0891b2"], [0.5, "#f8fafc"], [0.75, "#d97706"], [1.0, "#b91c1c"]], zmid: 0, ncontours: CONTOUR_COUNT, contours: { coloring: showHeatmap ? "heatmap" : "lines", showlabels: showLines, showlines: showLines, labelfont: { size: 11, color: "#0f172a" } }, line: { width: showLines ? 1.5 : 0, color: "rgba(15,23,42,0.55)" }, colorbar: { title: { text: "k" }, thickness: 14, len: 0.92 }, connectgaps: false }];
+      if (zMin < 0 && zMax > 0) traces.push({ type: "contour", x: plane.horizontal, y: plane.vertical, z, showscale: false, contours: { type: "levels", start: 0, end: 0, size: 1, coloring: "none" }, line: { color: "#0f6b5b", width: 3, dash: "dash" }, hoverinfo: "skip" });
       if (state.gradientData) {
-        const { point, vector } = state.gradientData;
-        const planeCoord = axis === "x" ? point.x : axis === "y" ? point.y : point.z;
-        const tol = Math.max(0.15, (state.ranges[axis].max - state.ranges[axis].min) * 0.04);
-        if (Math.abs(planeCoord - fixed) <= tol) {
-          const px = axis === "x" ? point.y : point.x;
-          const py = axis === "z" ? point.y : point.z;
-          const gx = axis === "x" ? vector.y : vector.x;
-          const gy = axis === "z" ? vector.y : vector.z;
-          const gMag = Math.hypot(gx, gy);
-
-          traces.push({
-            type: "scatter",
-            mode: "markers+text",
-            x: [px], y: [py],
-            text: ["P"], textposition: "top right",
-            marker: { size: 10, color: "#dc2626", line: { color: "#fff", width: 2 } },
-            name: "Punto P"
-          });
-
+        const { point, vector } = state.gradientData, pc = axis === "x" ? point.x : axis === "y" ? point.y : point.z, tol = Math.max(0.15, (state.ranges[axis].max - state.ranges[axis].min) * 0.04);
+        if (Math.abs(pc - fixed) <= tol) {
+          const px = axis === "x" ? point.y : point.x, py = axis === "z" ? point.y : point.z;
+          const gx = axis === "x" ? vector.y : vector.x, gy = axis === "z" ? vector.y : vector.z, gMag = Math.hypot(gx, gy);
+          traces.push({ type: "scatter", mode: "markers+text", x: [px], y: [py], text: ["P"], textposition: "top right", marker: { size: 10, color: "#dc2626", line: { color: "#fff", width: 2 } } });
           if (gMag > 0 && Number.isFinite(gMag)) {
-            const span = Math.min(
-              state.ranges[plane.hAxis].max - state.ranges[plane.hAxis].min,
-              state.ranges[plane.vAxis].max - state.ranges[plane.vAxis].min
-            ) * 0.14;
-            traces.push({
-              type: "scatter",
-              mode: "lines",
-              x: [px, px + (gx / gMag) * span],
-              y: [py, py + (gy / gMag) * span],
-              line: { color: "#dc2626", width: 3 },
-              name: "Proyección ∇f"
-            });
+            const span = Math.min(state.ranges[plane.hAxis].max - state.ranges[plane.hAxis].min, state.ranges[plane.vAxis].max - state.ranges[plane.vAxis].min) * 0.14;
+            traces.push({ type: "scatter", mode: "lines", x: [px, px + (gx / gMag) * span], y: [py, py + (gy / gMag) * span], line: { color: "#dc2626", width: 3 } });
           }
         }
       }
-
-      const layout = {
-        height: plotHeight(),
-        margin: { l: 52, r: 16, b: 50, t: 10 },
-        paper_bgcolor: "#fcfaf4",
-        plot_bgcolor: "#fff",
-        xaxis: { title: plane.hTitle, range: [state.ranges[plane.hAxis].min, state.ranges[plane.hAxis].max], gridcolor: "rgba(15,23,42,0.12)" },
-        yaxis: { title: plane.vTitle, range: [state.ranges[plane.vAxis].min, state.ranges[plane.vAxis].max], scaleanchor: "x", scaleratio: 1, gridcolor: "rgba(15,23,42,0.12)" },
-        showlegend: false
-      };
-      Plotly.newPlot("plot-2d", traces, layout, { responsive: true, displayModeBar: false });
+      const layout = { height: plotHeight(), margin: { l: 52, r: 16, b: 50, t: 10 }, paper_bgcolor: "#fcfaf4", plot_bgcolor: "#fff", xaxis: { title: plane.hTitle, range: [state.ranges[plane.hAxis].min, state.ranges[plane.hAxis].max], gridcolor: "rgba(15,23,42,0.12)" }, yaxis: { title: plane.vTitle, range: [state.ranges[plane.vAxis].min, state.ranges[plane.vAxis].max], scaleanchor: "x", scaleratio: 1, gridcolor: "rgba(15,23,42,0.12)" }, showlegend: false, uirevision: axis };
+      if (!state.plot2dInitialized) { Plotly.newPlot("plot-2d", traces, layout, { responsive: true, displayModeBar: false }); state.plot2dInitialized = true; }
+      else Plotly.react("plot-2d", traces, layout, { responsive: true, displayModeBar: false });
     }
 
-    function paint() {
-      return new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      });
-    }
-
-    function messageOf(error) {
-      if (error && error.userFacing) return error.message;
-      return "No se pudo calcular la función.";
-    }
+    function paint() { return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }
+    function messageOf(error) { return error && error.userFacing ? error.message : "No se pudo calcular la función."; }
 
     function applyLevels(levels, editable) {
-      state.levelsEditable = editable;
-      $("k-error").textContent = "";
-      if (editable) {
-        $("k-min").value = String(levels.min);
-        $("k-max").value = String(levels.max);
-      } else {
-        $("k-fixed").textContent = "Niveles de k = " + levels.min + " a k = " + levels.max + ".";
-      }
-      const midpoint = (levels.min + levels.max) / 2;
-      $("compare-k-1").value = String(levels.min);
-      $("compare-k-2").value = String(midpoint);
-      $("compare-k-3").value = String(levels.max);
+      state.levelsEditable = editable; $("k-error").textContent = "";
+      if (editable) { $("k-min").value = String(levels.min); $("k-max").value = String(levels.max); }
+      else { $("k-fixed").textContent = "Niveles de k = " + levels.min + " a k = " + levels.max + "."; }
+      $("compare-k-1").value = String(levels.min); $("compare-k-2").value = String((levels.min + levels.max) / 2); $("compare-k-3").value = String(levels.max);
       syncLevelControls();
     }
 
     function syncLevelControls() {
-      const comparing = $("compare-enabled").checked;
-      $("k-controls").hidden = !state.levelsEditable || comparing;
-      $("k-fixed").hidden = state.levelsEditable || comparing;
-      $("compare-controls").hidden = !comparing;
-      $("compare-k-3-label").hidden = $("compare-count").value !== "3";
+      const cmp = $("compare-enabled").checked;
+      $("k-controls").hidden = !state.levelsEditable || cmp; $("k-fixed").hidden = state.levelsEditable || cmp;
+      $("compare-controls").hidden = !cmp; $("compare-k-3-label").hidden = $("compare-count").value !== "3";
     }
 
     function setGradientBounds() {
-      for (const axis of ["x", "y", "z"]) {
-        const input = $("gradient-" + axis);
-        const range = state.ranges[axis];
-        const current = Number(input.value);
-        const bounded = Number.isFinite(current) ? Math.min(range.max, Math.max(range.min, current)) : range.min;
-        input.min = String(range.min);
-        input.max = String(range.max);
-        input.value = String(bounded);
+      for (const a of ["x", "y", "z"]) {
+        const el = $("gradient-" + a), r = state.ranges[a], cur = Number(el.value);
+        el.min = String(r.min); el.max = String(r.max); el.value = String(Number.isFinite(cur) ? Math.min(r.max, Math.max(r.min, cur)) : r.min);
       }
     }
 
-    function formatNumber(value) {
-      if (Object.is(value, -0) || Math.abs(value) < 1e-12) return "0";
-      return Number(value.toPrecision(5)).toString();
-    }
+    function formatNumber(v) { return Object.is(v, -0) || Math.abs(v) < 1e-12 ? "0" : Number(v.toPrecision(5)).toString(); }
 
     function hasAbsoluteValueCusp(point, centerValue) {
       if (!state.containsAbs) return false;
-      for (const axis of ["x", "y", "z"]) {
-        const step = 1e-5 * Math.max(1, Math.abs(point[axis]));
-        const forward = { x: point.x, y: point.y, z: point.z };
-        const backward = { x: point.x, y: point.y, z: point.z };
-        forward[axis] += step;
-        backward[axis] -= step;
-        const forwardValue = state.compiled.evaluate(forward);
-        const backwardValue = state.compiled.evaluate(backward);
-        if (!Number.isFinite(forwardValue) || !Number.isFinite(backwardValue)) continue;
-        const rightSlope = (forwardValue - centerValue) / step;
-        const leftSlope = (centerValue - backwardValue) / step;
-        const tolerance = 1e-3 * Math.max(1, Math.abs(rightSlope), Math.abs(leftSlope));
-        if (Math.abs(rightSlope - leftSlope) > tolerance) return true;
+      for (const a of ["x", "y", "z"]) {
+        const step = 1e-5 * Math.max(1, Math.abs(point[a]));
+        const fv = state.compiled.evaluate({ ...point, [a]: point[a] + step }), bv = state.compiled.evaluate({ ...point, [a]: point[a] - step });
+        if (!Number.isFinite(fv) || !Number.isFinite(bv)) continue;
+        const rs = (fv - centerValue) / step, ls = (centerValue - bv) / step;
+        if (Math.abs(rs - ls) > 1e-3 * Math.max(1, Math.abs(rs), Math.abs(ls))) return true;
       }
       return false;
     }
 
     function updateGradient() {
-      state.gradientData = null;
-      $("gradient-error").textContent = "";
-      if (!state.gradientCompiled) {
-        $("gradient-result").textContent = "";
-        $("gradient-error").textContent = state.gradientCompileError || "No se pudo calcular el gradiente de esta función.";
-        return;
-      }
-
+      state.gradientData = null; $("gradient-error").textContent = "";
+      if (!state.gradientCompiled) { $("gradient-result").textContent = ""; $("gradient-error").textContent = state.gradientCompileError || "Sin gradiente simbólico."; return; }
       const point = {};
-      for (const axis of ["x", "y", "z"]) {
-        const input = $("gradient-" + axis);
-        const value = Number(input.value);
-        const range = state.ranges[axis];
-        if (!input.value.trim() || !Number.isFinite(value) || value < range.min || value > range.max) {
-          $("gradient-result").textContent = "";
-          $("gradient-error").textContent = "El punto P debe tener coordenadas numéricas dentro del dominio actual.";
-          return;
-        }
-        point[axis] = value;
+      for (const a of ["x", "y", "z"]) {
+        const el = $("gradient-" + a), val = Number(el.value), r = state.ranges[a];
+        if (!el.value.trim() || !Number.isFinite(val) || val < r.min || val > r.max) { $("gradient-result").textContent = ""; $("gradient-error").textContent = "P fuera del dominio."; return; }
+        point[a] = val;
       }
-
       try {
-        const scope = { x: point.x, y: point.y, z: point.z };
-        const vector = {
-          x: state.gradientCompiled[0].evaluate(scope),
-          y: state.gradientCompiled[1].evaluate(scope),
-          z: state.gradientCompiled[2].evaluate(scope)
-        };
-        const value = state.compiled.evaluate(scope);
-        if (!Number.isFinite(value)) {
-          $("gradient-result").textContent = "";
-          $("gradient-error").textContent = "El gradiente no está definido con valores finitos en ese punto.";
-          return;
-        }
-        if (hasAbsoluteValueCusp(point, value)) {
-          $("gradient-result").textContent = "";
-          $("gradient-error").textContent = "∇f(P) no existe: la función con abs no es diferenciable en este punto.";
-          return;
-        }
-        if (![vector.x, vector.y, vector.z].every(Number.isFinite)) {
-          $("gradient-result").textContent = "";
-          $("gradient-error").textContent = "El gradiente no está definido con valores finitos en ese punto.";
-          return;
-        }
+        const vector = { x: state.gradientCompiled[0].evaluate(point), y: state.gradientCompiled[1].evaluate(point), z: state.gradientCompiled[2].evaluate(point) };
+        const value = state.compiled.evaluate(point);
+        if (!Number.isFinite(value) || hasAbsoluteValueCusp(point, value) || ![vector.x, vector.y, vector.z].every(Number.isFinite)) { $("gradient-result").textContent = ""; $("gradient-error").textContent = "∇f(P) no existe o no es finito en P."; return; }
         state.gradientData = { point, vector, value };
-        const magnitude = Math.hypot(vector.x, vector.y, vector.z);
-        const base = `f(P) = ${formatNumber(value)} · ∇f(P) = (${formatNumber(vector.x)}, ${formatNumber(vector.y)}, ${formatNumber(vector.z)}) · ||∇f|| = ${formatNumber(magnitude)}`;
-        $("gradient-result").textContent = magnitude > 0
-          ? `${base} · u = (${formatNumber(vector.x / magnitude)}, ${formatNumber(vector.y / magnitude)}, ${formatNumber(vector.z / magnitude)})`
-          : `${base} · El gradiente es cero; no determina una dirección normal única.`;
-      } catch (error) {
-        $("gradient-result").textContent = "";
-        $("gradient-error").textContent = "No se pudo evaluar el gradiente en P: " + error.message;
-      }
+        const mag = Math.hypot(vector.x, vector.y, vector.z), base = `f(P) = ${formatNumber(value)} · ∇f(P) = (${formatNumber(vector.x)}, ${formatNumber(vector.y)}, ${formatNumber(vector.z)}) · ||∇f|| = ${formatNumber(mag)}`;
+        $("gradient-result").textContent = mag > 0 ? `${base} · u = (${formatNumber(vector.x / mag)}, ${formatNumber(vector.y / mag)}, ${formatNumber(vector.z / mag)})` : `${base} · gradiente nulo.`;
+      } catch (e) { $("gradient-result").textContent = ""; $("gradient-error").textContent = "Error: " + e.message; }
     }
 
     function readRangeSettings() {
       const ranges = {};
-      for (const axis of ["x", "y", "z"]) {
-        const minInput = $(axis + "-min");
-        const maxInput = $(axis + "-max");
-        const min = Number(minInput.value);
-        const max = Number(maxInput.value);
-        if (!minInput.value.trim() || !maxInput.value.trim() || !Number.isFinite(min) || !Number.isFinite(max) || !(min < max)) {
-          $("range-error").textContent = "Para cada eje, el límite mínimo debe ser menor que el máximo y ambos deben ser números válidos.";
-          return null;
-        }
-        ranges[axis] = { min, max };
+      for (const a of ["x", "y", "z"]) {
+        const min = Number($(a + "-min").value), max = Number($(a + "-max").value);
+        if (!Number.isFinite(min) || !Number.isFinite(max) || !(min < max)) { $("range-error").textContent = "Cada eje requiere mínimo < máximo."; return null; }
+        ranges[a] = { min, max };
       }
-
-      const densityInput = $("mesh-density");
-      const density = Number(densityInput.value);
-      if (!densityInput.value.trim() || !Number.isInteger(density) || density < 12 || density > 60) {
-        $("range-error").textContent = "La malla 3D debe tener entre 12 y 60 puntos enteros por eje.";
-        return null;
-      }
-      $("range-error").textContent = "";
-      state.ranges = ranges;
-      state.mesh3d = density;
+      const density = Number($("mesh-density").value);
+      if (!Number.isInteger(density) || density < 12 || density > 60) { $("range-error").textContent = "Malla 3D: 12 a 60 puntos enteros."; return null; }
+      $("range-error").textContent = ""; state.ranges = ranges; state.mesh3d = density;
       return JSON.stringify({ ranges, density });
     }
 
     function setSliceBounds() {
-      const range = state.ranges[$("slice-axis").value];
-      const slider = $("slice-value");
-      const current = Number(slider.value);
-      const bounded = Math.min(range.max, Math.max(range.min, current));
-      const value = Math.abs(bounded) < (range.max - range.min) * 1e-12 ? 0 : bounded;
-      slider.min = String(range.min);
-      slider.max = String(range.max);
-      slider.step = String((range.max - range.min) / 120);
-      slider.value = String(value);
+      const r = state.ranges[$("slice-axis").value], sl = $("slice-value"), cur = Number(sl.value);
+      const bounded = Math.min(r.max, Math.max(r.min, cur));
+      sl.min = String(r.min); sl.max = String(r.max); sl.step = String((r.max - r.min) / 120);
+      sl.value = String(Math.abs(bounded) < (r.max - r.min) * 1e-12 ? 0 : bounded);
     }
 
     async function openGraphs() {
       const settingsKey = readRangeSettings();
-      if (!settingsKey) {
-        if ($("graphs").hidden) $("formula-error").textContent = $("range-error").textContent;
-        return;
-      }
-      const job = ++state.job;
-      const pendingShare = state.pendingShare;
-      $("graph-name").textContent = state.name;
-      $("graph-desc").textContent = state.desc;
-      $("graph-formula").textContent = "f(x, y, z) = " + state.formula;
-      $("slice-axis").value = pendingShare ? pendingShare.axis : "z";
-      $("slice-value").value = pendingShare ? String(pendingShare.value) : "0";
-      setSliceBounds();
-      setGradientBounds();
-      $("slice-readout").textContent = Number($("slice-value").value).toFixed(2);
-      setMathKeyboard(false);
-      showScreen("graphs");
-      $("status").textContent = "Calculando…";
-      await paint();
-      if (job !== state.job) return;
-
+      if (!settingsKey) { if ($("graphs").hidden) $("formula-error").textContent = $("range-error").textContent; return; }
+      const job = ++state.job, pendingShare = state.pendingShare;
+      $("graph-name").textContent = state.name; $("graph-desc").textContent = state.desc; $("graph-formula").textContent = "f(x, y, z) = " + state.formula;
+      $("slice-axis").value = pendingShare ? pendingShare.axis : "z"; $("slice-value").value = pendingShare ? String(pendingShare.value) : "0";
+      setSliceBounds(); setGradientBounds(); $("slice-readout").textContent = Number($("slice-value").value).toFixed(2);
+      setMathKeyboard(false); showScreen("graphs"); setStatus("Calculando superficies…", true);
+      await paint(); if (job !== state.job) return;
       try {
         if (state.volumeFormula !== state.formula || state.volumeSettings !== settingsKey) {
-          state.volume = buildVolume(state.compiled);
-          state.valueBounds = finiteValueBounds();
-          state.volumeFormula = state.formula;
-          state.volumeSettings = settingsKey;
-          state.customLevels = null;
+          state.volume = buildVolume(state.compiled); state.valueBounds = finiteValueBounds();
+          state.volumeFormula = state.formula; state.volumeSettings = settingsKey; state.customLevels = null;
         }
         if (job !== state.job) return;
         let levels;
         if (state.mode === "custom") {
           const saved = state.customLevels;
-          levels = pendingShare && pendingShare.levels
-            ? pendingShare.levels
-            : saved && saved.formula === state.formula
-            ? { min: saved.min, max: saved.max }
-            : levelsFromValues(state.volume.value);
-          state.customLevels = { formula: state.formula, min: levels.min, max: levels.max };
-          applyLevels(levels, true);
+          levels = pendingShare && pendingShare.levels ? pendingShare.levels : (saved && saved.formula === state.formula ? { min: saved.min, max: saved.max } : levelsFromValues(state.volume.value));
+          state.customLevels = { formula: state.formula, min: levels.min, max: levels.max }; applyLevels(levels, true);
         } else {
-          const example = EXAMPLES.find((item) => item.name === state.name);
-          levels = { min: example.kMin, max: example.kMax };
-          applyLevels(levels, false);
+          const ex = EXAMPLES.find((item) => item.name === state.name); levels = { min: ex.kMin, max: ex.kMax }; applyLevels(levels, false);
         }
-        if (pendingShare && pendingShare.comparison) {
-          $("compare-k-1").value = String(pendingShare.comparison.levels[0]);
-          $("compare-k-2").value = String(pendingShare.comparison.levels[1]);
-          if (pendingShare.comparison.levels.length === 3) {
-            $("compare-k-3").value = String(pendingShare.comparison.levels[2]);
-          }
-          syncLevelControls();
-        }
-        updateGradient();
-        draw3d();
-        draw2d();
+        if (pendingShare && pendingShare.comparison) { pendingShare.comparison.levels.forEach((lvl, i) => { $("compare-k-" + (i + 1)).value = String(lvl); }); syncLevelControls(); }
+        updateGradient(); draw3d(); draw2d();
         if (pendingShare) state.pendingShare = null;
-        if (job === state.job) $("status").textContent = "";
-      } catch (error) {
-        if (job !== state.job) return;
-        showScreen("setup");
-        $("formula-error").textContent = messageOf(error);
-        $("status").textContent = "";
-      }
+        if (job === state.job) setStatus("");
+      } catch (e) { if (job !== state.job) return; showScreen("setup"); $("formula-error").textContent = messageOf(e); setStatus(""); }
     }
 
-    function selectExample(example) {
-      document.querySelectorAll(".example").forEach((button) => {
-        const selected = button.dataset.id === example.id;
-        button.classList.toggle("selected", selected);
-        button.setAttribute("aria-pressed", selected ? "true" : "false");
-      });
-      let compiled;
+    function selectExample(ex) {
+      document.querySelectorAll(".example").forEach((b) => { const sel = b.dataset.id === ex.id; b.classList.toggle("selected", sel); b.setAttribute("aria-pressed", sel ? "true" : "false"); });
       try {
-        compiled = compileFormula(example.formula);
-      } catch (error) {
-        $("formula-error").textContent = messageOf(error);
-        return;
-      }
-      state.mode = "example";
-      state.name = example.name;
-      state.desc = example.desc;
-      state.formula = compiled.formula;
-      state.containsAbs = compiled.containsAbs;
-      state.compiled = compiled.compiled;
-      state.gradientCompiled = compiled.gradientCompiled;
-      state.gradientCompileError = compiled.gradientCompileError;
-      if (example.gradientPoint) {
-        for (const axis of ["x", "y", "z"]) {
-          $("gradient-" + axis).value = String(example.gradientPoint[axis]);
-        }
-      }
-      $("formula-error").textContent = "";
-      openGraphs();
+        const c = compileFormula(ex.formula);
+        Object.assign(state, { mode: "example", name: ex.name, desc: ex.desc, formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
+        if (ex.gradientPoint) for (const a of ["x", "y", "z"]) $("gradient-" + a).value = String(ex.gradientPoint[a]);
+        $("formula-error").textContent = ""; openGraphs();
+      } catch (e) { $("formula-error").textContent = messageOf(e); }
     }
 
     function renderExamples() {
-      const root = $("examples");
-      EXAMPLES.forEach((example) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "example";
-        button.dataset.id = example.id;
-        button.setAttribute("aria-pressed", "false");
-        const name = document.createElement("strong");
-        name.textContent = example.name + " · ";
-        const code = document.createElement("code");
-        code.textContent = example.formula;
-        const desc = document.createElement("p");
-        desc.textContent = example.desc;
-        button.append(name, code, desc);
-        button.addEventListener("click", () => selectExample(example));
-        root.append(button);
+      const root = $("examples"), frag = document.createDocumentFragment();
+      EXAMPLES.forEach((ex) => {
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "example"; btn.dataset.id = ex.id; btn.setAttribute("aria-pressed", "false");
+        const name = document.createElement("strong"); name.textContent = ex.name + " · ";
+        const code = document.createElement("code"); code.textContent = ex.formula;
+        const p = document.createElement("p"); p.textContent = ex.desc;
+        btn.append(name, code, p); btn.addEventListener("click", () => selectExample(ex)); frag.append(btn);
       });
+      root.append(frag);
     }
 
-    function setMathKeyboard(open) {
-      $("math-keyboard").hidden = !open;
-      $("keyboard-toggle").setAttribute("aria-expanded", open ? "true" : "false");
-      $("keyboard-toggle").setAttribute("aria-label", open ? "Ocultar teclado matemático" : "Abrir teclado matemático");
-    }
+    function setMathKeyboard(open) { $("math-keyboard").hidden = !open; $("keyboard-toggle").setAttribute("aria-expanded", open ? "true" : "false"); }
 
     function insertInFormula(text) {
-      const input = $("formula");
-      const start = input.selectionStart ?? input.value.length;
-      const end = input.selectionEnd ?? start;
-      input.value = input.value.slice(0, start) + text + input.value.slice(end);
-      const caret = start + text.length;
-      input.focus();
-      input.setSelectionRange(caret, caret);
+      const input = $("formula"), s = input.selectionStart ?? input.value.length, e = input.selectionEnd ?? s;
+      input.value = input.value.slice(0, s) + text + input.value.slice(e); input.focus(); input.setSelectionRange(s + text.length, s + text.length);
     }
 
     function renderMathKeyboard() {
-      const keys = [
-        ["x", "x", "symbol"], ["y", "y", "symbol"], ["z", "z", "symbol"],
-        ["π", "pi", "symbol"], ["e", "e", "symbol"], ["^", "^", "operator"],
-        ["7", "7", "number"], ["8", "8", "number"], ["9", "9", "number"],
-        ["÷", "/", "operator"], ["(", "(", "operator"], [")", ")", "operator"],
-        ["4", "4", "number"], ["5", "5", "number"], ["6", "6", "number"],
-        ["×", "*", "operator"], ["√", "sqrt(", "symbol"], ["abs", "abs(", "symbol"],
-        ["1", "1", "number"], ["2", "2", "number"], ["3", "3", "number"],
-        ["−", "-", "operator"], ["sin", "sin(", "symbol"], ["cos", "cos(", "symbol"],
-        ["0", "0", "number"], [".", ".", "number"], ["+", "+", "operator"],
-        ["log", "log(", "symbol"], ["exp", "exp(", "symbol"], ["⌫", "backspace", "action delete-key"]
-      ];
-      const root = $("math-keyboard");
-      root.replaceChildren();
+      const keys = [["x","x","symbol"],["y","y","symbol"],["z","z","symbol"],["π","pi","symbol"],["e","e","symbol"],["^","^","operator"],["7","7","number"],["8","8","number"],["9","9","number"],["÷","/","operator"],["(","(","operator"],[")",")","operator"],["4","4","number"],["5","5","number"],["6","6","number"],["×","*","operator"],["√","sqrt(","symbol"],["abs","abs(","symbol"],["1","1","number"],["2","2","number"],["3","3","number"],["−","-","operator"],["sin","sin(","symbol"],["cos","cos(","symbol"],["0","0","number"],[".",".","number"],["+","+","operator"],["log","log(","symbol"],["exp","exp(","symbol"],["⌫","backspace","action delete-key"]];
+      const root = $("math-keyboard"), frag = document.createDocumentFragment();
       keys.forEach(([label, value, kind]) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "math-key " + kind;
-        button.textContent = label;
-        button.setAttribute("aria-label", label === "⌫" ? "Borrar" : label);
-        button.addEventListener("pointerdown", (event) => event.preventDefault());
-        button.addEventListener("click", () => {
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "math-key " + kind; btn.textContent = label;
+        btn.addEventListener("pointerdown", (e) => e.preventDefault());
+        btn.addEventListener("click", () => {
           if (value === "backspace") {
-            const input = $("formula");
-            const start = input.selectionStart ?? input.value.length;
-            const end = input.selectionEnd ?? start;
-            if (start !== end) {
-              input.value = input.value.slice(0, start) + input.value.slice(end);
-              input.setSelectionRange(start, start);
-            } else if (start > 0) {
-              input.value = input.value.slice(0, start - 1) + input.value.slice(start);
-              input.setSelectionRange(start - 1, start - 1);
-            }
+            const input = $("formula"), s = input.selectionStart ?? input.value.length, e = input.selectionEnd ?? s;
+            if (s !== e) { input.value = input.value.slice(0, s) + input.value.slice(e); input.setSelectionRange(s, s); }
+            else if (s > 0) { input.value = input.value.slice(0, s - 1) + input.value.slice(s); input.setSelectionRange(s - 1, s - 1); }
             input.focus();
-          } else {
-            insertInFormula(value);
-          }
+          } else insertInFormula(value);
         });
-        root.append(button);
+        frag.append(btn);
       });
+      root.replaceChildren(frag);
     }
 
     function readCustomLevels() {
-      const min = Number($("k-min").value);
-      const max = Number($("k-max").value);
-      if (!Number.isFinite(min) || !Number.isFinite(max) || !(min < max)) {
-        $("k-error").textContent = "El nivel mínimo tiene que ser menor que el máximo.";
-        return null;
-      }
-      $("k-error").textContent = "";
-      state.customLevels = { formula: state.formula, min, max };
-      return { min, max };
+      const min = Number($("k-min").value), max = Number($("k-max").value);
+      if (!Number.isFinite(min) || !Number.isFinite(max) || !(min < max)) { $("k-error").textContent = "El nivel mínimo debe ser menor que el máximo."; return null; }
+      $("k-error").textContent = ""; state.customLevels = { formula: state.formula, min, max }; return { min, max };
     }
 
     function buildShareUrl() {
-      const url = new URL(window.location.href);
-      const params = url.searchParams;
-      const levels = currentLevels();
+      const url = new URL(window.location.href), params = url.searchParams, levels = currentLevels();
       if (!Number.isFinite(levels.min) || !Number.isFinite(levels.max) || !(levels.min < levels.max)) return null;
-      params.set("f", state.formula);
-      params.set("kmin", String(levels.min));
-      params.set("kmax", String(levels.max));
-      params.set("axis", $("slice-axis").value);
-      params.set("val", $("slice-value").value);
-      for (const axis of ["x", "y", "z"]) {
-        params.set(axis + "min", String(state.ranges[axis].min));
-        params.set(axis + "max", String(state.ranges[axis].max));
-        const point = Number($("gradient-" + axis).value);
-        if (!Number.isFinite(point) || point < state.ranges[axis].min || point > state.ranges[axis].max) return null;
-        params.set("p" + axis, String(point));
-      }
-      params.set("density", String(state.mesh3d));
-      params.set("mesh2d", String(state.mesh2d));
-
-      ["compare", "n", "k1", "k2", "k3"].forEach((key) => params.delete(key));
-      if ($("compare-enabled").checked) {
-        const values = readComparisonLevels();
-        if (!values) return null;
-        params.set("compare", "1");
-        params.set("n", String(values.length));
-        values.forEach((value, index) => params.set("k" + (index + 1), String(value)));
-      }
+      params.set("f", state.formula); params.set("kmin", String(levels.min)); params.set("kmax", String(levels.max));
+      params.set("axis", $("slice-axis").value); params.set("val", $("slice-value").value);
+      for (const a of ["x", "y", "z"]) { params.set(a + "min", String(state.ranges[a].min)); params.set(a + "max", String(state.ranges[a].max)); const p = Number($("gradient-" + a).value); if (!Number.isFinite(p) || p < state.ranges[a].min || p > state.ranges[a].max) return null; params.set("p" + a, String(p)); }
+      params.set("density", String(state.mesh3d)); params.set("mesh2d", String(state.mesh2d));
+      ["compare", "n", "k1", "k2", "k3"].forEach((k) => params.delete(k));
+      if ($("compare-enabled").checked) { const vals = readComparisonLevels(); if (!vals) return null; params.set("compare", "1"); params.set("n", String(vals.length)); vals.forEach((v, i) => params.set("k" + (i + 1), String(v))); }
       return url.toString();
     }
 
     async function copyShareLink() {
-      const shareUrl = buildShareUrl();
-      if (!shareUrl) {
-        $("share-status").textContent = "Corrige los niveles k y las coordenadas del punto antes de copiar el enlace.";
-        return;
-      }
-      const field = $("share-url");
-      field.value = shareUrl;
-      try {
-        if (!navigator.clipboard || !navigator.clipboard.writeText) {
-          throw new Error("El portapapeles no está disponible en este contexto.");
-        }
-        await navigator.clipboard.writeText(shareUrl);
-        field.hidden = true;
-        $("share-status").textContent = "Enlace copiado al portapapeles.";
-      } catch (error) {
-        field.hidden = false;
-        field.focus();
-        field.select();
-        let copied = false;
-        try {
-          copied = document.execCommand("copy");
-        } catch (copyError) {
-          copied = false;
-        }
-        $("share-status").textContent = copied
-          ? "Enlace copiado al portapapeles."
-          : "No se pudo copiar automáticamente. El enlace está seleccionado para copiarlo manualmente.";
-      }
+      const shareUrl = buildShareUrl(); if (!shareUrl) { $("share-status").textContent = "Corrige k y P antes de copiar."; return; }
+      const field = $("share-url"); field.value = shareUrl;
+      try { if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error(); await navigator.clipboard.writeText(shareUrl); field.hidden = true; $("share-status").textContent = "Enlace copiado."; }
+      catch { field.hidden = false; field.focus(); field.select(); let copied = false; try { copied = document.execCommand("copy"); } catch {} $("share-status").textContent = copied ? "Enlace copiado." : "Enlace listo para copiar."; }
     }
 
-    async function exportPlot(plotId, filename) {
-      try {
-        await Plotly.downloadImage(plotId, {
-          format: "png",
-          filename,
-          width: 1280,
-          height: 800
-        });
-        $("share-status").textContent = "Imagen PNG descargada.";
-      } catch (error) {
-        $("share-status").textContent = "No se pudo exportar la imagen: " + error.message;
-      }
+    async function exportPlot(id, name) {
+      try { await Plotly.downloadImage(id, { format: "png", filename: name, width: 1280, height: 800 }); $("share-status").textContent = "Imagen PNG descargada."; }
+      catch (e) { $("share-status").textContent = "Error al exportar: " + e.message; }
     }
 
     function loadSharedView() {
-      const params = new URLSearchParams(window.location.search);
-      if (!params.has("f")) return;
-
+      const params = new URLSearchParams(window.location.search); if (!params.has("f")) return;
       try {
-        const compiled = compileFormula(params.get("f"));
-        const urlNumber = (key, fallback) => {
-          if (!params.has(key)) return fallback;
-          const raw = params.get(key);
-          const value = Number(raw);
-          if (!raw.trim() || !Number.isFinite(value)) reject("El parámetro " + key + " del enlace no es un número válido.");
-          return value;
-        };
-        const ranges = {};
-        for (const axis of ["x", "y", "z"]) {
-          const minKey = axis + "min";
-          const maxKey = axis + "max";
-          if (params.has(minKey) !== params.has(maxKey)) {
-            reject("El enlace debe incluir los dos límites de cada eje.");
-          }
-          const min = urlNumber(minKey, DEFAULT_RANGE.min);
-          const max = urlNumber(maxKey, DEFAULT_RANGE.max);
-          if (!(min < max)) reject("Los límites de " + axis + " del enlace no son válidos.");
-          ranges[axis] = { min, max };
-        }
-
-        const density = urlNumber("density", DEFAULT_N3);
-        const mesh2d = urlNumber("mesh2d", N2);
-        if (!Number.isInteger(density) || density < 12 || density > 60) {
-          reject("La resolución 3D del enlace debe estar entre 12 y 60 puntos por eje.");
-        }
-        if (!Number.isInteger(mesh2d) || mesh2d < 20 || mesh2d > 120) {
-          reject("La resolución 2D del enlace debe estar entre 20 y 120 puntos por eje.");
-        }
-
-        const hasKMin = params.has("kmin");
-        const hasKMax = params.has("kmax");
-        if (hasKMin !== hasKMax) reject("El enlace debe incluir kmin y kmax.");
-        let levels = null;
-        if (hasKMin) {
-          const min = urlNumber("kmin", 0);
-          const max = urlNumber("kmax", 0);
-          if (!(min < max)) reject("Los niveles k del enlace no son válidos.");
-          levels = { min, max };
-        }
-
-        const axis = params.get("axis") || "z";
-        if (!["x", "y", "z"].includes(axis)) reject("El eje del corte en el enlace no es válido.");
-        const value = urlNumber("val", 0);
+        const c = compileFormula(params.get("f"));
+        const num = (k, fb) => { if (!params.has(k)) return fb; const raw = params.get(k), v = Number(raw); if (!raw.trim() || !Number.isFinite(v)) reject("Parámetro inválido: " + k); return v; };
+        const ranges = {}; for (const a of ["x", "y", "z"]) { const min = num(a + "min", DEFAULT_RANGE.min), max = num(a + "max", DEFAULT_RANGE.max); if (!(min < max)) reject("Rango inválido en " + a); ranges[a] = { min, max }; }
+        const density = num("density", DEFAULT_N3), mesh2d = num("mesh2d", N2);
+        const levels = params.has("kmin") && params.has("kmax") ? { min: num("kmin", 0), max: num("kmax", 0) } : null;
+        const axis = ["x", "y", "z"].includes(params.get("axis")) ? params.get("axis") : "z", value = num("val", 0);
         let comparison = null;
-        if (params.get("compare") === "1") {
-          const count = Number(params.get("n"));
-          if (count !== 2 && count !== 3) reject("El enlace debe comparar dos o tres niveles.");
-          const comparisonLevels = [];
-          for (let i = 1; i <= count; i += 1) comparisonLevels.push(urlNumber("k" + i, NaN));
-          if (comparisonLevels.some((level) => !Number.isFinite(level)) || new Set(comparisonLevels).size !== count) {
-            reject("Los niveles k de comparación del enlace no son válidos.");
-          }
-          comparison = { count, levels: comparisonLevels };
-        }
-
-        state.mode = "custom";
-        state.name = "Vista compartida";
-        state.desc = "Función y parámetros cargados desde un enlace.";
-        state.formula = compiled.formula;
-        state.containsAbs = compiled.containsAbs;
-        state.compiled = compiled.compiled;
-        state.gradientCompiled = compiled.gradientCompiled;
-        state.gradientCompileError = compiled.gradientCompileError;
-        state.ranges = ranges;
-        state.mesh3d = density;
-        state.mesh2d = mesh2d;
-        state.pendingShare = { levels, axis, value, comparison };
-        $("formula").value = compiled.formula;
-        for (const axisName of ["x", "y", "z"]) {
-          $(axisName + "-min").value = String(ranges[axisName].min);
-          $(axisName + "-max").value = String(ranges[axisName].max);
-          $("gradient-" + axisName).value = String(urlNumber("p" + axisName, axisName === "x" ? 1 : 0));
-        }
-        $("mesh-density").value = String(density);
-        $("compare-enabled").checked = Boolean(comparison);
-        if (comparison) {
-          $("compare-count").value = String(comparison.count);
-          comparison.levels.forEach((level, index) => {
-            $("compare-k-" + (index + 1)).value = String(level);
-          });
-        }
+        if (params.get("compare") === "1") { const count = Number(params.get("n")); comparison = { count, levels: Array.from({ length: count }, (_, i) => num("k" + (i + 1), NaN)) }; }
+        Object.assign(state, { mode: "custom", name: "Vista compartida", desc: "Parámetros cargados desde enlace.", formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError, ranges, mesh3d: density, mesh2d, pendingShare: { levels, axis, value, comparison } });
+        $("formula").value = c.formula;
+        for (const a of ["x", "y", "z"]) { $(a + "-min").value = String(ranges[a].min); $(a + "-max").value = String(ranges[a].max); $("gradient-" + a).value = String(num("p" + a, a === "x" ? 1 : 0)); }
+        $("mesh-density").value = String(density); $("compare-enabled").checked = Boolean(comparison);
+        if (comparison) { $("compare-count").value = String(comparison.count); comparison.levels.forEach((l, i) => { $("compare-k-" + (i + 1)).value = String(l); }); }
         openGraphs();
-      } catch (error) {
-        $("formula-error").textContent = messageOf(error);
-      }
+      } catch (e) { $("formula-error").textContent = messageOf(e); }
     }
 
     function init() {
-      renderExamples();
-      renderMathKeyboard();
+      renderExamples(); renderMathKeyboard();
+
+      document.querySelectorAll(".flashcard").forEach((card) => {
+        card.addEventListener("click", () => {
+          const flipped = card.classList.toggle("flipped");
+          card.setAttribute("aria-pressed", flipped ? "true" : "false");
+        });
+      });
 
       $("formula").addEventListener("focus", () => setMathKeyboard(true));
-      $("keyboard-toggle").addEventListener("click", () => {
-        setMathKeyboard($("math-keyboard").hidden);
-        if (!$("math-keyboard").hidden) $("formula").focus();
-      });
-
-      $("custom-form").addEventListener("submit", (event) => {
-        event.preventDefault();
+      $("keyboard-toggle").addEventListener("click", () => { setMathKeyboard($("math-keyboard").hidden); if (!$("math-keyboard").hidden) $("formula").focus(); });
+      $("custom-form").addEventListener("submit", (e) => {
+        e.preventDefault();
         try {
-          const compiled = compileFormula($("formula").value);
-          state.mode = "custom";
-          state.name = "Tu función";
-          state.desc = "Superficies de nivel de la fórmula que escribiste.";
-          state.formula = compiled.formula;
-          state.containsAbs = compiled.containsAbs;
-          state.compiled = compiled.compiled;
-          state.gradientCompiled = compiled.gradientCompiled;
-          state.gradientCompileError = compiled.gradientCompileError;
-          $("formula-error").textContent = "";
-          document.querySelectorAll(".example").forEach((button) => {
-            button.classList.remove("selected");
-            button.setAttribute("aria-pressed", "false");
-          });
+          const c = compileFormula($("formula").value);
+          Object.assign(state, { mode: "custom", name: "Tu función", desc: "Superficies de nivel de la fórmula que escribiste.", formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
+          $("formula-error").textContent = ""; document.querySelectorAll(".example").forEach((b) => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); });
           openGraphs();
-        } catch (error) {
-          $("formula-error").textContent = messageOf(error);
-        }
+        } catch (err) { $("formula-error").textContent = messageOf(err); }
       });
-
-      $("back").addEventListener("click", () => {
-        state.job += 1;
-        $("status").textContent = "";
-        showScreen("setup");
-      });
-
-      $("slice-axis").addEventListener("change", () => {
-        setSliceBounds();
-        if (state.compiled) draw2d();
-      });
-      $("slice-style").addEventListener("change", () => {
-        if (state.compiled) draw2d();
-      });
-      let sliceTimer = 0;
-      $("slice-value").addEventListener("input", () => {
-        $("slice-readout").textContent = Number($("slice-value").value).toFixed(2);
-        if (!state.compiled || window.matchMedia("(max-width: 859px)").matches) return;
-        window.clearTimeout(sliceTimer);
-        sliceTimer = window.setTimeout(() => draw2d(), 90);
-      });
-      $("slice-value").addEventListener("change", () => {
-        window.clearTimeout(sliceTimer);
-        if (state.compiled) draw2d();
-      });
-
-      $("center-on-p").addEventListener("click", () => {
-        const axis = $("slice-axis").value;
-        $("slice-value").value = $("gradient-" + axis).value;
-        setSliceBounds();
-        if (state.compiled) draw2d();
-      });
-
-      $("compare-enabled").addEventListener("change", () => {
-        syncLevelControls();
-        if (state.volume) draw3d();
-      });
-      $("compare-count").addEventListener("change", () => {
-        syncLevelControls();
-        if (state.volume && $("compare-enabled").checked) draw3d();
-      });
-      ["compare-k-1", "compare-k-2", "compare-k-3"].forEach((id) => {
-        $(id).addEventListener("change", () => {
-          if (state.volume && $("compare-enabled").checked) draw3d();
-        });
-      });
-      ["gradient-x", "gradient-y", "gradient-z"].forEach((id) => {
-        $(id).addEventListener("change", () => {
-          if (!state.compiled) return;
-          updateGradient();
-          draw3d();
-          draw2d();
-        });
-      });
-
-      let kTimer = 0;
-      function onKChange() {
-        window.clearTimeout(kTimer);
-        kTimer = window.setTimeout(() => {
-          if (state.mode !== "custom" || !state.volume) return;
-          const levels = readCustomLevels();
-          if (!levels) return;
-          draw3d();
-        }, 180);
-      }
-      $("k-min").addEventListener("input", onKChange);
-      $("k-max").addEventListener("input", onKChange);
-
-      $("apply-range").addEventListener("click", () => {
-        const settingsKey = readRangeSettings();
-        if (!settingsKey) return;
-        state.volumeSettings = "";
-        state.volumeFormula = "";
-        state.customLevels = null;
-        openGraphs();
-      });
-
-      $("laptop-preset").addEventListener("click", () => {
-        $("mesh-density").value = String(LAPTOP_N3);
-        state.mesh2d = LAPTOP_N2;
-        $("range-error").textContent = "";
-        const settingsKey = readRangeSettings();
-        if (!settingsKey) return;
-        state.volumeSettings = "";
-        state.volumeFormula = "";
-        state.customLevels = null;
-        if (state.compiled) openGraphs();
-      });
-
+      $("back").addEventListener("click", () => { state.job += 1; setStatus(""); showScreen("setup"); });
+      $("toggle-orbit").addEventListener("click", toggleOrbit);
+      $("toggle-sweep").addEventListener("click", toggleSweep);
+      $("slice-axis").addEventListener("change", () => { setSliceBounds(); if (state.compiled) draw2d(); });
+      $("slice-style").addEventListener("change", () => { if (state.compiled) draw2d(); });
+      let sliceRaf = 0;
+      $("slice-value").addEventListener("input", () => { $("slice-readout").textContent = Number($("slice-value").value).toFixed(2); if (!state.compiled || sliceRaf) return; sliceRaf = requestAnimationFrame(() => { sliceRaf = 0; draw2d(); }); });
+      $("center-on-p").addEventListener("click", () => { $("slice-value").value = $("gradient-" + $("slice-axis").value).value; setSliceBounds(); if (state.compiled) draw2d(); });
+      $("compare-enabled").addEventListener("change", () => { syncLevelControls(); if (state.volume) draw3d(); });
+      $("compare-count").addEventListener("change", () => { syncLevelControls(); if (state.volume && $("compare-enabled").checked) draw3d(); });
+      ["compare-k-1", "compare-k-2", "compare-k-3"].forEach((id) => $(id).addEventListener("change", () => { if (state.volume && $("compare-enabled").checked) draw3d(); }));
+      ["gradient-x", "gradient-y", "gradient-z"].forEach((id) => $(id).addEventListener("change", () => { if (!state.compiled) return; updateGradient(); draw3d(); draw2d(); }));
+      let kTimer = 0; const onKChange = () => { clearTimeout(kTimer); kTimer = setTimeout(() => { if (state.mode === "custom" && state.volume && readCustomLevels()) draw3d(); }, 180); };
+      $("k-min").addEventListener("input", onKChange); $("k-max").addEventListener("input", onKChange);
+      $("apply-range").addEventListener("click", () => { if (!readRangeSettings()) return; state.volumeSettings = ""; state.volumeFormula = ""; state.customLevels = null; openGraphs(); });
+      $("laptop-preset").addEventListener("click", () => { $("mesh-density").value = String(LAPTOP_N3); state.mesh2d = LAPTOP_N2; if (!readRangeSettings()) return; state.volumeSettings = ""; state.volumeFormula = ""; state.customLevels = null; if (state.compiled) openGraphs(); });
       $("export-3d").addEventListener("click", () => exportPlot("plot-3d", "superficie-3d"));
       $("export-2d").addEventListener("click", () => exportPlot("plot-2d", "curvas-de-nivel-2d"));
       $("copy-share-link").addEventListener("click", copyShareLink);
-
-      document.addEventListener("keydown", (event) => {
-        if (event.ctrlKey && event.key === "Enter" && !$("graphs").hidden) return;
-        if (event.ctrlKey && event.key === "Enter") {
-          event.preventDefault();
-          $("custom-form").requestSubmit();
-          return;
-        }
-        if (event.key === "Escape") {
-          if (!$("math-keyboard").hidden) {
-            setMathKeyboard(false);
-          } else if (!$("graphs").hidden) {
-            $("back").click();
-          }
-        }
+      document.addEventListener("visibilitychange", () => { if (document.hidden) stopAnimations(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.key === "Enter" && $("graphs").hidden) { e.preventDefault(); $("custom-form").requestSubmit(); }
+        else if (e.key === "Escape") { if (state.orbitRaf || state.sweepRaf) stopAnimations(); else if (!$("math-keyboard").hidden) setMathKeyboard(false); else if (!$("graphs").hidden) $("back").click(); }
       });
-
-      window.addEventListener("resize", () => {
-        if ($("graphs").hidden) return;
-        Plotly.Plots.resize("plot-3d");
-        Plotly.Plots.resize("plot-2d");
-      });
-
+      let rt = 0; window.addEventListener("resize", () => { if ($("graphs").hidden) return; clearTimeout(rt); rt = setTimeout(() => { Plotly.Plots.resize("plot-3d"); Plotly.Plots.resize("plot-2d"); }, 120); });
       loadSharedView();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       if (!window.math || !window.Plotly) {
-        const missing = [];
-        if (!window.math) missing.push("mathjs");
-        if (!window.Plotly) missing.push("Plotly");
-        const failures = window.libraryLoadFailures || [];
+        const missing = [!window.math && "mathjs", !window.Plotly && "Plotly"].filter(Boolean);
         $("boot-error").hidden = false;
-        $("boot-message").textContent = "No se pudieron cargar las gráficas porque faltan librerías necesarias: " + missing.join(" y ") + ".";
-        $("boot-details").textContent = failures.length
-          ? "Falló la descarga de " + failures.join(" y ") + ". Comprueba la conexión o si el navegador/extensión está bloqueando scripts o CDNs."
-          : "El navegador no detectó las librerías. Comprueba la conexión o si una extensión está bloqueando scripts o CDNs.";
-        $("setup").hidden = true;
+        $("boot-message").textContent = "No se pudieron cargar las gráficas porque faltan: " + missing.join(" y ") + ".";
+        $("boot-details").textContent = "Comprueba tu conexión o si un bloqueador impide cargar los CDN.";
         $("retry-load").addEventListener("click", () => window.location.reload());
         return;
       }
