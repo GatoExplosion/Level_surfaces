@@ -87,7 +87,76 @@
       font-family: Consolas, "Cascadia Mono", monospace;
     }
 
-    input:focus-visible, select:focus-visible, button:focus-visible {
+    .formula-editor {
+      position: relative;
+    }
+
+    .keyboard-toggle {
+      position: absolute;
+      right: 0.55rem;
+      top: 50%;
+      width: 2.25rem;
+      min-height: 2.25rem;
+      padding: 0;
+      transform: translateY(-50%);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--accent);
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .formula-editor input {
+      padding-right: 3.25rem;
+    }
+
+    .math-keyboard {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+      padding: 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f8f6ef;
+      box-shadow: 0 6px 18px rgba(28, 36, 48, 0.08);
+    }
+
+    .math-keyboard[hidden] { display: none; }
+
+    .math-key {
+      min-width: 0;
+      min-height: 2.75rem;
+      border: 1px solid #d8d1c2;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 1rem;
+      font-weight: 650;
+      box-shadow: 0 2px 0 #ddd6c8;
+    }
+
+    .math-key:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .math-key.operator {
+      background: #edf2ee;
+    }
+
+    .math-key.action {
+      background: #e8e4da;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    .math-key.delete-key {
+      color: var(--danger);
+    }
+
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
       outline: 3px solid rgba(31, 107, 84, 0.35);
       outline-offset: 2px;
     }
@@ -195,6 +264,121 @@
 
     .k-row input[type="number"] { width: 8.5rem; }
 
+    .range-controls {
+      display: grid;
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .axis-range {
+      display: grid;
+      grid-template-columns: minmax(3rem, 0.3fr) repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .axis-range label { margin: 0; }
+
+    .axis-range input[type="number"], #mesh-density { width: 100%; }
+
+    .range-controls h3 { margin-bottom: 0; }
+
+    .mesh-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: end;
+      margin-top: 1rem;
+    }
+
+    .mesh-controls label { margin: 0; }
+
+    .mesh-controls .primary { align-self: end; }
+
+    .gradient-controls, .comparison-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: end;
+      margin-top: 0.75rem;
+    }
+
+    .gradient-controls label, .comparison-controls label { margin: 0; }
+
+    .gradient-controls input[type="number"], .comparison-controls input[type="number"] {
+      width: 8rem;
+    }
+
+    .level-mode {
+      margin: 0.75rem 0;
+    }
+
+    .level-mode label {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin: 0;
+    }
+
+    .level-mode input { accent-color: var(--accent); }
+
+    .level-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .legend-swatch {
+      width: 0.9rem;
+      height: 0.9rem;
+      border-radius: 50%;
+    }
+
+    .surface-empty {
+      margin: 0 0 1rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid #d5b86b;
+      border-radius: 12px;
+      background: #fff7dc;
+      color: #5d4917;
+      font-weight: 650;
+    }
+
+    .graph-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin: 0 0 1rem;
+    }
+
+    .graph-actions .ghost { font-size: 0.95rem; }
+
+    .share-url { flex: 1 1 100%; }
+
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .project-links strong { color: var(--ink); }
+
+    .project-links a { color: var(--accent-dark); }
+
     .slice-controls select { width: auto; min-width: 5rem; }
 
     input[type="range"] {
@@ -225,6 +409,8 @@
       font-weight: 600;
     }
 
+    .boot p { margin-bottom: 0.75rem; }
+
     @media (min-width: 860px) {
       .setup { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
       .plots { grid-template-columns: 1fr 1fr; }
@@ -235,25 +421,32 @@
   <main>
     <header>
       <h1>Superficies de nivel</h1>
-      <p class="lede">Elige una función de los ejemplos o escribe la tuya. En la siguiente pantalla verás la superficie en 3D y un corte en 2D.</p>
+      <p class="lede">Elige una función de los ejemplos o escribe la tuya. Explora sus curvas de nivel, compara valores de k y consulta el gradiente en un punto.</p>
     </header>
 
-    <p id="boot-error" class="boot" hidden>
-      No se pudieron cargar las gráficas. Abre esta página con conexión a internet.
-    </p>
+    <section id="boot-error" class="boot" role="alert" hidden>
+      <p id="boot-message">No se pudieron cargar las gráficas.</p>
+      <p id="boot-details"></p>
+      <button id="retry-load" class="ghost" type="button">Reintentar carga</button>
+    </section>
 
     <section id="setup" class="setup">
       <form id="custom-form" class="panel">
         <h2>Tu función</h2>
         <label for="formula">f(x, y, z)</label>
-        <input id="formula" type="text" autocomplete="off" spellcheck="false" placeholder="x^2 + y^2 + z^2">
-        <p class="hint">Puedes usar x, y, z, + − * / ^ **, paréntesis, y sin, cos, sqrt, exp, log, abs.</p>
+        <div class="formula-editor">
+          <input id="formula" type="text" autocomplete="off" spellcheck="false" placeholder="x^2 + y^2 + z^2">
+          <button id="keyboard-toggle" class="keyboard-toggle" type="button" aria-label="Ocultar teclado matemático" aria-controls="math-keyboard" aria-expanded="true">⌨</button>
+        </div>
+        <div id="math-keyboard" class="math-keyboard" role="group" aria-label="Teclado matemático"></div>
+        <p class="hint">Puedes usar x, y, z, pi, e, +, −, *, /, ^ o **, paréntesis y sin, cos, sqrt, exp, log, ln, abs. ^ y ** son equivalentes: la potencia se agrupa de derecha a izquierda (2^3^2 = 2^(3^2)).</p>
+        <p class="hint keyboard-hint">Atajos: Ctrl+Enter para calcular; Esc para cerrar el teclado o volver desde las gráficas.</p>
         <p id="formula-error" class="error" role="alert"></p>
-        <button class="primary" type="submit">Ver gráficas</button>
+        <button class="primary" type="submit" aria-keyshortcuts="Control+Enter">Ver gráficas</button>
       </form>
 
       <section class="panel" aria-labelledby="examples-title">
-        <h2 id="examples-title">Ejemplos</h2>
+        <h2 id="examples-title">Galería de superficies clásicas</h2>
         <div id="examples" class="examples"></div>
       </section>
     </section>
@@ -268,18 +461,118 @@
         </div>
       </div>
 
+      <div class="graph-actions" aria-label="Exportar y compartir">
+        <button id="export-3d" class="ghost" type="button" aria-label="Descargar la superficie 3D como imagen PNG">Descargar vista 3D (PNG)</button>
+        <button id="export-2d" class="ghost" type="button" aria-label="Descargar el corte 2D como imagen PNG">Descargar corte 2D (PNG)</button>
+        <button id="copy-share-link" class="ghost" type="button" aria-label="Copiar un enlace a esta vista">Copiar enlace de esta vista</button>
+        <input id="share-url" class="share-url" type="url" readonly aria-label="Enlace compartible" hidden>
+        <p id="share-status" class="hint" role="status" aria-live="polite"></p>
+      </div>
+
       <p id="status" class="status" aria-live="polite"></p>
+
+      <section class="panel" aria-labelledby="range-title">
+        <h3 id="range-title">Rango y resolución</h3>
+        <div class="range-controls">
+          <div class="axis-range">
+            <strong>x</strong>
+            <label>Límite mínimo
+              <input id="x-min" type="number" step="any" value="-3" aria-label="Límite mínimo de x">
+            </label>
+            <label>Límite máximo
+              <input id="x-max" type="number" step="any" value="3" aria-label="Límite máximo de x">
+            </label>
+          </div>
+          <div class="axis-range">
+            <strong>y</strong>
+            <label>Límite mínimo
+              <input id="y-min" type="number" step="any" value="-3" aria-label="Límite mínimo de y">
+            </label>
+            <label>Límite máximo
+              <input id="y-max" type="number" step="any" value="3" aria-label="Límite máximo de y">
+            </label>
+          </div>
+          <div class="axis-range">
+            <strong>z</strong>
+            <label>Límite mínimo
+              <input id="z-min" type="number" step="any" value="-3" aria-label="Límite mínimo de z">
+            </label>
+            <label>Límite máximo
+              <input id="z-max" type="number" step="any" value="3" aria-label="Límite máximo de z">
+            </label>
+          </div>
+        </div>
+        <div class="mesh-controls">
+          <label for="mesh-density">Puntos por eje (malla 3D)
+            <input id="mesh-density" type="number" min="12" max="60" step="1" value="45">
+          </label>
+          <button id="laptop-preset" class="ghost" type="button">Modo laptop / GPU integrada</button>
+          <button id="apply-range" class="primary" type="button">Aplicar rango y resolución</button>
+        </div>
+        <p class="hint">Más puntos mejoran el detalle, pero consumen más memoria y GPU. La malla 3D permite de 12 a 60 puntos por eje.</p>
+        <p id="range-error" class="error" role="alert"></p>
+      </section>
 
       <div id="k-controls" class="k-row">
         <label>Nivel mínimo k
-          <input id="k-min" type="number" step="any">
+          <input id="k-min" type="number" step="any" aria-label="Nivel mínimo k">
         </label>
         <label>Nivel máximo k
-          <input id="k-max" type="number" step="any">
+          <input id="k-max" type="number" step="any" aria-label="Nivel máximo k">
         </label>
       </div>
       <p id="k-fixed" class="k-fixed" hidden></p>
       <p id="k-error" class="error" role="alert"></p>
+
+      <div class="level-mode">
+        <label>
+          <input id="compare-enabled" type="checkbox">
+          Comparar niveles superpuestos
+        </label>
+      </div>
+      <section id="compare-controls" class="panel" aria-labelledby="compare-title" hidden>
+        <h3 id="compare-title">Valores de k para comparar</h3>
+        <div class="comparison-controls">
+          <label for="compare-count">Niveles
+            <select id="compare-count">
+              <option value="2">2 niveles</option>
+              <option value="3" selected>3 niveles</option>
+            </select>
+          </label>
+          <label for="compare-k-1">k₁
+            <input id="compare-k-1" type="number" step="any">
+          </label>
+          <label for="compare-k-2">k₂
+            <input id="compare-k-2" type="number" step="any">
+          </label>
+          <label id="compare-k-3-label" for="compare-k-3">k₃
+            <input id="compare-k-3" type="number" step="any">
+          </label>
+        </div>
+        <p class="hint">Las superficies se muestran semitransparentes; los colores identifican cada valor de k.</p>
+        <p id="compare-error" class="error" role="alert"></p>
+        <div id="compare-legend" class="level-legend" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="gradient-title">
+        <h3 id="gradient-title">Gradiente y vector normal</h3>
+        <p class="hint">El gradiente en P es normal a la superficie de nivel que pasa por P. El vector mostrado se calcula simbólicamente.</p>
+        <div class="gradient-controls">
+          <label for="gradient-x">Punto x
+            <input id="gradient-x" type="number" step="any" value="1">
+          </label>
+          <label for="gradient-y">Punto y
+            <input id="gradient-y" type="number" step="any" value="0">
+          </label>
+          <label for="gradient-z">Punto z
+            <input id="gradient-z" type="number" step="any" value="0">
+          </label>
+        </div>
+        <p id="gradient-result" class="status" aria-live="polite"></p>
+        <p id="gradient-error" class="error" role="alert"></p>
+      </section>
+
+      <p id="surface-empty" class="surface-empty" role="status" hidden></p>
 
       <div class="slice-controls">
         <label>Eje fijo
@@ -290,7 +583,7 @@
           </select>
         </label>
         <label>Valor
-          <input id="slice-value" type="range" min="-3" max="3" step="0.05" value="0">
+          <input id="slice-value" type="range" min="-3" max="3" step="0.05" value="0" aria-label="Coordenada fija del corte 2D">
         </label>
         <span id="slice-readout" class="readout">0.00</span>
       </div>
@@ -299,25 +592,34 @@
       <div class="plots">
         <article class="panel">
           <h3>Superficie en 3D</h3>
-          <div id="plot-3d" class="plot"></div>
+          <div id="plot-3d" class="plot" role="region" aria-label="Gráfica 3D de la superficie de nivel"></div>
         </article>
         <article class="panel">
           <h3>Corte en 2D</h3>
-          <div id="plot-2d" class="plot"></div>
+          <div id="plot-2d" class="plot" role="region" aria-label="Gráfica 2D de curvas de nivel"></div>
         </article>
       </div>
     </section>
+
+    <footer class="project-links" aria-label="Recursos del proyecto">
+      <strong>Material del proyecto:</strong>
+      <a href="01_superficies_nivel.ipynb" target="_blank" rel="noopener">Notebook de Python</a>
+      <a href="README.md" target="_blank" rel="noopener">README del repositorio</a>
+    </footer>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/mathjs@14.4.0/lib/browser/math.js"></script>
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script>window.libraryLoadFailures = [];</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@14.4.0/lib/browser/math.js" onerror="window.libraryLoadFailures.push('mathjs (jsDelivr)')"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" onerror="window.libraryLoadFailures.push('Plotly (CDN de plot.ly)')"></script>
   <script>
-    const DOMAIN = 3;
-    const N3 = 45;
+    const DEFAULT_RANGE = { min: -3, max: 3 };
+    const DEFAULT_N3 = 45;
     const N2 = 80;
+    const LAPTOP_N3 = 24;
+    const LAPTOP_N2 = 40;
     const SURFACE_COUNT = 5;
     const CONTOUR_COUNT = 12;
-    const ALLOWED_FNS = new Set(["sin", "cos", "sqrt", "exp", "log", "abs"]);
+    const ALLOWED_FNS = new Set(["sin", "cos", "sqrt", "exp", "log", "ln", "abs"]);
     const ALLOWED_SYMBOLS = new Set(["x", "y", "z", "pi", "e"]);
     const ALLOWED_OPS = new Set(["+", "-", "*", "/", "^", "unaryMinus", "unaryPlus", "add", "subtract", "multiply", "divide", "pow"]);
 
@@ -326,7 +628,7 @@
         id: "sphere",
         name: "Esfera",
         formula: "x^2 + y^2 + z^2",
-        desc: "La función del cuaderno: esferas de radio √k.",
+        desc: "Observa cómo k > 0 fija el radio y k = 0 colapsa la esfera al origen.",
         kMin: 1,
         kMax: 6
       },
@@ -334,31 +636,49 @@
         id: "ellipsoid",
         name: "Elipsoide",
         formula: "x^2/4 + y^2 + z^2/9",
-        desc: "Elipsoides alargados en x y en z.",
+        desc: "Compara los semiejes: los denominadores estiran la superficie en x y z.",
         kMin: 0.25,
         kMax: 1
+      },
+      {
+        id: "elliptic-paraboloid",
+        name: "Paraboloide elíptico",
+        formula: "x^2 + y^2 - z",
+        desc: "Observa las secciones parabólicas y cómo k desplaza el vértice.",
+        kMin: -2,
+        kMax: 3
       },
       {
         id: "hyperboloid",
         name: "Hiperboloide de una hoja",
         formula: "x^2 + y^2 - z^2",
-        desc: "Hiperboloides de una hoja para k positivo.",
+        desc: "Para k > 0 aparece una sola pieza conectada alrededor del eje z.",
         kMin: 0.5,
         kMax: 4
+      },
+      {
+        id: "two-sheet-hyperboloid",
+        name: "Hiperboloide de dos hojas",
+        formula: "x^2 + y^2 - z^2",
+        desc: "Para k < 0 aparecen dos piezas separadas, una a cada lado del plano xy.",
+        kMin: -4,
+        kMax: -0.5,
+        gradientPoint: { x: 0, y: 0, z: 2 }
       },
       {
         id: "cone",
         name: "Cono",
         formula: "x^2 + y^2 - z^2",
-        desc: "El cono aparece en k = 0, entre hiperboloides.",
-        kMin: -2,
-        kMax: 2
+        desc: "En k = 0 aparece el cono, transición entre los hiperboloides de una y dos hojas.",
+        kMin: -0.5,
+        kMax: 0.5,
+        gradientPoint: { x: 1, y: 0, z: 1 }
       },
       {
-        id: "paraboloid",
-        name: "Paraboloide hiperbólico",
+        id: "saddle",
+        name: "Silla de montar",
         formula: "x^2 - y^2 - z",
-        desc: "Sillas de montar como superficies de nivel.",
+        desc: "Observa curvatura opuesta en las direcciones x e y.",
         kMin: -4,
         kMax: 4
       }
@@ -370,10 +690,25 @@
       name: "",
       desc: "",
       formula: "",
+      containsAbs: false,
       compiled: null,
+      gradientCompiled: null,
+      gradientCompileError: "",
+      gradientData: null,
+      levelsEditable: true,
       volume: null,
+      valueBounds: null,
       volumeFormula: "",
-      customLevels: null
+      volumeSettings: "",
+      ranges: {
+        x: { min: DEFAULT_RANGE.min, max: DEFAULT_RANGE.max },
+        y: { min: DEFAULT_RANGE.min, max: DEFAULT_RANGE.max },
+        z: { min: DEFAULT_RANGE.min, max: DEFAULT_RANGE.max }
+      },
+      mesh3d: DEFAULT_N3,
+      mesh2d: N2,
+      customLevels: null,
+      pendingShare: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -384,7 +719,7 @@
     }
 
     function normalize(source) {
-      return source.trim().replace(/\*\*/g, "^");
+      return source.trim().replace(/\*\*/g, "^").replace(/\bln\s*\(/gi, "log(");
     }
 
     function reject(message) {
@@ -400,7 +735,7 @@
         return;
       }
       if (node.type === "SymbolNode") {
-        if (!ALLOWED_SYMBOLS.has(node.name)) reject("Símbolo no permitido: " + node.name + ".");
+        if (!ALLOWED_SYMBOLS.has(node.name)) reject("Variable o símbolo no permitido: " + node.name + ".");
         return;
       }
       if (node.type === "ParenthesisNode") {
@@ -432,11 +767,24 @@
       try {
         node = math.parse(formula);
       } catch (error) {
-        reject("No se pudo leer la fórmula. Revisa paréntesis y operadores.");
+        reject("No se pudo leer la fórmula. Revisa que los paréntesis estén balanceados y que los operadores estén completos.");
       }
       if (Array.isArray(node)) reject("Escribe una sola fórmula.");
       validate(node);
-      return { formula, compiled: node.compile() };
+      let gradientCompiled = null;
+      let gradientCompileError = "";
+      try {
+        gradientCompiled = ["x", "y", "z"].map((axis) => math.derivative(node, axis).compile());
+      } catch (error) {
+        gradientCompileError = "No se pudo obtener el gradiente simbólico: " + error.message;
+      }
+      return {
+        formula,
+        containsAbs: /\babs\s*\(/i.test(formula),
+        compiled: node.compile(),
+        gradientCompiled,
+        gradientCompileError
+      };
     }
 
     function evaluateAt(compiled, x, y, z) {
@@ -445,28 +793,42 @@
       return NaN;
     }
 
-    function linspace(count) {
-      const step = (2 * DOMAIN) / (count - 1);
+    function linspace(count, range) {
+      if (count % 2 === 0 && range.min < 0 && range.max > 0) {
+        const leftCount = count / 2;
+        const rightCount = count - leftCount + 1;
+        const values = new Array(count);
+        for (let i = 0; i < leftCount; i += 1) {
+          values[i] = range.min + ((-range.min) / (leftCount - 1)) * i;
+        }
+        for (let i = 1; i < rightCount; i += 1) {
+          values[leftCount + i - 1] = (range.max / (rightCount - 1)) * i;
+        }
+        return values;
+      }
+      const step = (range.max - range.min) / (count - 1);
       const values = new Array(count);
-      for (let i = 0; i < count; i += 1) values[i] = -DOMAIN + step * i;
+      for (let i = 0; i < count; i += 1) values[i] = range.min + step * i;
       return values;
     }
 
     function buildVolume(compiled) {
-      const axes = linspace(N3);
-      const count = N3 * N3 * N3;
+      const xAxis = linspace(state.mesh3d, state.ranges.x);
+      const yAxis = linspace(state.mesh3d, state.ranges.y);
+      const zAxis = linspace(state.mesh3d, state.ranges.z);
+      const count = state.mesh3d * state.mesh3d * state.mesh3d;
       const x = new Array(count);
       const y = new Array(count);
       const z = new Array(count);
       const value = new Array(count);
       let p = 0;
-      for (let i = 0; i < N3; i += 1) {
-        for (let j = 0; j < N3; j += 1) {
-          for (let k = 0; k < N3; k += 1) {
-            x[p] = axes[i];
-            y[p] = axes[j];
-            z[p] = axes[k];
-            value[p] = evaluateAt(compiled, axes[i], axes[j], axes[k]);
+      for (let i = 0; i < state.mesh3d; i += 1) {
+        for (let j = 0; j < state.mesh3d; j += 1) {
+          for (let k = 0; k < state.mesh3d; k += 1) {
+            x[p] = xAxis[i];
+            y[p] = yAxis[j];
+            z[p] = zAxis[k];
+            value[p] = evaluateAt(compiled, xAxis[i], yAxis[j], zAxis[k]);
             p += 1;
           }
         }
@@ -487,7 +849,7 @@
       for (let i = 0; i < values.length; i += 1) {
         if (Number.isFinite(values[i])) finite.push(values[i]);
       }
-      if (finite.length < 2) reject("La función no da valores finitos en [−3, 3].");
+      if (finite.length < 2) reject("La función no da valores finitos en el rango configurado.");
       finite.sort((a, b) => a - b);
       let min = quantile(finite, 0.2);
       let max = quantile(finite, 0.8);
@@ -517,27 +879,183 @@
       return window.innerWidth < 860 ? 420 : 520;
     }
 
-    function draw3d() {
-      const levels = currentLevels();
-      const trace = {
-        type: "isosurface",
-        x: state.volume.x,
-        y: state.volume.y,
-        z: state.volume.z,
-        value: state.volume.value,
-        isomin: levels.min,
-        isomax: levels.max,
-        surface: { count: SURFACE_COUNT, fill: 0.85 },
-        caps: {
-          x: { show: false },
-          y: { show: false },
-          z: { show: false }
-        },
-        colorscale: "Viridis",
-        opacity: 0.6,
-        colorbar: { title: { text: "k" } },
-        hovertemplate: "x=%{x:.2f}<br>y=%{y:.2f}<br>z=%{z:.2f}<br>f=%{value:.2f}<extra></extra>"
+    function finiteValueBounds() {
+      let min = Infinity;
+      let max = -Infinity;
+      for (const value of state.volume.value) {
+        if (!Number.isFinite(value)) continue;
+        if (value < min) min = value;
+        if (value > max) max = value;
+      }
+      return { min, max };
+    }
+
+    function rangeInVolume(minLevel, maxLevel) {
+      const bounds = state.valueBounds;
+      const tolerance = Math.max(1, Math.abs(bounds.min), Math.abs(bounds.max)) * 1e-10;
+      if (maxLevel < bounds.min - tolerance || minLevel > bounds.max + tolerance) return false;
+
+      const size = state.mesh3d;
+      const plane = size * size;
+      const values = state.volume.value;
+      const crosses = (left, right) => Number.isFinite(left) && Number.isFinite(right)
+        && Math.min(left, right) <= maxLevel + tolerance
+        && Math.max(left, right) >= minLevel - tolerance;
+      for (let i = 0; i < size; i += 1) {
+        for (let j = 0; j < size; j += 1) {
+          for (let k = 0; k < size; k += 1) {
+            const index = i * plane + j * size + k;
+            if (i + 1 < size && crosses(values[index], values[index + plane])) return true;
+            if (j + 1 < size && crosses(values[index], values[index + size])) return true;
+            if (k + 1 < size && crosses(values[index], values[index + 1])) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function levelInVolume(level) {
+      return rangeInVolume(level, level);
+    }
+
+    function readComparisonLevels() {
+      const count = Number($("compare-count").value);
+      const values = [];
+      for (let i = 1; i <= count; i += 1) {
+        const input = $("compare-k-" + i);
+        const level = Number(input.value);
+        if (!input.value.trim() || !Number.isFinite(level)) {
+          $("compare-error").textContent = "Escribe un valor k válido para cada nivel seleccionado.";
+          return null;
+        }
+        values.push(level);
+      }
+      if (new Set(values).size !== values.length) {
+        $("compare-error").textContent = "Los niveles k de comparación deben ser distintos.";
+        return null;
+      }
+      $("compare-error").textContent = "";
+      return values;
+    }
+
+    function renderComparisonLegend(values) {
+      const colors = ["#2563a6", "#d34b45", "#23845b"];
+      const root = $("compare-legend");
+      root.replaceChildren();
+      values.forEach((value, index) => {
+        const item = document.createElement("span");
+        item.className = "legend-item";
+        const swatch = document.createElement("span");
+        swatch.className = "legend-swatch";
+        swatch.style.backgroundColor = colors[index];
+        const label = document.createElement("span");
+        label.textContent = "k = " + value;
+        item.append(swatch, label);
+        root.append(item);
+      });
+    }
+
+    function updateSurfaceStatus(levels, comparisonLevels, comparisonAvailability, rangeAvailable) {
+      const message = $("surface-empty");
+      if (comparisonLevels) {
+        const missing = comparisonLevels.filter((level, index) => !comparisonAvailability[index]);
+        if (missing.length === comparisonLevels.length) {
+          message.textContent = "Conjunto vacío en este rango: la malla no alcanza ninguno de los niveles k seleccionados (" + missing.join(", ") + ").";
+          message.hidden = false;
+          return;
+        }
+        if (missing.length) {
+          message.textContent = "No se detectan superficies para estos niveles k en el rango actual: " + missing.join(", ") + ".";
+          message.hidden = false;
+          return;
+        }
+      } else if (!rangeAvailable) {
+        message.textContent = "Conjunto vacío en este rango: no se detecta una intersección de los niveles k seleccionados con la malla del dominio actual.";
+        message.hidden = false;
+        return;
+      }
+      message.hidden = true;
+      message.textContent = "";
+    }
+
+    function gradientTrace() {
+      if (!state.gradientData) return null;
+      const { point, vector } = state.gradientData;
+      const magnitude = Math.hypot(vector.x, vector.y, vector.z);
+      if (!(magnitude > 0) || !Number.isFinite(magnitude)) return null;
+      return {
+        type: "cone",
+        x: [point.x], y: [point.y], z: [point.z],
+        u: [vector.x / magnitude], v: [vector.y / magnitude], w: [vector.z / magnitude],
+        anchor: "tail",
+        sizemode: "scaled",
+        sizeref: 0.7,
+        colorscale: [[0, "#c0392b"], [1, "#c0392b"]],
+        showscale: false,
+        name: "Dirección del gradiente",
+        hovertemplate: "Dirección de ∇f en P<extra></extra>"
       };
+    }
+
+    function draw3d() {
+      const comparison = $("compare-enabled").checked;
+      const comparisonLevels = comparison ? readComparisonLevels() : null;
+      if (comparison && !comparisonLevels) return;
+      const levels = currentLevels();
+      const colors = ["#2563a6", "#d34b45", "#23845b"];
+      const traces = [];
+      const comparisonAvailability = comparison ? comparisonLevels.map(levelInVolume) : null;
+      const rangeAvailable = comparison ? false : rangeInVolume(levels.min, levels.max);
+      if (comparison) {
+        renderComparisonLegend(comparisonLevels);
+        comparisonLevels.forEach((level, index) => {
+          if (!comparisonAvailability[index]) return;
+          const epsilon = Math.max(1, Math.abs(level)) * 1e-7;
+          const color = colors[index];
+          traces.push({
+            type: "isosurface",
+            x: state.volume.x,
+            y: state.volume.y,
+            z: state.volume.z,
+            value: state.volume.value,
+            isomin: level - epsilon,
+            isomax: level + epsilon,
+            surface: { count: 1, fill: 0.9 },
+            caps: { x: { show: false }, y: { show: false }, z: { show: false } },
+            colorscale: [[0, color], [1, color]],
+            opacity: 0.38,
+            showscale: false,
+            name: "k = " + level,
+            hovertemplate: "k=" + level + "<br>x=%{x:.2f}<br>y=%{y:.2f}<br>z=%{z:.2f}<extra></extra>"
+          });
+        });
+      } else {
+        renderComparisonLegend([]);
+        if (rangeAvailable) {
+          traces.push({
+            type: "isosurface",
+            x: state.volume.x,
+            y: state.volume.y,
+            z: state.volume.z,
+            value: state.volume.value,
+            isomin: levels.min,
+            isomax: levels.max,
+            surface: { count: SURFACE_COUNT, fill: 0.85 },
+            caps: {
+              x: { show: false },
+              y: { show: false },
+              z: { show: false }
+            },
+            colorscale: "Viridis",
+            opacity: 0.6,
+            colorbar: { title: { text: "k" } },
+            hovertemplate: "x=%{x:.2f}<br>y=%{y:.2f}<br>z=%{z:.2f}<br>k=f=%{value:.2f}<extra></extra>"
+          });
+        }
+      }
+      const vectorTrace = gradientTrace();
+      if (vectorTrace) traces.push(vectorTrace);
+      updateSurfaceStatus(levels, comparisonLevels, comparisonAvailability, rangeAvailable);
       const layout = {
         height: plotHeight(),
         margin: { l: 0, r: 0, b: 0, t: 8 },
@@ -548,16 +1066,28 @@
           zaxis: { title: "z" },
           aspectmode: "cube",
           bgcolor: "#fffdf8"
-        }
+        },
+        uirevision: "level-surface"
       };
-      Plotly.newPlot("plot-3d", [trace], layout, { responsive: true, displayModeBar: false });
+      Plotly.react("plot-3d", traces, layout, { responsive: true, displayModeBar: false });
     }
 
     function sliceAxes(axis, fixed) {
-      const grid = linspace(N2);
-      if (axis === "x") return { horizontal: grid, vertical: grid, at: (h, v) => [fixed, h, v], hTitle: "y", vTitle: "z" };
-      if (axis === "y") return { horizontal: grid, vertical: grid, at: (h, v) => [h, fixed, v], hTitle: "x", vTitle: "z" };
-      return { horizontal: grid, vertical: grid, at: (h, v) => [h, v, fixed], hTitle: "x", vTitle: "y" };
+      if (axis === "x") return {
+        horizontal: linspace(state.mesh2d, state.ranges.y),
+        vertical: linspace(state.mesh2d, state.ranges.z),
+        at: (h, v) => [fixed, h, v], hTitle: "y", vTitle: "z", hAxis: "y", vAxis: "z"
+      };
+      if (axis === "y") return {
+        horizontal: linspace(state.mesh2d, state.ranges.x),
+        vertical: linspace(state.mesh2d, state.ranges.z),
+        at: (h, v) => [h, fixed, v], hTitle: "x", vTitle: "z", hAxis: "x", vAxis: "z"
+      };
+      return {
+        horizontal: linspace(state.mesh2d, state.ranges.x),
+        vertical: linspace(state.mesh2d, state.ranges.y),
+        at: (h, v) => [h, v, fixed], hTitle: "x", vTitle: "y", hAxis: "x", vAxis: "y"
+      };
     }
 
     function draw2d() {
@@ -570,7 +1100,7 @@
       }));
       const text = fixed.toFixed(2);
       $("slice-readout").textContent = text;
-      $("slice-caption").textContent = "Mismo f, en el plano " + axis + " = " + text + ".";
+      $("slice-caption").textContent = "Curvas de nivel k = f en el plano " + axis + " = " + text + ". Etiquetas y barra de color indican k.";
       const trace = {
         type: "contour",
         x: plane.horizontal,
@@ -581,10 +1111,11 @@
         contours: {
           coloring: "heatmap",
           showlabels: true,
+          showlines: true,
           labelfont: { size: 11, color: "#102018" }
         },
-        colorbar: { title: { text: "f" } },
-        hovertemplate: plane.hTitle + "=%{x:.2f}<br>" + plane.vTitle + "=%{y:.2f}<br>f=%{z:.2f}<extra></extra>",
+        colorbar: { title: { text: "k = f" } },
+        hovertemplate: plane.hTitle + "=%{x:.2f}<br>" + plane.vTitle + "=%{y:.2f}<br>k=f=%{z:.2f}<extra></extra>",
         connectgaps: false
       };
       const layout = {
@@ -592,8 +1123,8 @@
         margin: { l: 48, r: 12, b: 48, t: 8 },
         paper_bgcolor: "#fffdf8",
         plot_bgcolor: "#fffdf8",
-        xaxis: { title: plane.hTitle, range: [-DOMAIN, DOMAIN] },
-        yaxis: { title: plane.vTitle, range: [-DOMAIN, DOMAIN], scaleanchor: "x", scaleratio: 1 }
+        xaxis: { title: plane.hTitle, range: [state.ranges[plane.hAxis].min, state.ranges[plane.hAxis].max] },
+        yaxis: { title: plane.vTitle, range: [state.ranges[plane.vAxis].min, state.ranges[plane.vAxis].max], scaleanchor: "x", scaleratio: 1 }
       };
       Plotly.newPlot("plot-2d", [trace], layout, { responsive: true, displayModeBar: false });
     }
@@ -610,8 +1141,7 @@
     }
 
     function applyLevels(levels, editable) {
-      $("k-controls").hidden = !editable;
-      $("k-fixed").hidden = editable;
+      state.levelsEditable = editable;
       $("k-error").textContent = "";
       if (editable) {
         $("k-min").value = String(levels.min);
@@ -619,32 +1149,190 @@
       } else {
         $("k-fixed").textContent = "Niveles de k = " + levels.min + " a k = " + levels.max + ".";
       }
+      const midpoint = (levels.min + levels.max) / 2;
+      $("compare-k-1").value = String(levels.min);
+      $("compare-k-2").value = String(midpoint);
+      $("compare-k-3").value = String(levels.max);
+      syncLevelControls();
+    }
+
+    function syncLevelControls() {
+      const comparing = $("compare-enabled").checked;
+      $("k-controls").hidden = !state.levelsEditable || comparing;
+      $("k-fixed").hidden = state.levelsEditable || comparing;
+      $("compare-controls").hidden = !comparing;
+      $("compare-k-3-label").hidden = $("compare-count").value !== "3";
+    }
+
+    function setGradientBounds() {
+      for (const axis of ["x", "y", "z"]) {
+        const input = $("gradient-" + axis);
+        const range = state.ranges[axis];
+        const current = Number(input.value);
+        const bounded = Number.isFinite(current) ? Math.min(range.max, Math.max(range.min, current)) : range.min;
+        input.min = String(range.min);
+        input.max = String(range.max);
+        input.value = String(bounded);
+      }
+    }
+
+    function formatNumber(value) {
+      if (Object.is(value, -0) || Math.abs(value) < 1e-12) return "0";
+      return Number(value.toPrecision(5)).toString();
+    }
+
+    function hasAbsoluteValueCusp(point, centerValue) {
+      if (!state.containsAbs) return false;
+      for (const axis of ["x", "y", "z"]) {
+        const step = 1e-5 * Math.max(1, Math.abs(point[axis]));
+        const forward = { x: point.x, y: point.y, z: point.z };
+        const backward = { x: point.x, y: point.y, z: point.z };
+        forward[axis] += step;
+        backward[axis] -= step;
+        const forwardValue = state.compiled.evaluate(forward);
+        const backwardValue = state.compiled.evaluate(backward);
+        if (!Number.isFinite(forwardValue) || !Number.isFinite(backwardValue)) continue;
+        const rightSlope = (forwardValue - centerValue) / step;
+        const leftSlope = (centerValue - backwardValue) / step;
+        const tolerance = 1e-3 * Math.max(1, Math.abs(rightSlope), Math.abs(leftSlope));
+        if (Math.abs(rightSlope - leftSlope) > tolerance) return true;
+      }
+      return false;
+    }
+
+    function updateGradient() {
+      state.gradientData = null;
+      $("gradient-error").textContent = "";
+      if (!state.gradientCompiled) {
+        $("gradient-result").textContent = "";
+        $("gradient-error").textContent = state.gradientCompileError || "No se pudo calcular el gradiente de esta función.";
+        return;
+      }
+
+      const point = {};
+      for (const axis of ["x", "y", "z"]) {
+        const input = $("gradient-" + axis);
+        const value = Number(input.value);
+        const range = state.ranges[axis];
+        if (!input.value.trim() || !Number.isFinite(value) || value < range.min || value > range.max) {
+          $("gradient-result").textContent = "";
+          $("gradient-error").textContent = "El punto P debe tener coordenadas numéricas dentro del dominio actual.";
+          return;
+        }
+        point[axis] = value;
+      }
+
+      try {
+        const scope = { x: point.x, y: point.y, z: point.z };
+        const vector = {
+          x: state.gradientCompiled[0].evaluate(scope),
+          y: state.gradientCompiled[1].evaluate(scope),
+          z: state.gradientCompiled[2].evaluate(scope)
+        };
+        const value = state.compiled.evaluate(scope);
+        if (!Number.isFinite(value)) {
+          $("gradient-result").textContent = "";
+          $("gradient-error").textContent = "El gradiente no está definido con valores finitos en ese punto.";
+          return;
+        }
+        if (hasAbsoluteValueCusp(point, value)) {
+          $("gradient-result").textContent = "";
+          $("gradient-error").textContent = "∇f(P) no existe: la función con abs no es diferenciable en este punto.";
+          return;
+        }
+        if (![vector.x, vector.y, vector.z].every(Number.isFinite)) {
+          $("gradient-result").textContent = "";
+          $("gradient-error").textContent = "El gradiente no está definido con valores finitos en ese punto.";
+          return;
+        }
+        state.gradientData = { point, vector, value };
+        const magnitude = Math.hypot(vector.x, vector.y, vector.z);
+        const result = "P = (" + formatNumber(point.x) + ", " + formatNumber(point.y) + ", " + formatNumber(point.z) + "), f(P) = " + formatNumber(value) + "; ∇f(P) = (" + formatNumber(vector.x) + ", " + formatNumber(vector.y) + ", " + formatNumber(vector.z) + ").";
+        $("gradient-result").textContent = magnitude > 0
+          ? result + " Normal unitario: (" + formatNumber(vector.x / magnitude) + ", " + formatNumber(vector.y / magnitude) + ", " + formatNumber(vector.z / magnitude) + ")."
+          : result + " El gradiente es cero; no determina una dirección normal única.";
+      } catch (error) {
+        $("gradient-result").textContent = "";
+        $("gradient-error").textContent = "No se pudo evaluar el gradiente en P: " + error.message;
+      }
+    }
+
+    function readRangeSettings() {
+      const ranges = {};
+      for (const axis of ["x", "y", "z"]) {
+        const minInput = $(axis + "-min");
+        const maxInput = $(axis + "-max");
+        const min = Number(minInput.value);
+        const max = Number(maxInput.value);
+        if (!minInput.value.trim() || !maxInput.value.trim() || !Number.isFinite(min) || !Number.isFinite(max) || !(min < max)) {
+          $("range-error").textContent = "Para cada eje, el límite mínimo debe ser menor que el máximo y ambos deben ser números válidos.";
+          return null;
+        }
+        ranges[axis] = { min, max };
+      }
+
+      const densityInput = $("mesh-density");
+      const density = Number(densityInput.value);
+      if (!densityInput.value.trim() || !Number.isInteger(density) || density < 12 || density > 60) {
+        $("range-error").textContent = "La malla 3D debe tener entre 12 y 60 puntos enteros por eje.";
+        return null;
+      }
+      $("range-error").textContent = "";
+      state.ranges = ranges;
+      state.mesh3d = density;
+      return JSON.stringify({ ranges, density });
+    }
+
+    function setSliceBounds() {
+      const range = state.ranges[$("slice-axis").value];
+      const slider = $("slice-value");
+      const current = Number(slider.value);
+      const bounded = Math.min(range.max, Math.max(range.min, current));
+      const value = Math.abs(bounded) < (range.max - range.min) * 1e-12 ? 0 : bounded;
+      slider.min = String(range.min);
+      slider.max = String(range.max);
+      slider.step = String((range.max - range.min) / 120);
+      slider.value = String(value);
     }
 
     async function openGraphs() {
+      const settingsKey = readRangeSettings();
+      if (!settingsKey) {
+        if ($("graphs").hidden) $("formula-error").textContent = $("range-error").textContent;
+        return;
+      }
       const job = ++state.job;
+      const pendingShare = state.pendingShare;
       $("graph-name").textContent = state.name;
       $("graph-desc").textContent = state.desc;
       $("graph-formula").textContent = "f(x, y, z) = " + state.formula;
-      $("slice-axis").value = "z";
-      $("slice-value").value = "0";
+      $("slice-axis").value = pendingShare ? pendingShare.axis : "z";
+      $("slice-value").value = pendingShare ? String(pendingShare.value) : "0";
+      setSliceBounds();
+      setGradientBounds();
       $("slice-readout").textContent = "0.00";
       $("slice-caption").textContent = "Mismo f, en el plano z = 0.00.";
+      setMathKeyboard(false);
       showScreen("graphs");
       $("status").textContent = "Calculando…";
       await paint();
       if (job !== state.job) return;
 
       try {
-        if (state.volumeFormula !== state.formula) {
+        if (state.volumeFormula !== state.formula || state.volumeSettings !== settingsKey) {
           state.volume = buildVolume(state.compiled);
+          state.valueBounds = finiteValueBounds();
           state.volumeFormula = state.formula;
+          state.volumeSettings = settingsKey;
+          state.customLevels = null;
         }
         if (job !== state.job) return;
         let levels;
         if (state.mode === "custom") {
           const saved = state.customLevels;
-          levels = saved && saved.formula === state.formula
+          levels = pendingShare && pendingShare.levels
+            ? pendingShare.levels
+            : saved && saved.formula === state.formula
             ? { min: saved.min, max: saved.max }
             : levelsFromValues(state.volume.value);
           state.customLevels = { formula: state.formula, min: levels.min, max: levels.max };
@@ -654,8 +1342,18 @@
           levels = { min: example.kMin, max: example.kMax };
           applyLevels(levels, false);
         }
+        if (pendingShare && pendingShare.comparison) {
+          $("compare-k-1").value = String(pendingShare.comparison.levels[0]);
+          $("compare-k-2").value = String(pendingShare.comparison.levels[1]);
+          if (pendingShare.comparison.levels.length === 3) {
+            $("compare-k-3").value = String(pendingShare.comparison.levels[2]);
+          }
+          syncLevelControls();
+        }
+        updateGradient();
         draw3d();
         draw2d();
+        if (pendingShare) state.pendingShare = null;
         if (job === state.job) $("status").textContent = "";
       } catch (error) {
         if (job !== state.job) return;
@@ -682,7 +1380,15 @@
       state.name = example.name;
       state.desc = example.desc;
       state.formula = compiled.formula;
+      state.containsAbs = compiled.containsAbs;
       state.compiled = compiled.compiled;
+      state.gradientCompiled = compiled.gradientCompiled;
+      state.gradientCompileError = compiled.gradientCompileError;
+      if (example.gradientPoint) {
+        for (const axis of ["x", "y", "z"]) {
+          $("gradient-" + axis).value = String(example.gradientPoint[axis]);
+        }
+      }
       $("formula-error").textContent = "";
       openGraphs();
     }
@@ -707,6 +1413,66 @@
       });
     }
 
+    function setMathKeyboard(open) {
+      $("math-keyboard").hidden = !open;
+      $("keyboard-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+      $("keyboard-toggle").setAttribute("aria-label", open ? "Ocultar teclado matemático" : "Abrir teclado matemático");
+      $("keyboard-toggle").textContent = open ? "⌨" : "⌨";
+    }
+
+    function insertInFormula(text) {
+      const input = $("formula");
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? start;
+      input.value = input.value.slice(0, start) + text + input.value.slice(end);
+      const caret = start + text.length;
+      input.focus();
+      input.setSelectionRange(caret, caret);
+    }
+
+    function renderMathKeyboard() {
+      const keys = [
+        ["x", "x", "symbol"], ["y", "y", "symbol"], ["z", "z", "symbol"],
+        ["π", "pi", "symbol"], ["e", "e", "symbol"], ["^", "^", "operator"],
+        ["7", "7", "number"], ["8", "8", "number"], ["9", "9", "number"],
+        ["÷", "/", "operator"], ["(", "(", "operator"], [")", ")", "operator"],
+        ["4", "4", "number"], ["5", "5", "number"], ["6", "6", "number"],
+        ["×", "*", "operator"], ["√", "sqrt(", "symbol"], ["abs", "abs(", "symbol"],
+        ["1", "1", "number"], ["2", "2", "number"], ["3", "3", "number"],
+        ["−", "-", "operator"], ["sin", "sin(", "symbol"], ["cos", "cos(", "symbol"],
+        ["0", "0", "number"], [".", ".", "number"], ["+", "+", "operator"],
+        ["log", "log(", "symbol"], ["exp", "exp(", "symbol"], ["⌫", "backspace", "action delete-key"]
+      ];
+      const root = $("math-keyboard");
+      root.replaceChildren();
+      keys.forEach(([label, value, kind]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "math-key " + kind;
+        button.textContent = label;
+        button.setAttribute("aria-label", label === "⌫" ? "Borrar" : label);
+        button.addEventListener("pointerdown", (event) => event.preventDefault());
+        button.addEventListener("click", () => {
+          if (value === "backspace") {
+            const input = $("formula");
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? start;
+            if (start !== end) {
+              input.value = input.value.slice(0, start) + input.value.slice(end);
+              input.setSelectionRange(start, start);
+            } else if (start > 0) {
+              input.value = input.value.slice(0, start - 1) + input.value.slice(start);
+              input.setSelectionRange(start - 1, start - 1);
+            }
+            input.focus();
+          } else {
+            insertInFormula(value);
+          }
+        });
+        root.append(button);
+      });
+    }
+
     function readCustomLevels() {
       const min = Number($("k-min").value);
       const max = Number($("k-max").value);
@@ -719,8 +1485,184 @@
       return { min, max };
     }
 
+    function buildShareUrl() {
+      const url = new URL(window.location.href);
+      const params = url.searchParams;
+      const levels = currentLevels();
+      if (!Number.isFinite(levels.min) || !Number.isFinite(levels.max) || !(levels.min < levels.max)) return null;
+      params.set("f", state.formula);
+      params.set("kmin", String(levels.min));
+      params.set("kmax", String(levels.max));
+      params.set("axis", $("slice-axis").value);
+      params.set("val", $("slice-value").value);
+      for (const axis of ["x", "y", "z"]) {
+        params.set(axis + "min", String(state.ranges[axis].min));
+        params.set(axis + "max", String(state.ranges[axis].max));
+        const point = Number($("gradient-" + axis).value);
+        if (!Number.isFinite(point) || point < state.ranges[axis].min || point > state.ranges[axis].max) return null;
+        params.set("p" + axis, String(point));
+      }
+      params.set("density", String(state.mesh3d));
+      params.set("mesh2d", String(state.mesh2d));
+
+      ["compare", "n", "k1", "k2", "k3"].forEach((key) => params.delete(key));
+      if ($("compare-enabled").checked) {
+        const values = readComparisonLevels();
+        if (!values) return null;
+        params.set("compare", "1");
+        params.set("n", String(values.length));
+        values.forEach((value, index) => params.set("k" + (index + 1), String(value)));
+      }
+      return url.toString();
+    }
+
+    async function copyShareLink() {
+      const shareUrl = buildShareUrl();
+      if (!shareUrl) {
+        $("share-status").textContent = "Corrige los niveles k y las coordenadas del punto antes de copiar el enlace.";
+        return;
+      }
+      const field = $("share-url");
+      field.value = shareUrl;
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          throw new Error("El portapapeles no está disponible en este contexto.");
+        }
+        await navigator.clipboard.writeText(shareUrl);
+        field.hidden = true;
+        $("share-status").textContent = "Enlace copiado al portapapeles.";
+      } catch (error) {
+        field.hidden = false;
+        field.focus();
+        field.select();
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch (copyError) {
+          copied = false;
+        }
+        $("share-status").textContent = copied
+          ? "Enlace copiado al portapapeles."
+          : "No se pudo copiar automáticamente. El enlace está seleccionado para copiarlo manualmente.";
+      }
+    }
+
+    async function exportPlot(plotId, filename) {
+      try {
+        await Plotly.downloadImage(plotId, {
+          format: "png",
+          filename,
+          width: 1280,
+          height: 800
+        });
+        $("share-status").textContent = "Imagen PNG descargada.";
+      } catch (error) {
+        $("share-status").textContent = "No se pudo exportar la imagen: " + error.message;
+      }
+    }
+
+    function loadSharedView() {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has("f")) return;
+
+      try {
+        const compiled = compileFormula(params.get("f"));
+        const urlNumber = (key, fallback) => {
+          if (!params.has(key)) return fallback;
+          const raw = params.get(key);
+          const value = Number(raw);
+          if (!raw.trim() || !Number.isFinite(value)) reject("El parámetro " + key + " del enlace no es un número válido.");
+          return value;
+        };
+        const ranges = {};
+        for (const axis of ["x", "y", "z"]) {
+          const minKey = axis + "min";
+          const maxKey = axis + "max";
+          if (params.has(minKey) !== params.has(maxKey)) {
+            reject("El enlace debe incluir los dos límites de cada eje.");
+          }
+          const min = urlNumber(minKey, DEFAULT_RANGE.min);
+          const max = urlNumber(maxKey, DEFAULT_RANGE.max);
+          if (!(min < max)) reject("Los límites de " + axis + " del enlace no son válidos.");
+          ranges[axis] = { min, max };
+        }
+
+        const density = urlNumber("density", DEFAULT_N3);
+        const mesh2d = urlNumber("mesh2d", N2);
+        if (!Number.isInteger(density) || density < 12 || density > 60) {
+          reject("La resolución 3D del enlace debe estar entre 12 y 60 puntos por eje.");
+        }
+        if (!Number.isInteger(mesh2d) || mesh2d < 20 || mesh2d > 120) {
+          reject("La resolución 2D del enlace debe estar entre 20 y 120 puntos por eje.");
+        }
+
+        const hasKMin = params.has("kmin");
+        const hasKMax = params.has("kmax");
+        if (hasKMin !== hasKMax) reject("El enlace debe incluir kmin y kmax.");
+        let levels = null;
+        if (hasKMin) {
+          const min = urlNumber("kmin", 0);
+          const max = urlNumber("kmax", 0);
+          if (!(min < max)) reject("Los niveles k del enlace no son válidos.");
+          levels = { min, max };
+        }
+
+        const axis = params.get("axis") || "z";
+        if (!["x", "y", "z"].includes(axis)) reject("El eje del corte en el enlace no es válido.");
+        const value = urlNumber("val", 0);
+        let comparison = null;
+        if (params.get("compare") === "1") {
+          const count = Number(params.get("n"));
+          if (count !== 2 && count !== 3) reject("El enlace debe comparar dos o tres niveles.");
+          const comparisonLevels = [];
+          for (let i = 1; i <= count; i += 1) comparisonLevels.push(urlNumber("k" + i, NaN));
+          if (comparisonLevels.some((level) => !Number.isFinite(level)) || new Set(comparisonLevels).size !== count) {
+            reject("Los niveles k de comparación del enlace no son válidos.");
+          }
+          comparison = { count, levels: comparisonLevels };
+        }
+
+        state.mode = "custom";
+        state.name = "Vista compartida";
+        state.desc = "Función y parámetros cargados desde un enlace.";
+        state.formula = compiled.formula;
+        state.containsAbs = compiled.containsAbs;
+        state.compiled = compiled.compiled;
+        state.gradientCompiled = compiled.gradientCompiled;
+        state.gradientCompileError = compiled.gradientCompileError;
+        state.ranges = ranges;
+        state.mesh3d = density;
+        state.mesh2d = mesh2d;
+        state.pendingShare = { levels, axis, value, comparison };
+        $("formula").value = compiled.formula;
+        for (const axisName of ["x", "y", "z"]) {
+          $(axisName + "-min").value = String(ranges[axisName].min);
+          $(axisName + "-max").value = String(ranges[axisName].max);
+          $("gradient-" + axisName).value = String(urlNumber("p" + axisName, axisName === "x" ? 1 : 0));
+        }
+        $("mesh-density").value = String(density);
+        $("compare-enabled").checked = Boolean(comparison);
+        if (comparison) {
+          $("compare-count").value = String(comparison.count);
+          comparison.levels.forEach((level, index) => {
+            $("compare-k-" + (index + 1)).value = String(level);
+          });
+        }
+        openGraphs();
+      } catch (error) {
+        $("formula-error").textContent = messageOf(error);
+      }
+    }
+
     function init() {
       renderExamples();
+      renderMathKeyboard();
+
+      $("formula").addEventListener("focus", () => setMathKeyboard(true));
+      $("keyboard-toggle").addEventListener("click", () => {
+        setMathKeyboard($("math-keyboard").hidden);
+        if (!$("math-keyboard").hidden) $("formula").focus();
+      });
 
       $("custom-form").addEventListener("submit", (event) => {
         event.preventDefault();
@@ -730,7 +1672,10 @@
           state.name = "Tu función";
           state.desc = "Superficies de nivel de la fórmula que escribiste.";
           state.formula = compiled.formula;
+          state.containsAbs = compiled.containsAbs;
           state.compiled = compiled.compiled;
+          state.gradientCompiled = compiled.gradientCompiled;
+          state.gradientCompileError = compiled.gradientCompileError;
           $("formula-error").textContent = "";
           document.querySelectorAll(".example").forEach((button) => {
             button.classList.remove("selected");
@@ -749,10 +1694,39 @@
       });
 
       $("slice-axis").addEventListener("change", () => {
+        setSliceBounds();
         if (state.compiled) draw2d();
       });
+      let sliceTimer = 0;
       $("slice-value").addEventListener("input", () => {
+        if (!state.compiled || window.matchMedia("(max-width: 859px)").matches) return;
+        window.clearTimeout(sliceTimer);
+        sliceTimer = window.setTimeout(() => draw2d(), 120);
+      });
+      $("slice-value").addEventListener("change", () => {
+        window.clearTimeout(sliceTimer);
         if (state.compiled) draw2d();
+      });
+
+      $("compare-enabled").addEventListener("change", () => {
+        syncLevelControls();
+        if (state.volume) draw3d();
+      });
+      $("compare-count").addEventListener("change", () => {
+        syncLevelControls();
+        if (state.volume && $("compare-enabled").checked) draw3d();
+      });
+      ["compare-k-1", "compare-k-2", "compare-k-3"].forEach((id) => {
+        $(id).addEventListener("change", () => {
+          if (state.volume && $("compare-enabled").checked) draw3d();
+        });
+      });
+      ["gradient-x", "gradient-y", "gradient-z"].forEach((id) => {
+        $(id).addEventListener("change", () => {
+          if (!state.compiled) return;
+          updateGradient();
+          draw3d();
+        });
       });
 
       let kTimer = 0;
@@ -762,23 +1736,75 @@
           if (state.mode !== "custom" || !state.volume) return;
           const levels = readCustomLevels();
           if (!levels) return;
-          Plotly.restyle("plot-3d", { isomin: [levels.min], isomax: [levels.max] });
+          draw3d();
         }, 200);
       }
       $("k-min").addEventListener("input", onKChange);
       $("k-max").addEventListener("input", onKChange);
+
+      $("apply-range").addEventListener("click", () => {
+        const settingsKey = readRangeSettings();
+        if (!settingsKey) return;
+        state.volumeSettings = "";
+        state.volumeFormula = "";
+        state.customLevels = null;
+        openGraphs();
+      });
+
+      $("laptop-preset").addEventListener("click", () => {
+        $("mesh-density").value = String(LAPTOP_N3);
+        state.mesh2d = LAPTOP_N2;
+        $("range-error").textContent = "";
+        const settingsKey = readRangeSettings();
+        if (!settingsKey) return;
+        state.volumeSettings = "";
+        state.volumeFormula = "";
+        state.customLevels = null;
+        if (state.compiled) openGraphs();
+      });
+
+      $("export-3d").addEventListener("click", () => exportPlot("plot-3d", "superficie-3d"));
+      $("export-2d").addEventListener("click", () => exportPlot("plot-2d", "curvas-de-nivel-2d"));
+      $("copy-share-link").addEventListener("click", copyShareLink);
+
+      document.addEventListener("keydown", (event) => {
+        if (event.ctrlKey && event.key === "Enter" && !$("graphs").hidden) return;
+        if (event.ctrlKey && event.key === "Enter") {
+          event.preventDefault();
+          $("custom-form").requestSubmit();
+          return;
+        }
+        if (event.key === "Escape") {
+          if (!$("math-keyboard").hidden) {
+            setMathKeyboard(false);
+          } else if (!$("graphs").hidden) {
+            $("back").click();
+          }
+        }
+      });
 
       window.addEventListener("resize", () => {
         if ($("graphs").hidden) return;
         Plotly.Plots.resize("plot-3d");
         Plotly.Plots.resize("plot-2d");
       });
+
+      loadSharedView();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       if (!window.math || !window.Plotly) {
+        const missing = [];
+        if (!window.math) missing.push("mathjs");
+        if (!window.Plotly) missing.push("Plotly");
+        const failures = window.libraryLoadFailures || [];
         $("boot-error").hidden = false;
+        $("boot-message").textContent = "No se pudieron cargar las gráficas porque faltan librerías necesarias: " + missing.join(" y ") + ".";
+        $("boot-details").textContent = failures.length
+          ? "Falló la descarga de " + failures.join(" y ") + ". Comprueba la conexión o si el navegador/extensión está bloqueando scripts o CDNs."
+          : "El navegador no detectó las librerías. Comprueba la conexión o si una extensión está bloqueando scripts o CDNs.";
         $("setup").hidden = true;
+        $("retry-load").addEventListener("click", () => window.location.reload());
         return;
       }
       init();
