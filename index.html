@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Superficies de nivel y modelos topográficos · MATG1046 · ESPOL</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f6b5b'/%3E%3Cellipse cx='32' cy='34' rx='20' ry='11' fill='none' stroke='%23e3f2ee' stroke-width='3.2'/%3E%3Cellipse cx='32' cy='34' rx='12' ry='6.5' fill='none' stroke='%23fef3c7' stroke-width='2.6'/%3E%3Ccircle cx='32' cy='34' r='3.5' fill='%23ffffff'/%3E%3Cpath d='M32 30V13m0 0-5 5m5-5 5 5' fill='none' stroke='%23fef3c7' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
     :root {
       --bg: #f3efe6;
@@ -141,9 +142,9 @@
     .section-head h2 { margin: 0 0 0.45rem; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.7rem, 3vw, 2.25rem); color: var(--ink); }
     .section-head p { margin: 0; color: var(--muted); }
 
-    /* Flashcards */
     .flashcards-grid { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .flashcard { background: transparent; border: 0; padding: 0; height: 260px; text-align: left; cursor: pointer; perspective: 1200px; }
+    .flashcard { background: transparent; border: 0; padding: 0; height: 260px; text-align: left; cursor: pointer; perspective: 1200px; transition: transform .2s ease; }
+    .flashcard:hover { transform: translateY(-4px); }
     .flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.62s var(--ease-out); transform-style: preserve-3d; }
     .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
     .flashcard-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 20px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line); box-shadow: var(--shadow); }
@@ -157,12 +158,10 @@
     .flashcard-back code { background: rgba(255, 255, 255, 0.16); padding: 0.1rem 0.35rem; border-radius: 6px; font-family: Consolas, monospace; font-size: 0.9rem; color: #fff; }
     .flashcard-back .flashcard-tap { color: rgba(227, 242, 238, 0.82); }
 
-    /* Topografía */
     .topo-grid { display: grid; gap: 1.25rem; }
     .topo-plot { min-height: 400px; border-radius: 12px; overflow: hidden; }
     .topo-note { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--muted); }
 
-    /* Simulador */
     .simulator-entry { max-width: 800px; margin: 0 auto; display: grid; gap: 1.1rem; }
     .examples-drawer { background: rgba(252, 250, 244, 0.92); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm); overflow: hidden; }
     .examples-drawer summary { list-style: none; cursor: pointer; padding: 1rem 1.35rem; display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--ink); background: var(--card); }
@@ -213,10 +212,9 @@
     .example strong { color: var(--ink); }
     .example code, .formula { font-family: Consolas, monospace; font-size: 0.92rem; color: var(--accent-dark); }
     .example p { margin: 0.25rem 0 0; font-size: 0.9rem; }
-    .example.selected { border-color: var(--accent); background: var(--accent-soft); }
 
-    /* Gráficas */
     #graphs { padding-top: 1.35rem; }
+    #graphs:not([hidden]) { animation: fadeUp .4s ease both; }
     .graph-bar { position: sticky; top: 0.5rem; z-index: 8; display: flex; gap: 1rem; align-items: center; margin: 0 0 1rem; padding: 0.75rem 0.95rem; border: 1px solid var(--line); border-radius: 16px; background: rgba(252, 250, 244, 0.92); backdrop-filter: blur(12px); box-shadow: var(--shadow-sm); }
     .graph-bar h2 { margin-bottom: 0.1rem; }
     .formula { margin: 0; word-break: break-word; }
@@ -267,7 +265,8 @@
 
     .plot-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
     .plots { display: grid; gap: 1.25rem; }
-    .plot { min-height: 440px; border-radius: 12px; overflow: hidden; }
+    .plot { min-height: 440px; border-radius: 12px; overflow: hidden; transition: opacity .25s ease; }
+    .busy .plot { opacity: .35; }
 
     .project-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: center; margin-top: 2.2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--muted); font-size: 0.94rem; }
     .project-links strong { color: var(--ink); }
@@ -280,21 +279,14 @@
       .plots { grid-template-columns: 1.05fr 0.95fr; }
     }
 
-    /* Animaciones */
     .pre { opacity: 0; transform: translateY(24px); }
     .story-section { transition: opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1); }
-    #graphs:not([hidden]) { animation: fadeUp .4s ease both; }
-    .flashcard:hover { transform: translateY(-4px); }
-    .flashcard { transition: transform .2s ease; }
-    .plot { transition: opacity .25s ease; }
-    .busy .plot { opacity: .35; }
     #play-k.active { animation: pulseDot 1.4s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) { .pre { opacity: 1; transform: none; } #graphs, #play-k.active { animation: none !important; } }
   </style>
 </head>
 <body>
   <section id="setup">
-    <!-- 1. Hero institucional -->
     <header class="hero">
       <div class="hero-inner reveal">
         <div class="hero-badges">
@@ -325,7 +317,6 @@
         <button id="retry-load" class="ghost" type="button">Reintentar carga</button>
       </section>
 
-      <!-- 2. Flashcards -->
       <section id="conceptos" class="story-section">
         <div class="section-head reveal">
           <span class="section-kicker">Fundamentos</span>
@@ -380,7 +371,6 @@
         </div>
       </section>
 
-      <!-- 3. Modelo Topográfico (Punto 1) -->
       <section id="topografia" class="story-section">
         <div class="section-head reveal">
           <span class="section-kicker">Aplicación geográfica</span>
@@ -400,7 +390,6 @@
         </div>
       </section>
 
-      <!-- 4. Simulador al final -->
       <section id="simulador" class="story-section">
         <div class="section-head reveal">
           <span class="section-kicker">Laboratorio interactivo</span>
@@ -442,7 +431,6 @@
     </main>
   </section>
 
-  <!-- Vista interactiva de gráficas -->
   <main>
     <section id="graphs" hidden>
       <div class="graph-bar reveal">
@@ -513,7 +501,6 @@
         </section>
       </div>
 
-      <!-- Control de k (Puntos 2 y 3) -->
       <section class="panel k-panel">
         <div class="check-row" style="margin-top:0; margin-bottom:0.75rem;">
           <label class="check-pill"><input id="single-k-mode" type="checkbox" checked> Explorar un nivel k con slider</label>
@@ -593,7 +580,7 @@
         </article>
       </div>
       <section class="panel" style="margin-top:1rem">
-        <h3>Modelo topográfico de tu función: h(x, y) = f(x, y, 0)</h3>
+        <h3>Modelo topográfico h(x, y)</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem">
           <div id="sim-topo-3d" class="topo-plot"></div>
           <div id="sim-topo-2d" class="topo-plot"></div>
@@ -602,9 +589,41 @@
     </section>
   </main>
 
-  <script>window.libraryLoadFailures = [];</script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjs@14.4.0/lib/browser/math.js" onerror="window.libraryLoadFailures.push('mathjs')"></script>
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" onerror="window.libraryLoadFailures.push('Plotly')"></script>
+  <script>
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = false;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error(src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function loadWithFallback(check, urls) {
+      if (check()) return;
+      for (const url of urls) {
+        try {
+          await loadScript(url);
+          if (check()) return;
+        } catch {}
+      }
+      throw new Error(urls.join(", "));
+    }
+
+    window.libsReady = Promise.all([
+      loadWithFallback(() => Boolean(window.math), [
+        "https://cdn.jsdelivr.net/npm/mathjs@14.4.0/lib/browser/math.js",
+        "https://unpkg.com/mathjs@14.4.0/lib/browser/math.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/mathjs/14.4.0/math.min.js"
+      ]),
+      loadWithFallback(() => Boolean(window.Plotly), [
+        "https://cdn.plot.ly/plotly-2.35.2.min.js",
+        "https://unpkg.com/plotly.js-dist-min@2.35.2/plotly.min.js"
+      ])
+    ]);
+  </script>
   <script>
     const DEFAULT_RANGE = { min: -3, max: 3 };
     const DEFAULT_N3 = 40;
@@ -615,7 +634,6 @@
     const CONTOUR_COUNT = 16;
     const ALLOWED_FNS = new Set(["sin", "cos", "sqrt", "exp", "log", "ln", "abs"]);
     const ALLOWED_SYMBOLS = new Set(["x", "y", "z", "pi", "e"]);
-    const ALLOWED_OPS = new Set(["+", "-", "*", "/", "^", "unaryMinus", "unaryPlus", "add", "subtract", "multiply", "divide", "pow"]);
     const COMPARE_COLORS = ["#1d4ed8", "#dc2626", "#059669"];
 
     const EXAMPLES = [
@@ -634,22 +652,22 @@
       volume: null, valueBounds: null, volumeFormula: "", volumeSettings: "",
       ranges: { x: { ...DEFAULT_RANGE }, y: { ...DEFAULT_RANGE }, z: { ...DEFAULT_RANGE } },
       mesh3d: DEFAULT_N3, mesh2d: N2,
-      orbitRaf: 0, orbitAngle: Math.PI / 4, sweepRaf: 0, sweepDir: 1, sweepLastTs: 0, plot2dInitialized: false
+      orbitRaf: 0, orbitAngle: Math.PI / 4, sweepRaf: 0, sweepDir: 1, sweepLastTs: 0,
+      plot2dInitialized: false, simTopoInitialized: false, pendingShare: null, slice: null
     };
 
     const $ = (id) => document.getElementById(id);
 
-    /* ---------- Modelo Topográfico (Punto 1) ---------- */
-    function renderTopography(id3 = "topo-3d", id2 = "topo-2d", custom = null) {
-      const rx = custom ? state.ranges.x : { min: -4, max: 4 }, ry = custom ? state.ranges.y : { min: -4, max: 4 };
+    function renderTopography(id3 = "topo-3d", id2 = "topo-2d") {
+      if (id3 === "sim-topo-3d" && state.simTopoInitialized) return;
       const n = 45;
-      const xVals = linspace(n, rx);
-      const yVals = linspace(n, ry);
+      const xVals = Array.from({ length: n }, (_, i) => -4 + (8 * i) / (n - 1));
+      const yVals = Array.from({ length: n }, (_, i) => -4 + (8 * i) / (n - 1));
 
-      const h = custom || ((x, y) =>
+      const h = (x, y) =>
         2.4 * Math.exp(-0.18 * (x * x + y * y)) +
         1.1 * Math.exp(-0.35 * ((x - 2.1) ** 2 + (y + 1.4) ** 2)) -
-        0.8 * Math.exp(-0.4 * ((x + 2.0) ** 2 + (y - 1.6) ** 2)));
+        0.8 * Math.exp(-0.4 * ((x + 2.0) ** 2 + (y - 1.6) ** 2));
 
       const z = yVals.map((y) => xVals.map((x) => h(x, y)));
 
@@ -661,20 +679,18 @@
       }], {
         height: 400, margin: { l: 0, r: 0, b: 0, t: 8 },
         paper_bgcolor: "#fcfaf4",
-        scene: { xaxis: { title: "x" }, yaxis: { title: "y" }, zaxis: { title: "h(x,y)" }, aspectmode: "manual", aspectratio: { x: 1, y: 1, z: 0.6 }, camera: { eye: { x: 1.5, y: 1.5, z: 1.1 } } }
+        scene: { xaxis: { title: "x" }, yaxis: { title: "y" }, zaxis: { title: "h(x,y)" }, camera: { eye: { x: 1.5, y: 1.5, z: 1.1 } } }
       }, { responsive: true, displayModeBar: false });
 
-      // Flechas de gradiente (máxima pendiente) en una grilla más gruesa
       const eps = 1e-4;
       const arrowX = [], arrowY = [];
-      const sx = (rx.max - rx.min) / 8, sy = (ry.max - ry.min) / 8;
-      for (let gx = rx.min + sx / 2; gx < rx.max; gx += sx) {
-        for (let gy = ry.min + sy / 2; gy < ry.max; gy += sy) {
+      for (let gx = -3.4; gx <= 3.4; gx += 0.95) {
+        for (let gy = -3.4; gy <= 3.4; gy += 0.95) {
           const dhx = (h(gx + eps, gy) - h(gx - eps, gy)) / (2 * eps);
           const dhy = (h(gx, gy + eps) - h(gx, gy - eps)) / (2 * eps);
           const mag = Math.hypot(dhx, dhy);
-          if (!(mag >= 0.08)) continue;
-          const len = Math.min(0.42, mag * 0.35) * Math.min(sx, sy);
+          if (mag < 0.08) continue;
+          const len = Math.min(0.42, mag * 0.35);
           arrowX.push(gx, gx + (dhx / mag) * len, null);
           arrowY.push(gy, gy + (dhy / mag) * len, null);
         }
@@ -695,18 +711,26 @@
       ], {
         height: 400, margin: { l: 44, r: 12, b: 44, t: 10 },
         paper_bgcolor: "#fcfaf4", plot_bgcolor: "#fff",
-        xaxis: { title: "x", range: [rx.min, rx.max] },
-        yaxis: { title: "y", range: [ry.min, ry.max], scaleanchor: "x", scaleratio: 1 },
+        xaxis: { title: "x", range: [-4, 4] },
+        yaxis: { title: "y", range: [-4, 4], scaleanchor: "x", scaleratio: 1 },
         showlegend: false
       }, { responsive: true, displayModeBar: false });
+
+      if (id3 === "sim-topo-3d") state.simTopoInitialized = true;
     }
 
-    /* ---------- Utilidades ---------- */
     function setStatus(text, loading = false) {
       const el = $("status"); el.replaceChildren();
       if (!text) return;
       if (loading) { const d = document.createElement("span"); d.className = "status-dot"; el.append(d); }
       el.append(document.createTextNode(text));
+    }
+
+    let kTimer = 0;
+    function stopK() {
+      clearInterval(kTimer); kTimer = 0;
+      const btn = $("play-k");
+      if (btn) { btn.classList.remove("active"); btn.textContent = "Animar k"; }
     }
 
     function stopAnimations() {
@@ -718,6 +742,7 @@
     function toggleOrbit() {
       if ($("graphs").hidden || !state.volume) return;
       if (state.orbitRaf) { stopAnimations(); return; }
+      stopK();
       $("toggle-orbit").classList.add("active"); $("toggle-orbit").textContent = "Pausar rotación";
       let last = 0;
       const step = (ts) => {
@@ -733,6 +758,7 @@
     function toggleSweep() {
       if ($("graphs").hidden || !state.compiled) return;
       if (state.sweepRaf) { stopAnimations(); return; }
+      stopK();
       $("toggle-sweep").classList.add("active"); $("toggle-sweep").textContent = "Pausar barrido";
       const slider = $("slice-value"); let lastDraw = 0;
       const step = (ts) => {
@@ -819,7 +845,6 @@
       return { min, max };
     }
 
-    // k cuya superficie entra completa en la caja
     function fittingK() {
       const n = state.mesh3d, v = state.volume.value, { min, max } = state.valueBounds;
       let face = Infinity;
@@ -847,7 +872,6 @@
 
     function formatNumber(v) { return Object.is(v, -0) || Math.abs(v) < 1e-12 ? "0" : Number(v.toPrecision(4)).toString(); }
 
-    /* ---------- Niveles activos (sincroniza 2D y 3D) ---------- */
     function getActiveHighlightLevels() {
       if ($("compare-enabled").checked) {
         const count = Number($("compare-count").value), list = [];
@@ -874,7 +898,6 @@
       $("compare-k-3-label").hidden = $("compare-count").value !== "3";
     }
 
-    /* ---------- Plano tangente (Punto 5) ---------- */
     function buildTangentPlaneTrace() {
       if (!$("show-tangent-plane").checked || !state.gradientData) return null;
       const { point: P, vector: G } = state.gradientData;
@@ -932,6 +955,7 @@
       const single = $("single-k-mode").checked;
       const traces = [];
       const lighting = { ambient: 0.58, diffuse: 0.78, specular: 0.35, roughness: 0.42, fresnel: 0.18 };
+      const upperBound = state.valueBounds.max + Math.abs(state.valueBounds.max) + 1;
       let anyVisible = false;
 
       if (cmp) {
@@ -945,15 +969,13 @@
           item.append(sw, lbl); legend.append(item);
           if (!Number.isFinite(lvl) || !rangeInVolume(lvl, lvl)) return;
           anyVisible = true;
-          const eps = Math.max(1, Math.abs(lvl)) * 1e-7;
-          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: lvl, isomax: state.valueBounds.max + Math.abs(state.valueBounds.max) + 1, surface: { count: 2, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, COMPARE_COLORS[i]], [1, COMPARE_COLORS[i]]], opacity: 0.46, lighting, showscale: false, name: "k = " + lvl });
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: lvl, isomax: upperBound, surface: { count: 2, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, COMPARE_COLORS[i]], [1, COMPARE_COLORS[i]]], opacity: 0.46, lighting, showscale: false, name: "k = " + lvl });
         });
       } else if (single) {
         const k = Number($("k-single-input").value);
         if (Number.isFinite(k) && rangeInVolume(k, k)) {
           anyVisible = true;
-          const eps = Math.max(1, Math.abs(k)) * 1e-7;
-          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: k, isomax: state.valueBounds.max + Math.abs(state.valueBounds.max) + 1, surface: { count: 2, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0f6b5b"], [1, "#0f6b5b"]], opacity: 0.72, lighting, showscale: false, name: `k = ${k}` });
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: k, isomax: upperBound, surface: { count: 2, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0f6b5b"], [1, "#0f6b5b"]], opacity: 0.72, lighting, showscale: false, name: `k = ${k}` });
         }
       } else {
         const kMin = Number($("k-min").value), kMax = Number($("k-max").value);
@@ -963,13 +985,11 @@
         }
       }
 
-      // Superficie k = f(P)
       if ($("show-p-surface").checked && state.gradientData) {
         const kp = state.gradientData.value;
         if (rangeInVolume(kp, kp)) {
           anyVisible = true;
-          const eps = Math.max(1, Math.abs(kp)) * 1e-7;
-          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: kp, isomax: state.valueBounds.max + Math.abs(state.valueBounds.max) + 1, surface: { count: 2, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0284c7"], [1, "#0284c7"]], opacity: 0.45, lighting, showscale: false, name: `k = f(P) = ${formatNumber(kp)}` });
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: kp, isomax: upperBound, surface: { count: 2, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0284c7"], [1, "#0284c7"]], opacity: 0.45, lighting, showscale: false, name: `k = f(P) = ${formatNumber(kp)}` });
         }
       }
 
@@ -1003,18 +1023,14 @@
       pending = requestAnimationFrame(() => { pending = 0; draw3d(); draw2d(); });
     }
 
-    let kTimer = 0;
     function setK(v) {
       $("k-slider").value = String(v); $("k-single-input").value = $("k-slider").value;
       $("k-readout").textContent = Number($("k-slider").value).toFixed(2); redraw();
     }
-    function stopK() {
-      clearInterval(kTimer); kTimer = 0;
-      $("play-k").classList.remove("active"); $("play-k").textContent = "Animar k";
-    }
+
     function toggleK() {
       if (kTimer) return stopK();
-      if (!$("single-k-mode").checked) $("single-k-mode").click();
+      if (!$("single-k-mode").checked) { $("single-k-mode").checked = true; $("compare-enabled").checked = false; syncLevelUI(); }
       const sl = $("k-slider"); let dir = 1;
       $("play-k").classList.add("active"); $("play-k").textContent = "Pausar k";
       kTimer = setInterval(() => {
@@ -1061,7 +1077,6 @@
         colorbar: { title: "k", thickness: 12 }, connectgaps: false
       }];
 
-      // Punto 4: Resaltar en 2D exactamente los mismos k activos del 3D
       hl.forEach((lvl) => {
         traces.push({
           type: "contour", x: plane.h, y: plane.v, z, showscale: false,
@@ -1115,6 +1130,30 @@
       sl.value = String(Math.min(r.max, Math.max(r.min, Number(sl.value))));
     }
 
+    function buildShareUrl() {
+      const url = new URL(location.href), p = url.searchParams;
+      p.set("f", state.formula);
+      for (const a of ["x", "y", "z"]) {
+        p.set(a + "min", String(state.ranges[a].min));
+        p.set(a + "max", String(state.ranges[a].max));
+        p.set("p" + a, String($("gradient-" + a).value));
+      }
+      p.set("density", String(state.mesh3d));
+      p.set("axis", $("slice-axis").value);
+      p.set("val", $("slice-value").value);
+      p.set("psurf", $("show-p-surface").checked ? "1" : "0");
+      p.set("tplane", $("show-tangent-plane").checked ? "1" : "0");
+      p.set("mode", $("compare-enabled").checked ? "cmp" : ($("single-k-mode").checked ? "single" : "range"));
+      p.set("k", $("k-single-input").value);
+      p.set("kmin", $("k-min").value);
+      p.set("kmax", $("k-max").value);
+      p.set("k1", $("compare-k-1").value);
+      p.set("k2", $("compare-k-2").value);
+      p.set("k3", $("compare-k-3").value);
+      p.set("n", $("compare-count").value);
+      return url.toString();
+    }
+
     async function openGraphs(exampleDefaults = null) {
       const key = readRangeSettings(); if (!key) return;
       const job = ++state.job;
@@ -1126,19 +1165,23 @@
         if (state.volumeFormula !== state.formula || state.volumeSettings !== key) {
           state.volume = buildVolume(state.compiled); state.valueBounds = finiteValueBounds();
           state.volumeFormula = state.formula; state.volumeSettings = key;
+          state.slice = null;
         }
-        const kMin = exampleDefaults ? exampleDefaults.kMin : Math.round(state.valueBounds.min * 10) / 10;
-        const kMax = exampleDefaults ? exampleDefaults.kMax : Math.round(state.valueBounds.max * 10) / 10;
-        const kDef = exampleDefaults ? exampleDefaults.kDefault : fittingK();
-        $("k-slider").min = String(kMin); $("k-slider").max = String(kMax); $("k-slider").step = String(Math.max(0.05, (kMax - kMin) / 100));
+        const ps = state.pendingShare; state.pendingShare = null;
+        const kMin = (ps && Number.isFinite(ps.kMin)) ? ps.kMin : (exampleDefaults ? exampleDefaults.kMin : Math.round(state.valueBounds.min * 10) / 10);
+        const kMax = (ps && Number.isFinite(ps.kMax)) ? ps.kMax : (exampleDefaults ? exampleDefaults.kMax : Math.round(state.valueBounds.max * 10) / 10);
+        const kDef = (ps && Number.isFinite(ps.k)) ? ps.k : (exampleDefaults ? exampleDefaults.kDefault : fittingK());
+        $("k-slider").min = String(Math.min(kMin, kDef)); $("k-slider").max = String(Math.max(kMax, kDef));
+        $("k-slider").step = String(Math.max(0.05, (kMax - kMin) / 100));
         $("k-slider").value = String(kDef); $("k-single-input").value = String(kDef); $("k-readout").textContent = Number(kDef).toFixed(2);
         $("k-min").value = String(kMin); $("k-max").value = String(kMax);
-        $("compare-k-1").value = String(kMin); $("compare-k-2").value = String(kDef); $("compare-k-3").value = String(kMax);
-        syncLevelUI(); updateGradient(); draw3d(); draw2d(); renderTopography("sim-topo-3d", "sim-topo-2d", (x, y) => {
-          const v = state.compiled.evaluate({ x, y, z: 0 });
-          return typeof v === "number" && Number.isFinite(v) ? v : NaN;
-        }); setStatus(""); $("graphs").classList.remove("busy");
-      } catch (e) { showScreen("setup"); $("formula-error").textContent = e.message; setStatus(""); }
+        $("compare-count").value = ps ? ps.n : "3";
+        $("compare-k-1").value = String((ps && Number.isFinite(ps.k1)) ? ps.k1 : kMin);
+        $("compare-k-2").value = String((ps && Number.isFinite(ps.k2)) ? ps.k2 : kDef);
+        $("compare-k-3").value = String((ps && Number.isFinite(ps.k3)) ? ps.k3 : kMax);
+        syncLevelUI(); updateGradient(); draw3d(); draw2d(); renderTopography("sim-topo-3d", "sim-topo-2d");
+        setStatus(""); $("graphs").classList.remove("busy");
+      } catch (e) { showScreen("setup"); $("formula-error").textContent = e.message; setStatus(""); $("graphs").classList.remove("busy"); }
     }
 
     function renderExamples() {
@@ -1210,7 +1253,6 @@
       $("toggle-orbit").addEventListener("click", toggleOrbit);
       $("toggle-sweep").addEventListener("click", toggleSweep);
 
-      // Slider de k + entrada exacta
       $("k-slider").addEventListener("input", () => { stopK(); setK($("k-slider").value); });
       $("k-single-input").addEventListener("change", () => {
         stopK(); const v = Number($("k-single-input").value);
@@ -1219,8 +1261,8 @@
       const play = Object.assign(document.createElement("button"), { id: "play-k", type: "button", className: "ghost", textContent: "Animar k" });
       $("single-k-controls").append(play); play.addEventListener("click", toggleK);
 
-      $("single-k-mode").addEventListener("change", () => { if ($("single-k-mode").checked) $("compare-enabled").checked = false; syncLevelUI(); if (state.volume) { draw3d(); draw2d(); } });
-      $("compare-enabled").addEventListener("change", () => { if ($("compare-enabled").checked) $("single-k-mode").checked = false; syncLevelUI(); if (state.volume) { draw3d(); draw2d(); } });
+      $("single-k-mode").addEventListener("change", () => { stopK(); if ($("single-k-mode").checked) $("compare-enabled").checked = false; syncLevelUI(); if (state.volume) { draw3d(); draw2d(); } });
+      $("compare-enabled").addEventListener("change", () => { stopK(); if ($("compare-enabled").checked) $("single-k-mode").checked = false; syncLevelUI(); if (state.volume) { draw3d(); draw2d(); } });
       $("compare-count").addEventListener("change", () => { syncLevelUI(); if (state.volume) { draw3d(); draw2d(); } });
       ["compare-k-1", "compare-k-2", "compare-k-3", "k-min", "k-max"].forEach((id) => $(id).addEventListener("change", () => { if (state.volume) { draw3d(); draw2d(); } }));
 
@@ -1230,37 +1272,61 @@
       $("center-on-p").addEventListener("click", () => { $("slice-value").value = $("gradient-" + $("slice-axis").value).value; setSliceBounds(); if (state.compiled) draw2d(); });
 
       ["gradient-x", "gradient-y", "gradient-z", "show-p-surface", "show-tangent-plane"].forEach((id) => $(id).addEventListener("change", () => { if (!state.compiled) return; updateGradient(); draw3d(); draw2d(); }));
-      $("apply-range").addEventListener("click", () => { state.volumeSettings = ""; openGraphs(); });
-      $("laptop-preset").addEventListener("click", () => { $("mesh-density").value = String(LAPTOP_N3); state.mesh2d = LAPTOP_N2; state.volumeSettings = ""; if (state.compiled) openGraphs(); });
+      $("apply-range").addEventListener("click", () => { state.volumeSettings = ""; state.slice = null; openGraphs(); });
+      $("laptop-preset").addEventListener("click", () => { $("mesh-density").value = String(LAPTOP_N3); state.mesh2d = LAPTOP_N2; state.volumeSettings = ""; state.slice = null; if (state.compiled) openGraphs(); });
       $("export-3d").addEventListener("click", () => Plotly.downloadImage("plot-3d", { format: "png", filename: "superficie-3d", width: 1280, height: 800 }));
       $("export-2d").addEventListener("click", () => Plotly.downloadImage("plot-2d", { format: "png", filename: "curvas-2d", width: 1280, height: 800 }));
       $("copy-share-link").addEventListener("click", () => {
-        const url = new URL(location.href);
-        url.search = new URLSearchParams({ f: state.formula, k: $("k-single-input").value });
-        navigator.clipboard.writeText(url.href)
-          .then(() => { $("share-status").textContent = "Enlace copiado."; })
-          .catch(() => { $("share-url").value = url.href; $("share-url").hidden = false; $("share-url").select(); });
+        const href = buildShareUrl();
+        navigator.clipboard.writeText(href)
+          .then(() => { $("share-status").textContent = "Enlace copiado con el estado actual."; })
+          .catch(() => { $("share-url").value = href; $("share-url").hidden = false; $("share-url").select(); });
       });
 
       document.addEventListener("visibilitychange", () => { if (document.hidden) stopAnimations(); });
       document.addEventListener("keydown", (e) => {
         if (e.ctrlKey && e.key === "Enter" && $("graphs").hidden) { e.preventDefault(); $("custom-form").requestSubmit(); }
-        else if (e.key === "Escape") { if (state.orbitRaf || state.sweepRaf) stopAnimations(); else if (!$("math-keyboard").hidden) setMathKeyboard(false); else if (!$("graphs").hidden) $("back").click(); }
+        else if (e.key === "Escape") { if (state.orbitRaf || state.sweepRaf || kTimer) stopAnimations(); else if (!$("math-keyboard").hidden) setMathKeyboard(false); else if (!$("graphs").hidden) $("back").click(); }
       });
     }
 
-    async function loadShared() {
-      const q = new URLSearchParams(location.search);
-      if (!q.has("f")) return;
-      $("formula").value = q.get("f"); $("custom-form").requestSubmit();
-      await new Promise((r) => setTimeout(r, 300));
-      if (state.volume && Number.isFinite(Number(q.get("k")))) setK(q.get("k"));
+    function loadShared() {
+      const p = new URLSearchParams(location.search);
+      if (!p.has("f")) return;
+      try {
+        const c = compileFormula(p.get("f"));
+        const num = (k, fb) => { const raw = p.get(k); if (raw === null || !raw.trim()) return fb; const v = Number(raw); return Number.isFinite(v) ? v : fb; };
+        for (const a of ["x", "y", "z"]) {
+          const min = num(a + "min", DEFAULT_RANGE.min), max = num(a + "max", DEFAULT_RANGE.max);
+          if (min < max) { $(a + "-min").value = String(min); $(a + "-max").value = String(max); }
+          $("gradient-" + a).value = String(num("p" + a, a === "x" ? 1 : 0));
+        }
+        $("mesh-density").value = String(Math.min(60, Math.max(12, Math.round(num("density", DEFAULT_N3)))));
+        $("show-p-surface").checked = p.get("psurf") === "1";
+        $("show-tangent-plane").checked = p.get("tplane") === "1";
+        const mode = p.get("mode") || "single";
+        $("single-k-mode").checked = mode === "single";
+        $("compare-enabled").checked = mode === "cmp";
+        if (["x", "y", "z"].includes(p.get("axis"))) $("slice-axis").value = p.get("axis");
+        $("slice-value").value = String(num("val", 0));
+        state.pendingShare = {
+          k: num("k", NaN), kMin: num("kmin", NaN), kMax: num("kmax", NaN),
+          k1: num("k1", NaN), k2: num("k2", NaN), k3: num("k3", NaN), n: p.get("n") === "2" ? "2" : "3"
+        };
+        Object.assign(state, { mode: "custom", name: "Vista compartida", desc: "Parámetros cargados desde enlace.", formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
+        $("formula").value = c.formula;
+        openGraphs();
+      } catch (e) { $("formula-error").textContent = e.message; }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      if (!window.math || !window.Plotly) { $("boot-error").hidden = false; $("retry-load").addEventListener("click", () => location.reload()); return; }
-      init();
-      loadShared();
+      window.libsReady
+        .then(() => { init(); loadShared(); })
+        .catch((err) => {
+          $("boot-error").hidden = false;
+          $("boot-details").textContent = "Detalle: " + err.message;
+          $("retry-load").addEventListener("click", () => location.reload());
+        });
     });
   </script>
 </body>
