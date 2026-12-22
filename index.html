@@ -592,6 +592,13 @@
           <div id="plot-2d" class="plot"></div>
         </article>
       </div>
+      <section class="panel" style="margin-top:1rem">
+        <h3>Modelo topográfico de tu función: h(x, y) = f(x, y, 0)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem">
+          <div id="sim-topo-3d" class="topo-plot"></div>
+          <div id="sim-topo-2d" class="topo-plot"></div>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -633,19 +640,20 @@
     const $ = (id) => document.getElementById(id);
 
     /* ---------- Modelo Topográfico (Punto 1) ---------- */
-    function renderTopography() {
+    function renderTopography(id3 = "topo-3d", id2 = "topo-2d", custom = null) {
+      const rx = custom ? state.ranges.x : { min: -4, max: 4 }, ry = custom ? state.ranges.y : { min: -4, max: 4 };
       const n = 45;
-      const xVals = Array.from({ length: n }, (_, i) => -4 + (8 * i) / (n - 1));
-      const yVals = Array.from({ length: n }, (_, i) => -4 + (8 * i) / (n - 1));
+      const xVals = linspace(n, rx);
+      const yVals = linspace(n, ry);
 
-      const h = (x, y) =>
+      const h = custom || ((x, y) =>
         2.4 * Math.exp(-0.18 * (x * x + y * y)) +
         1.1 * Math.exp(-0.35 * ((x - 2.1) ** 2 + (y + 1.4) ** 2)) -
-        0.8 * Math.exp(-0.4 * ((x + 2.0) ** 2 + (y - 1.6) ** 2));
+        0.8 * Math.exp(-0.4 * ((x + 2.0) ** 2 + (y - 1.6) ** 2)));
 
       const z = yVals.map((y) => xVals.map((x) => h(x, y)));
 
-      Plotly.newPlot("topo-3d", [{
+      Plotly.newPlot(id3, [{
         type: "surface", x: xVals, y: yVals, z,
         colorscale: "Earth", showscale: true,
         colorbar: { title: "h", thickness: 12 },
@@ -653,25 +661,26 @@
       }], {
         height: 400, margin: { l: 0, r: 0, b: 0, t: 8 },
         paper_bgcolor: "#fcfaf4",
-        scene: { xaxis: { title: "x" }, yaxis: { title: "y" }, zaxis: { title: "h(x,y)" }, camera: { eye: { x: 1.5, y: 1.5, z: 1.1 } } }
+        scene: { xaxis: { title: "x" }, yaxis: { title: "y" }, zaxis: { title: "h(x,y)" }, aspectmode: "manual", aspectratio: { x: 1, y: 1, z: 0.6 }, camera: { eye: { x: 1.5, y: 1.5, z: 1.1 } } }
       }, { responsive: true, displayModeBar: false });
 
       // Flechas de gradiente (máxima pendiente) en una grilla más gruesa
       const eps = 1e-4;
       const arrowX = [], arrowY = [];
-      for (let gx = -3.4; gx <= 3.4; gx += 0.95) {
-        for (let gy = -3.4; gy <= 3.4; gy += 0.95) {
+      const sx = (rx.max - rx.min) / 8, sy = (ry.max - ry.min) / 8;
+      for (let gx = rx.min + sx / 2; gx < rx.max; gx += sx) {
+        for (let gy = ry.min + sy / 2; gy < ry.max; gy += sy) {
           const dhx = (h(gx + eps, gy) - h(gx - eps, gy)) / (2 * eps);
           const dhy = (h(gx, gy + eps) - h(gx, gy - eps)) / (2 * eps);
           const mag = Math.hypot(dhx, dhy);
-          if (mag < 0.08) continue;
-          const len = Math.min(0.42, mag * 0.35);
+          if (!(mag >= 0.08)) continue;
+          const len = Math.min(0.42, mag * 0.35) * Math.min(sx, sy);
           arrowX.push(gx, gx + (dhx / mag) * len, null);
           arrowY.push(gy, gy + (dhy / mag) * len, null);
         }
       }
 
-      Plotly.newPlot("topo-2d", [
+      Plotly.newPlot(id2, [
         {
           type: "contour", x: xVals, y: yVals, z,
           colorscale: "Earth", ncontours: 14,
@@ -686,8 +695,8 @@
       ], {
         height: 400, margin: { l: 44, r: 12, b: 44, t: 10 },
         paper_bgcolor: "#fcfaf4", plot_bgcolor: "#fff",
-        xaxis: { title: "x", range: [-4, 4] },
-        yaxis: { title: "y", range: [-4, 4], scaleanchor: "x", scaleratio: 1 },
+        xaxis: { title: "x", range: [rx.min, rx.max] },
+        yaxis: { title: "y", range: [ry.min, ry.max], scaleanchor: "x", scaleratio: 1 },
         showlegend: false
       }, { responsive: true, displayModeBar: false });
     }
@@ -810,6 +819,18 @@
       return { min, max };
     }
 
+    // k cuya superficie entra completa en la caja
+    function fittingK() {
+      const n = state.mesh3d, v = state.volume.value, { min, max } = state.valueBounds;
+      let face = Infinity;
+      for (let p = 0; p < v.length; p += 1) {
+        const i = Math.floor(p / (n * n)), j = Math.floor(p / n) % n, k = p % n;
+        if ([i, j, k].some((t) => t === 0 || t === n - 1) && v[p] < face) face = v[p];
+      }
+      const best = face - min > (max - min) * 0.01 ? min + 0.6 * (face - min) : (min < 0 && max > 0 ? 1 : (min + max) / 2);
+      return Number(Math.min(max, best).toFixed(2));
+    }
+
     function rangeInVolume(minL, maxL) {
       const b = state.valueBounds, tol = Math.max(1, Math.abs(b.min), Math.abs(b.max)) * 1e-10;
       if (maxL < b.min - tol || minL > b.max + tol) return false;
@@ -925,14 +946,14 @@
           if (!Number.isFinite(lvl) || !rangeInVolume(lvl, lvl)) return;
           anyVisible = true;
           const eps = Math.max(1, Math.abs(lvl)) * 1e-7;
-          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: lvl - eps, isomax: lvl + eps, surface: { count: 1, fill: 0.95 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, COMPARE_COLORS[i]], [1, COMPARE_COLORS[i]]], opacity: 0.46, lighting, showscale: false, name: "k = " + lvl });
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: lvl, isomax: state.valueBounds.max + Math.abs(state.valueBounds.max) + 1, surface: { count: 2, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, COMPARE_COLORS[i]], [1, COMPARE_COLORS[i]]], opacity: 0.46, lighting, showscale: false, name: "k = " + lvl });
         });
       } else if (single) {
         const k = Number($("k-single-input").value);
         if (Number.isFinite(k) && rangeInVolume(k, k)) {
           anyVisible = true;
           const eps = Math.max(1, Math.abs(k)) * 1e-7;
-          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: k - eps, isomax: k + eps, surface: { count: 1, fill: 0.95 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0f6b5b"], [1, "#0f6b5b"]], opacity: 0.72, lighting, showscale: false, name: `k = ${k}` });
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: k, isomax: state.valueBounds.max + Math.abs(state.valueBounds.max) + 1, surface: { count: 2, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0f6b5b"], [1, "#0f6b5b"]], opacity: 0.72, lighting, showscale: false, name: `k = ${k}` });
         }
       } else {
         const kMin = Number($("k-min").value), kMax = Number($("k-max").value);
@@ -948,7 +969,7 @@
         if (rangeInVolume(kp, kp)) {
           anyVisible = true;
           const eps = Math.max(1, Math.abs(kp)) * 1e-7;
-          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: kp - eps, isomax: kp + eps, surface: { count: 1, fill: 0.95 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0284c7"], [1, "#0284c7"]], opacity: 0.45, lighting, showscale: false, name: `k = f(P) = ${formatNumber(kp)}` });
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: kp, isomax: state.valueBounds.max + Math.abs(state.valueBounds.max) + 1, surface: { count: 2, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0284c7"], [1, "#0284c7"]], opacity: 0.45, lighting, showscale: false, name: `k = f(P) = ${formatNumber(kp)}` });
         }
       }
 
@@ -1108,12 +1129,15 @@
         }
         const kMin = exampleDefaults ? exampleDefaults.kMin : Math.round(state.valueBounds.min * 10) / 10;
         const kMax = exampleDefaults ? exampleDefaults.kMax : Math.round(state.valueBounds.max * 10) / 10;
-        const kDef = exampleDefaults ? exampleDefaults.kDefault : Number(((kMin + kMax) / 2).toFixed(2));
+        const kDef = exampleDefaults ? exampleDefaults.kDefault : fittingK();
         $("k-slider").min = String(kMin); $("k-slider").max = String(kMax); $("k-slider").step = String(Math.max(0.05, (kMax - kMin) / 100));
         $("k-slider").value = String(kDef); $("k-single-input").value = String(kDef); $("k-readout").textContent = Number(kDef).toFixed(2);
         $("k-min").value = String(kMin); $("k-max").value = String(kMax);
         $("compare-k-1").value = String(kMin); $("compare-k-2").value = String(kDef); $("compare-k-3").value = String(kMax);
-        syncLevelUI(); updateGradient(); draw3d(); draw2d(); setStatus(""); $("graphs").classList.remove("busy");
+        syncLevelUI(); updateGradient(); draw3d(); draw2d(); renderTopography("sim-topo-3d", "sim-topo-2d", (x, y) => {
+          const v = state.compiled.evaluate({ x, y, z: 0 });
+          return typeof v === "number" && Number.isFinite(v) ? v : NaN;
+        }); setStatus(""); $("graphs").classList.remove("busy");
       } catch (e) { showScreen("setup"); $("formula-error").textContent = e.message; setStatus(""); }
     }
 
