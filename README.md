@@ -37,8 +37,13 @@ Interactive vector calculus project for **MATG1046 — Vector Calculus** at the 
 - **Python Notebook (`01_superficies_nivel.ipynb`):** Numerical exploration of level surfaces using `NumPy` and `Plotly`.
 - **Interactive Web Simulator (`index.html`):**
   - **Extended Math Parser & Keypad:** Normalizes common symbols (`×`, `÷`, `−`, `²`, `³`, `π`, `**`, `ln`), supports implicit multiplication (`2x`, `3(x+y)`), provides an on-screen math keyboard, and validates allowed functions (`sin`, `cos`, `tan`, `sec`, `csc`, `cot`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `sqrt`, `cbrt`, `exp`, `log`, `log10`, `log2`, `abs`, `floor`, `ceil`, `round`, `sign`, `min`, `max`).
-  - **3D Isosurfaces & 2D Slices:** Single-level `k` exploration with animation, multi-level comparison, slice sweeping, axis/range controls, and a laptop performance preset.
-  - **Gradient & Tangent Plane:** Evaluates `∇f(P)`, renders the normal vector, displays the `k = f(P)` surface, and computes the tangent plane equation.
+  - **3D Isosurfaces & 2D Slices:** Single-level `k` exploration with animation, multi-level comparison, slice sweeping, axis/range controls, and a laptop performance preset. Surfaces are translucent so interior vectors remain visible, and the default mesh density is 30.
+  - **Interactive Point Selection:** Clicking a rendered object in the 3D plot moves point `P` and updates the gradient, tangent plane, directional derivative, and vectors.
+  - **Gradient & Tangent Plane:** Evaluates `∇f(P)`, displays the `k = f(P)` surface, and computes the tangent plane equation. Results are presented in separate cards with a spacious layout.
+  - **Directional Derivative:** States whether `f` increases, decreases, or remains unchanged, draws the angle between `∇f` and the unit vector `û`, and offers presets for maximum ascent, maximum descent, and zero change.
+  - **3D Vector Display:** Draws `∇f` and `û` as labeled arrows with distinct colors.
+  - **Mathematical Notation:** Renders formulas and results with KaTeX (requires an internet connection).
+  - **Improved Layout:** Places the 3D and 2D plots side by side on wide screens, uses fewer contour lines, reorganizes the slice toolbar, shows opaque axis panes, and removes hover guide lines.
   - **Dynamic Topographic Model:** Includes a reference terrain showcase and a live `h(x, y) = f(x, y, 0)` relief view with contour lines and steepest-ascent vectors (`∇h`) tied to the active formula.
   - **Export & Sharing:** PNG downloads for 3D and 2D plots plus shareable URLs encoding the current state.
 
@@ -49,3 +54,4 @@ Level_surfaces/
 ├── 01_superficies_nivel.ipynb
 ├── index.html
 └── README.md
+```
