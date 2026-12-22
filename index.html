@@ -25,6 +25,9 @@
       --shadow: 0 12px 28px rgba(22, 32, 42, 0.06);
       --shadow-sm: 0 4px 12px rgba(22, 32, 42, 0.05);
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+      --particle-rgb: 15, 107, 91;
+      --particle-accent-rgb: 79, 209, 184;
     }
 
     :root[data-theme="dark"] {
@@ -45,6 +48,8 @@
       --ring: rgba(34, 160, 137, 0.35);
       --shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
       --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
+      --particle-rgb: 79, 209, 184;
+      --particle-accent-rgb: 245, 158, 11;
     }
 
     * { box-sizing: border-box; }
@@ -61,6 +66,7 @@
         radial-gradient(circle at 86% 18%, rgba(217, 119, 6, 0.06), transparent 38%),
         linear-gradient(160deg, #f8f4ec 0%, var(--bg) 56%, #e7e0d2 100%);
       background-attachment: fixed;
+      transition: background-color 0.45s ease, color 0.35s ease;
     }
 
     :root[data-theme="dark"] body {
@@ -70,32 +76,88 @@
         linear-gradient(160deg, #0b1113 0%, var(--bg) 56%, #0c1315 100%);
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
+    #bg-particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.72;
     }
 
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 40;
+      pointer-events: none;
+      background: transparent;
+    }
+    .scroll-progress-bar {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--accent) 0%, #4fd1b8 55%, var(--warm) 100%);
+      box-shadow: 0 0 10px rgba(34, 160, 137, 0.35);
+      will-change: transform;
+    }
+
+    #setup, main { position: relative; z-index: 1; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.25); opacity: 0.65; }
     }
-
-    @keyframes floatArrow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(6px); }
+    @keyframes calcSheenSweep {
+      0% { transform: translateX(-120%) rotate(12deg); opacity: 0.15; }
+      50% { opacity: 0.85; }
+      100% { transform: translateX(220%) rotate(12deg); opacity: 0.15; }
+    }
+    @keyframes calcShadowBreath {
+      0%, 100% {
+        box-shadow: 0 14px 32px rgba(15, 107, 91, 0.12), 0 0 0 1px rgba(15, 107, 91, 0.16);
+      }
+      50% {
+        box-shadow: 0 20px 44px rgba(34, 160, 137, 0.22), 0 0 24px rgba(79, 209, 184, 0.14);
+      }
     }
 
-    .reveal { animation: fadeUp 0.55s var(--ease-out) both; }
-    .reveal-delay-1 { animation-delay: 0.07s; }
-    .reveal-delay-2 { animation-delay: 0.14s; }
+    .reveal { animation: fadeUp 0.7s var(--ease-editorial) both; }
+    .reveal-delay-1 { animation-delay: 0.1s; }
+    .reveal-delay-2 { animation-delay: 0.18s; }
+
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      transition: opacity 0.85s var(--ease-editorial), transform 0.85s var(--ease-editorial);
+      will-change: opacity, transform;
+    }
+    .scroll-reveal.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+    .stagger-item {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s var(--ease-editorial), transform 0.7s var(--ease-editorial);
+      transition-delay: var(--stagger, 0ms);
+      will-change: opacity, transform;
+    }
+    .scroll-reveal.is-visible .stagger-item { opacity: 1; transform: translateY(0); }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .reveal, .reveal-delay-1, .reveal-delay-2, .scroll-cue { animation: none; }
+      #bg-particles, .scroll-progress, .calc-ambient-sheen { display: none; }
+      .reveal, .reveal-delay-1, .reveal-delay-2, .calc-animated { animation: none !important; }
+      .scroll-reveal, .stagger-item { opacity: 1 !important; transform: none !important; transition: none !important; }
       *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
 
-    /* Interruptor de tema sin emojis */
     .theme-switch {
       position: fixed;
       top: 0.75rem;
@@ -112,12 +174,15 @@
       font-weight: 650;
       font-size: 0.85rem;
       box-shadow: var(--shadow-sm);
+      transition: opacity 0.25s var(--ease-editorial), transform 0.28s var(--ease-editorial), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      will-change: opacity, transform;
     }
-    .theme-switch:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent-dark);
+    .theme-switch.is-hidden {
+      opacity: 0;
+      transform: translateY(-140%);
+      pointer-events: none;
     }
+    .theme-switch:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
     .switch-track {
       position: relative;
       width: 2.25rem;
@@ -127,9 +192,7 @@
       transition: background-color 0.2s ease;
       flex-shrink: 0;
     }
-    .theme-switch[aria-checked="true"] .switch-track {
-      background: var(--accent);
-    }
+    .theme-switch[aria-checked="true"] .switch-track { background: var(--accent); }
     .switch-thumb {
       position: absolute;
       top: 0.15rem;
@@ -141,81 +204,112 @@
       transition: transform 0.2s var(--ease-out);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
     }
-    .theme-switch[aria-checked="true"] .switch-thumb {
-      transform: translateX(1rem);
-    }
+    .theme-switch[aria-checked="true"] .switch-thumb { transform: translateX(1rem); }
 
-    .hero {
-      min-height: 86vh;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      padding: 3.5rem 1.5rem 2.25rem;
-      color: #f6f4ee;
+    .ej-hero {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      padding: 5rem 1.5rem 4rem;
       background:
-        radial-gradient(circle at 22% 20%, rgba(30, 138, 115, 0.35), transparent 48%),
-        radial-gradient(circle at 78% 80%, rgba(180, 130, 50, 0.22), transparent 46%),
-        linear-gradient(155deg, #0b1c19 0%, #12332c 52%, #0e2420 100%);
+        radial-gradient(circle at 80% 25%, rgba(34, 160, 137, 0.18), transparent 46%),
+        linear-gradient(155deg, rgba(11, 17, 19, 0.94) 0%, rgba(16, 29, 32, 0.9) 55%, rgba(12, 22, 24, 0.96) 100%);
+      color: #f4f7f7;
     }
+    .ej-hero-inner {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      transform: translateY(var(--hero-parallax, 0px));
+      opacity: var(--hero-opacity, 1);
+      will-change: transform, opacity;
+    }
+    .ej-kicker { display: inline-block; margin-bottom: 1.2rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4fd1b8; }
+    .ej-hero h1 { margin: 0 0 1.4rem; font-size: clamp(2.8rem, 7vw, 5.4rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; color: #ffffff; }
+    .ej-hero p { max-width: 34rem; margin: 0 0 2.2rem; font-size: clamp(1.08rem, 2vw, 1.32rem); color: rgba(236, 242, 243, 0.78); }
+    .ej-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; }
+    .ej-btn-primary, .ej-btn-ghost {
+      display: inline-flex; align-items: center; padding: 0.85rem 1.7rem; border-radius: 6px;
+      text-decoration: none; font-weight: 700; font-size: 0.96rem;
+      transition: transform 0.22s var(--ease-editorial), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .ej-btn-primary { background: #22a089; color: #071311; }
+    .ej-btn-primary:hover { background: #4fd1b8; transform: translateY(-2px); }
+    .ej-btn-ghost { border: 1px solid rgba(236, 242, 243, 0.32); color: #ecf2f3; }
+    .ej-btn-ghost:hover { border-color: #4fd1b8; background: rgba(79, 209, 184, 0.1); transform: translateY(-2px); }
 
-    .hero-inner { width: min(880px, 100%); }
-    .hero-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem; margin-bottom: 1.4rem; }
-    .badge { padding: 0.34rem 0.9rem; border-radius: 999px; border: 1px solid rgba(246, 244, 238, 0.28); background: rgba(246, 244, 238, 0.08); font-size: 0.84rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #dff3ed; }
-    .hero h1 { margin: 0 0 0.8rem; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.4rem, 5.5vw, 4.2rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.07; color: #fffdf8; }
-    .hero-sub { max-width: 40rem; margin: 0 auto 1.7rem; font-size: clamp(1.02rem, 1.9vw, 1.2rem); color: rgba(246, 244, 238, 0.84); }
-    .hero-meta { display: grid; gap: 0.25rem; margin-bottom: 2rem; color: rgba(223, 243, 237, 0.92); font-size: 0.96rem; }
-    .hero-meta strong { color: #fff; }
-    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
-    .hero-cta, .hero-cta-secondary { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.8rem 1.55rem; border-radius: 999px; text-decoration: none; font-weight: 700; transition: transform 0.16s var(--ease-out), background-color 0.16s ease; }
-    .hero-cta { background: #e3f2ee; color: #094d41; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26); }
-    .hero-cta:hover { background: #fff; transform: translateY(-2px); }
-    .hero-cta-secondary { border: 1px solid rgba(246, 244, 238, 0.4); color: #f6f4ee; background: rgba(255, 255, 255, 0.06); }
-    .hero-cta-secondary:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-2px); }
-    .scroll-cue { display: block; margin: 1.6rem auto 0; color: rgba(246, 244, 238, 0.68); font-size: 1.35rem; animation: floatArrow 2s ease-in-out infinite; }
+    .ej-pillars {
+      width: min(1080px, calc(100% - 2rem)); margin: 0 auto; padding: 4.5rem 0;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2.2rem;
+      border-bottom: 1px solid var(--line); text-align: center;
+    }
+    .ej-pillar svg { width: 38px; height: 38px; stroke: var(--accent); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 1rem; }
+    .ej-pillar h3 { margin: 0 0 0.4rem; font-size: 1.05rem; color: var(--ink); }
+    .ej-pillar p { margin: 0; font-size: 0.92rem; color: var(--muted); }
 
-    main { width: min(1160px, calc(100% - 2rem)); margin: 0 auto; padding: 0 0 3.2rem; }
+    .ej-intro { width: min(740px, calc(100% - 2rem)); margin: 0 auto; padding: 4.8rem 0 1rem; text-align: center; }
+    .ej-intro h2 { margin: 0 0 1rem; font-size: clamp(1.8rem, 3.2vw, 2.4rem); letter-spacing: -0.025em; }
+    .ej-intro p { margin: 0; font-size: 1.08rem; color: var(--muted); line-height: 1.7; }
+
+    .ej-cases-head { text-align: center; margin-bottom: 2rem; }
+    .ej-cases-list { max-width: 820px; margin: 0 auto; border-top: 1px solid var(--line); }
+    .ej-case-row {
+      width: 100%; display: grid; grid-template-columns: minmax(180px, 1.1fr) minmax(160px, 1fr) 2fr;
+      gap: 0.65rem 1.25rem; align-items: baseline; text-align: left; padding: 1.05rem 0.6rem;
+      border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer;
+      transition: background-color 0.2s ease, padding-left 0.25s var(--ease-editorial);
+    }
+    .ej-case-row:hover { background: var(--accent-soft); padding-left: 1.1rem; }
+    .ej-case-row strong { font-size: 1.02rem; color: var(--ink); }
+    .ej-case-row code { font-family: Consolas, monospace; font-size: 0.9rem; color: var(--accent-dark); }
+    .ej-case-row span { font-size: 0.9rem; color: var(--muted); }
+    @media (max-width: 680px) { .ej-case-row { grid-template-columns: 1fr; gap: 0.25rem; } }
+
+    main { width: min(1160px, calc(100% - 2rem)); margin: 0 auto; padding: 0 0 3.5rem; }
     .story-section { padding: 3.5rem 0 1.75rem; }
     .section-head { text-align: center; max-width: 44rem; margin: 0 auto 2rem; }
     .section-kicker { display: inline-block; margin-bottom: 0.4rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
     .section-head h2 { margin: 0 0 0.45rem; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.7rem, 3vw, 2.25rem); color: var(--ink); }
     .section-head p { margin: 0; color: var(--muted); }
-
-    .flashcards-grid { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .flashcard { background: transparent; border: 0; padding: 0; height: 260px; text-align: left; cursor: pointer; perspective: 1200px; transition: transform .2s ease; }
-    .flashcard:hover { transform: translateY(-4px); }
-    .flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.62s var(--ease-out); transform-style: preserve-3d; }
-    .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
-    .flashcard-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 20px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line); box-shadow: var(--shadow); }
-    .flashcard-front { background: var(--card); }
-    .flashcard-front:hover { border-color: var(--accent); }
-    .flashcard-num { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-    .flashcard-front h3 { font-family: Georgia, "Times New Roman", serif; font-size: 1.32rem; line-height: 1.22; margin: 0.45rem 0; color: var(--ink); }
-    .flashcard-tap { font-size: 0.86rem; font-weight: 600; color: var(--muted); }
-    .flashcard-back { background: linear-gradient(155deg, #0f6b5b 0%, #094d41 100%); color: #f8f6f0; border-color: #094d41; transform: rotateY(180deg); }
-    .flashcard-back p { margin: 0; font-size: 0.96rem; line-height: 1.5; color: #eef7f4; }
-    .flashcard-back code { background: rgba(255, 255, 255, 0.16); padding: 0.1rem 0.35rem; border-radius: 6px; font-family: Consolas, monospace; font-size: 0.9rem; color: #fff; }
-    .flashcard-back .flashcard-tap { color: rgba(227, 242, 238, 0.82); }
+    .section-actions { margin-top: 1rem; display: flex; justify-content: center; gap: 0.65rem; flex-wrap: wrap; }
 
     .topo-grid { display: grid; gap: 1.25rem; }
     .topo-plot { min-height: 400px; border-radius: 12px; overflow: hidden; }
     .topo-note { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--muted); }
 
     .simulator-entry { max-width: 800px; margin: 0 auto; display: grid; gap: 1.1rem; }
-    .examples-drawer { background: rgba(252, 250, 244, 0.92); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm); overflow: hidden; }
-    .examples-drawer summary { list-style: none; cursor: pointer; padding: 1rem 1.35rem; display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--ink); background: var(--card); }
-    .examples-drawer summary::-webkit-details-marker { display: none; }
-    .examples-drawer summary:hover { background: var(--accent-soft); color: var(--accent-dark); }
-    .drawer-chevron { color: var(--accent-dark); transition: transform 0.25s var(--ease-out); }
-    .examples-drawer[open] .drawer-chevron { transform: rotate(180deg); }
-    .examples-drawer-body { padding: 1rem 1.25rem 1.25rem; border-top: 1px solid var(--line); }
-
     h2 { font-size: 1.22rem; letter-spacing: -0.02em; margin: 0 0 0.6rem; }
     h3 { font-size: 1.03rem; letter-spacing: -0.01em; margin: 0 0 0.45rem; }
     p { margin-top: 0; }
     .hint, .slice-caption { color: var(--muted); }
-    .panel { background: rgba(252, 250, 244, 0.95); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 1.25rem 1.3rem; }
-    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.94rem; }
+    .panel {
+      position: relative;
+      overflow: hidden;
+      background: rgba(252, 250, 244, 0.94);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.3rem;
+      backdrop-filter: blur(8px);
+    }
 
+    .calc-animated { animation: calcShadowBreath 5.5s ease-in-out infinite; }
+    .calc-animated > * { position: relative; z-index: 1; }
+    .calc-ambient-sheen {
+      position: absolute;
+      inset: -45%;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(34, 160, 137, 0.16) 0%,
+        rgba(245, 158, 11, 0.08) 38%,
+        transparent 70%
+      );
+      animation: calcSheenSweep 9s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.94rem; }
     input[type="text"], input[type="number"], input[type="url"], select {
       width: 100%; padding: 0.68rem 0.82rem; border: 1px solid var(--line-strong); border-radius: 12px;
       background: #fff; color: var(--ink); font: inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -232,11 +326,11 @@
     .math-key.action { background: #e4ddd0; font-family: "Segoe UI", system-ui, sans-serif; }
     .math-key.delete-key { color: var(--danger); }
 
-    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-color: var(--accent); }
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-color: var(--accent); }
     .hint { margin: 0.45rem 0 0.75rem; font-size: 0.9rem; }
     .error { min-height: 1.25em; margin: 0.3rem 0 0.65rem; color: var(--danger); font-weight: 600; font-size: 0.92rem; }
 
-    button, .example { font: inherit; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }
+    button { font: inherit; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }
     .primary, .ghost { min-height: 2.55rem; border-radius: 999px; padding: 0.52rem 1.1rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.94rem; }
     .primary { border: 0; background: var(--accent); color: #fff; font-weight: 650; box-shadow: 0 6px 16px rgba(15, 107, 91, 0.22); }
     .primary:hover { background: var(--accent-dark); }
@@ -244,30 +338,16 @@
     .ghost:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
     .ghost.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); box-shadow: 0 0 0 3px var(--ring); }
 
-    .examples { display: grid; gap: 0.65rem; }
-    .example { width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 0.8rem 0.95rem; }
-    .example:hover { border-color: var(--accent); background: #f8fbfa; transform: translateX(3px); }
-    .example strong { color: var(--ink); }
-    .example code, .formula { font-family: Consolas, monospace; font-size: 0.92rem; color: var(--accent-dark); }
-    .example p { margin: 0.25rem 0 0; font-size: 0.9rem; }
-
     #graphs { padding-top: 3.1rem; }
-    #graphs:not([hidden]) { animation: fadeUp .4s ease both; }
+    #graphs:not([hidden]) { animation: fadeUp .45s var(--ease-editorial) both; }
     .graph-bar {
-      position: static;
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-      margin: 0 7.5rem 1rem 0;
-      padding: 0.75rem 1rem 0.75rem 0.95rem;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: rgba(252, 250, 244, 0.92);
-      backdrop-filter: blur(12px);
-      box-shadow: var(--shadow-sm);
+      position: static; display: flex; gap: 1rem; align-items: center;
+      margin: 0 7.5rem 1rem 0; padding: 0.75rem 1rem 0.75rem 0.95rem;
+      border: 1px solid var(--line); border-radius: 16px;
+      background: rgba(252, 250, 244, 0.92); backdrop-filter: blur(12px); box-shadow: var(--shadow-sm);
     }
     .graph-bar h2 { margin-bottom: 0.1rem; }
-    .formula { margin: 0; word-break: break-word; }
+    .formula { margin: 0; word-break: break-word; font-family: Consolas, monospace; font-size: 0.92rem; color: var(--accent-dark); }
 
     @media (max-width: 640px) {
       .theme-switch { top: 0.6rem; right: 0.65rem; padding: 0.36rem 0.62rem 0.36rem 0.45rem; font-size: 0.8rem; }
@@ -323,23 +403,29 @@
     .plot { min-height: 440px; border-radius: 12px; overflow: hidden; transition: opacity .25s ease; }
     .busy .plot { opacity: .35; }
 
-    .project-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: center; margin-top: 2.2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--muted); font-size: 0.94rem; }
-    .project-links strong { color: var(--ink); }
-    .project-links a { color: var(--accent-dark); font-weight: 600; }
-
-    .github-profile { display: flex; justify-content: center; margin-top: 1rem; }
-    .github-profile a {
-      display: inline-flex; align-items: center; gap: 0.55rem;
-      padding: 0.65rem 1.15rem; border-radius: 999px;
-      border: 1px solid var(--line-strong); background: var(--card);
-      color: var(--ink); text-decoration: none; font-weight: 650;
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+    .project-footer { display: flex; justify-content: center; margin-top: 2.4rem; }
+    .gh-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.58rem 1.15rem;
+      border-radius: 999px;
+      background: #141b1e;
+      color: #eef3f5;
+      border: 1px solid #2b383d;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s var(--ease-editorial), border-color 0.2s ease, background-color 0.2s ease;
     }
-    .github-profile a:hover {
-      border-color: var(--accent); background: var(--accent-soft);
-      color: var(--accent-dark); transform: translateY(-2px);
+    .gh-pill:hover {
+      background: #1c262a;
+      border-color: #4fd1b8;
+      transform: translateY(-2px);
     }
+    .gh-pill-dot { color: rgba(238, 243, 245, 0.55); font-weight: 400; }
 
     .boot { margin: 1.5rem 0; padding: 1.1rem 1.25rem; border-radius: 16px; border: 1px solid #e6b8b8; background: var(--danger-soft); color: var(--danger); font-weight: 600; }
 
@@ -348,74 +434,73 @@
     :root[data-theme="dark"] input[type="url"],
     :root[data-theme="dark"] select,
     :root[data-theme="dark"] .ghost,
-    :root[data-theme="dark"] .example,
     :root[data-theme="dark"] .math-key,
     :root[data-theme="dark"] .readout {
-      background: #10181b;
-      color: var(--ink);
-      border-color: var(--line-strong);
+      background: #10181b; color: var(--ink); border-color: var(--line-strong);
     }
-
-    :root[data-theme="dark"] .panel,
-    :root[data-theme="dark"] .examples-drawer {
-      background: rgba(22, 32, 35, 0.94);
-    }
-
-    :root[data-theme="dark"] .graph-bar {
-      background: rgba(22, 32, 35, 0.92);
-    }
-
-    :root[data-theme="dark"] .tangent-eq {
-      background: #2c220d;
-      border-color: #6b5219;
-      color: #fde68a;
-    }
+    :root[data-theme="dark"] .panel { background: rgba(22, 32, 35, 0.93); }
+    :root[data-theme="dark"] .graph-bar { background: rgba(22, 32, 35, 0.92); }
+    :root[data-theme="dark"] .tangent-eq { background: #2c220d; border-color: #6b5219; color: #fde68a; }
 
     @media (min-width: 860px) {
       .inspector-grid, .topo-grid { grid-template-columns: 1fr 1fr; align-items: start; }
       .plots { grid-template-columns: 1.05fr 0.95fr; }
     }
 
-    .pre { opacity: 0; transform: translateY(24px); }
-    .story-section { transition: opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1); }
     #play-k.active { animation: pulseDot 1.4s ease-in-out infinite; }
-    @media (prefers-reduced-motion: reduce) { .pre { opacity: 1; transform: none; } #graphs, #play-k.active { animation: none !important; } }
-
-    .graph-bar { margin-right: 7.5rem; }
-    @media (max-width: 640px) {
-      .graph-bar { margin-right: 5.8rem; padding: 0.65rem 0.75rem; }
-    }
   </style>
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true">
+    <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+  </div>
+  <canvas id="bg-particles" aria-hidden="true"></canvas>
+
   <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro">
     <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
     <span id="theme-label">Oscuro</span>
   </button>
 
   <section id="setup">
-    <header class="hero">
-      <div class="hero-inner reveal">
-        <div class="hero-badges">
-          <span class="badge">ESPOL</span>
-          <span class="badge">FCNM</span>
-          <span class="badge">MATG1046</span>
+    <header class="ej-hero">
+      <div class="ej-hero-inner reveal">
+        <span class="ej-kicker">ESPOL · FCNM · MATG1046</span>
+        <h1>Superficies<br>De Nivel<br>Y Modelos<br>Topográficos</h1>
+        <p>Visualiza ecuaciones en tres variables con curvas sincronizadas, gradiente, plano tangente y relieve 3D proporcional.</p>
+        <div class="ej-actions">
+          <a class="ej-btn-primary" href="#simulador">Abrir simulador</a>
+          <a class="ej-btn-ghost" href="#casos">Ver superficies</a>
         </div>
-        <h1>Superficies de nivel y modelos topográficos</h1>
-        <p class="hero-sub">Visualización interactiva en 3D, curvas de nivel sincronizadas en 2D, plano tangente y relieve con vectores de máxima pendiente.</p>
-        <div class="hero-meta">
-          <span><strong>Universidad:</strong> Escuela Superior Politécnica del Litoral (ESPOL)</span>
-          <span><strong>Facultad:</strong> Facultad de Ciencias Naturales y Matemáticas (FCNM)</span>
-          <span><strong>Materia:</strong> Cálculo Vectorial · MATG1046</span>
-        </div>
-        <div class="hero-actions">
-          <a class="hero-cta" href="#simulador">Ir al simulador</a>
-          <a class="hero-cta-secondary" href="#conceptos">Explorar conceptos</a>
-          <a class="hero-cta-secondary" href="#topografia">Modelo topográfico</a>
-        </div>
-        <span class="scroll-cue" aria-hidden="true">↓</span>
       </div>
     </header>
+
+    <section class="ej-pillars scroll-reveal" aria-label="Características principales">
+      <div class="ej-pillar stagger-item" style="--stagger:0ms">
+        <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5M12 22V12"/></svg>
+        <h3>Modelado 3D</h3>
+        <p>Isosuperficies interactivas con aspecto proporcional y fondo limpio.</p>
+      </div>
+      <div class="ej-pillar stagger-item" style="--stagger:90ms">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg>
+        <h3>Cortes en 2D</h3>
+        <p>Planos x, y o z sincronizados con el nivel k activo en el 3D.</p>
+      </div>
+      <div class="ej-pillar stagger-item" style="--stagger:180ms">
+        <svg viewBox="0 0 24 24"><path d="M5 19 19 5M19 5h-7M19 5v7"/></svg>
+        <h3>Gradiente y Tangente</h3>
+        <p>Cálculo simbólico de ∇f(P) y visualización del plano tangente.</p>
+      </div>
+      <div class="ej-pillar stagger-item" style="--stagger:270ms">
+        <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M3 20h18"/></svg>
+        <h3>Relieve Topográfico</h3>
+        <p>Curvas de nivel y flechas de máxima pendiente para f(x, y, 0).</p>
+      </div>
+    </section>
+
+    <section class="ej-intro scroll-reveal">
+      <h2>Hola, este es tu laboratorio de Cálculo Vectorial.</h2>
+      <p>Diseñado para explorar cómo cambia una superficie <code>f(x, y, z) = k</code> al variar el parámetro <code>k</code>, comparar múltiples niveles a la vez y analizar su comportamiento geométrico sin salir del navegador.</p>
+    </section>
 
     <main>
       <section id="boot-error" class="boot reveal" role="alert" hidden>
@@ -424,88 +509,46 @@
         <button id="retry-load" class="ghost" type="button">Reintentar carga</button>
       </section>
 
-      <section id="conceptos" class="story-section">
-        <div class="section-head reveal">
-          <span class="section-kicker">Fundamentos</span>
-          <h2>3 ideas clave antes de graficar</h2>
-          <p>Haz clic en cada tarjeta para voltearla.</p>
+      <section id="casos" class="story-section scroll-reveal">
+        <div class="ej-cases-head">
+          <span class="section-kicker">Casos de estudio</span>
+          <h2>Superficies clásicas</h2>
+          <p class="hint">Selecciona una superficie para cargarla directamente en el simulador.</p>
         </div>
-        <div class="flashcards-grid reveal reveal-delay-1">
-          <button type="button" class="flashcard" aria-pressed="false">
-            <div class="flashcard-inner">
-              <div class="flashcard-face flashcard-front">
-                <span class="flashcard-num">Tarjeta 01</span>
-                <h3>¿Qué es una superficie de nivel?</h3>
-                <span class="flashcard-tap">Toca para voltear ↻</span>
-              </div>
-              <div class="flashcard-face flashcard-back">
-                <span class="flashcard-num" style="color:#bfe8dc;">Definición</span>
-                <p>Es el conjunto de puntos <code>(x, y, z)</code> donde <code>f(x, y, z) = k</code>. Cada valor de <code>k</code> define una capa distinta.</p>
-                <span class="flashcard-tap">Toca para volver ↻</span>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" class="flashcard" aria-pressed="false">
-            <div class="flashcard-inner">
-              <div class="flashcard-face flashcard-front">
-                <span class="flashcard-num">Tarjeta 02</span>
-                <h3>¿Cómo influye el valor de k?</h3>
-                <span class="flashcard-tap">Toca para voltear ↻</span>
-              </div>
-              <div class="flashcard-face flashcard-back">
-                <span class="flashcard-num" style="color:#bfe8dc;">Geometría</span>
-                <p>En <code>x² + y² - z² = k</code>, mueve el slider de <code>k</code>: si <code>k &gt; 0</code> es una hoja, <code>k = 0</code> un cono y <code>k &lt; 0</code> dos hojas.</p>
-                <span class="flashcard-tap">Toca para volver ↻</span>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" class="flashcard" aria-pressed="false">
-            <div class="flashcard-inner">
-              <div class="flashcard-face flashcard-front">
-                <span class="flashcard-num">Tarjeta 03</span>
-                <h3>El gradiente ∇f y el plano tangente</h3>
-                <span class="flashcard-tap">Toca para voltear ↻</span>
-              </div>
-              <div class="flashcard-face flashcard-back">
-                <span class="flashcard-num" style="color:#bfe8dc;">Cálculo Vectorial</span>
-                <p>Si <code>∇f(P) ≠ 0</code>, el gradiente es normal a la superficie en <code>P</code> y define el plano tangente <code>∇f(P)·(X−P) = 0</code>.</p>
-                <span class="flashcard-tap">Toca para volver ↻</span>
-              </div>
-            </div>
-          </button>
-        </div>
+        <div id="examples" class="ej-cases-list"></div>
       </section>
 
-      <section id="topografia" class="story-section">
-        <div class="section-head reveal">
+      <section id="topografia" class="story-section scroll-reveal">
+        <div class="section-head">
           <span class="section-kicker">Aplicación geográfica</span>
           <h2>Modelo topográfico, curvas y máxima pendiente</h2>
           <p>Relieve sintético <code>h(x, y) = 2.4·e^(-0.18(x²+y²)) + 1.1·e^(-0.35((x-2.1)²+(y+1.4)²)) - 0.8·e^(-0.4((x+2.0)²+(y-1.6)²))</code></p>
+          <div class="section-actions">
+            <button id="export-topo-3d" class="ghost" type="button">Descargar modelo topográfico (PNG)</button>
+          </div>
         </div>
-        <div class="topo-grid reveal reveal-delay-1">
-          <article class="panel">
+        <div class="topo-grid">
+          <article class="panel stagger-item" style="--stagger:0ms">
             <h3>Terreno en 3D</h3>
             <div id="topo-3d" class="topo-plot" aria-label="Relieve topográfico en 3D"></div>
           </article>
-          <article class="panel">
+          <article class="panel stagger-item" style="--stagger:120ms">
             <h3>Mapa de curvas de nivel + ∇h (máxima pendiente)</h3>
             <div id="topo-2d" class="topo-plot" aria-label="Curvas de nivel y flechas de máxima pendiente"></div>
-            <p class="topo-note">Las flechas rojas apuntan en la dirección de mayor ascenso (<code>∇h</code>) y son siempre perpendiculares a las curvas de nivel.</p>
+            <p class="topo-note">Cada flecha roja nace en el punto negro y apunta con cabeza en V hacia donde <code>h</code> crece más rápido.</p>
           </article>
         </div>
       </section>
 
-      <section id="simulador" class="story-section">
-        <div class="section-head reveal">
+      <section id="simulador" class="story-section scroll-reveal">
+        <div class="section-head">
           <span class="section-kicker">Laboratorio interactivo</span>
           <h2>Prueba tu propia ecuación</h2>
-          <p>Escribe cualquier función de tres variables o despliega la galería de superficies clásicas.</p>
+          <p>Escribe cualquier función de tres variables o usa el teclado matemático.</p>
         </div>
-
-        <div class="simulator-entry reveal reveal-delay-1">
-          <form id="custom-form" class="panel">
+        <div class="simulator-entry">
+          <form id="custom-form" class="panel calc-animated">
+            <span class="calc-ambient-sheen" aria-hidden="true"></span>
             <h2>Tu función</h2>
             <label for="formula">f(x, y, z)</label>
             <div class="formula-editor">
@@ -517,33 +560,18 @@
             <p id="formula-error" class="error" role="alert"></p>
             <button class="primary" type="submit" aria-keyshortcuts="Control+Enter">Ver gráficas</button>
           </form>
-
-          <details class="examples-drawer">
-            <summary>
-              <span>Galería de superficies clásicas (7 ejemplos)</span>
-              <span class="drawer-chevron" aria-hidden="true">▼</span>
-            </summary>
-            <div class="examples-drawer-body">
-              <div id="examples" class="examples"></div>
-            </div>
-          </details>
         </div>
       </section>
 
-      <footer class="project-links" aria-label="Recursos del proyecto">
-        <strong>Material del proyecto:</strong>
-        <a href="01_superficies_nivel.ipynb" target="_blank" rel="noopener">Notebook de Python</a>
-        <a href="README.md" target="_blank" rel="noopener">README del repositorio</a>
-      </footer>
-
-      <div class="github-profile" aria-label="Perfil de GitHub">
-        <a href="https://github.com/GatoExplosion" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
-            <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.17c-3.34.73-4.04-1.41-4.04-1.41-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.08 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/>
+      <footer class="project-footer scroll-reveal">
+        <a class="gh-pill" href="https://github.com/GatoExplosion" target="_blank" rel="noopener noreferrer" aria-label="Perfil de GatoExplosion en GitHub">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
           </svg>
-          <span>GitHub · @GatoExplosion</span>
+          <span class="gh-pill-dot">·</span>
+          <span>@GatoExplosion</span>
         </a>
-      </div>
+      </footer>
     </main>
   </section>
 
@@ -561,6 +589,7 @@
       <div class="graph-actions reveal reveal-delay-1">
         <button id="export-3d" class="ghost" type="button">Descargar vista 3D (PNG)</button>
         <button id="export-2d" class="ghost" type="button">Descargar corte 2D (PNG)</button>
+        <button id="export-sim-topo" class="ghost" type="button">Descargar modelo topográfico (PNG)</button>
         <button id="copy-share-link" class="ghost" type="button">Copiar enlace</button>
         <input id="share-url" class="share-url" type="url" readonly aria-label="Enlace compartible" hidden>
         <p id="share-status" class="hint" style="margin:0;" role="status" aria-live="polite"></p>
@@ -711,25 +740,19 @@
     function loadScript(src) {
       return new Promise((resolve, reject) => {
         const s = document.createElement("script");
-        s.src = src;
-        s.async = false;
+        s.src = src; s.async = false;
         s.onload = () => resolve();
         s.onerror = () => reject(new Error(src));
         document.head.appendChild(s);
       });
     }
-
     async function loadWithFallback(check, urls) {
       if (check()) return;
       for (const url of urls) {
-        try {
-          await loadScript(url);
-          if (check()) return;
-        } catch {}
+        try { await loadScript(url); if (check()) return; } catch {}
       }
       throw new Error(urls.join(", "));
     }
-
     window.libsReady = Promise.all([
       loadWithFallback(() => Boolean(window.math), [
         "https://cdn.jsdelivr.net/npm/mathjs@14.4.0/lib/browser/math.js",
@@ -782,6 +805,145 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function initThemeAutoHide() {
+      const btn = $("theme-toggle");
+      if (!btn) return;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let lastY = window.scrollY;
+      let ticking = false;
+
+      const setHidden = (hidden) => {
+        if (reduced) { btn.classList.remove("is-hidden"); return; }
+        btn.classList.toggle("is-hidden", hidden);
+      };
+
+      const update = () => {
+        ticking = false;
+        const y = window.scrollY;
+        const delta = y - lastY;
+        if (y <= 72 || !$("graphs").hidden || document.activeElement === btn) {
+          setHidden(false);
+        } else if (delta > 10) {
+          setHidden(true);
+        } else if (delta < -10) {
+          setHidden(false);
+        }
+        lastY = y;
+      };
+
+      window.addEventListener("scroll", () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      }, { passive: true });
+      btn.addEventListener("focus", () => setHidden(false));
+    }
+
+    function initScrollMotion() {
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const bar = $("scroll-progress-bar");
+      const heroInner = document.querySelector(".ej-hero-inner");
+      const hero = document.querySelector(".ej-hero");
+
+      const updateScroll = () => {
+        if (reduced) return;
+        const doc = document.documentElement;
+        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        if (bar) bar.style.transform = `scaleX(${progress})`;
+
+        if (hero && heroInner && !$("setup").hidden) {
+          const h = Math.max(1, hero.offsetHeight);
+          const ratio = Math.min(1, Math.max(0, window.scrollY / h));
+          heroInner.style.setProperty("--hero-parallax", `${(ratio * 34).toFixed(1)}px`);
+          heroInner.style.setProperty("--hero-opacity", `${(1 - ratio * 0.28).toFixed(3)}`);
+        }
+      };
+
+      window.addEventListener("scroll", updateScroll, { passive: true });
+      window.addEventListener("resize", updateScroll, { passive: true });
+      updateScroll();
+
+      const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("is-visible");
+        io.unobserve(en.target);
+        if (en.target.id === "topografia") renderTopography();
+      }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+
+      document.querySelectorAll(".scroll-reveal").forEach((el) => io.observe(el));
+    }
+
+    function initParticles() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = $("bg-particles");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, dpr = 1;
+      const pointer = { x: -9999, y: -9999 };
+      const count = window.innerWidth < 640 ? 28 : 54;
+      const particles = [];
+
+      const resize = () => {
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      for (let i = 0; i < count; i += 1) {
+        particles.push({
+          x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+          r: 1.2 + Math.random() * 2.4, vx: (Math.random() - 0.5) * 0.32, vy: -0.12 - Math.random() * 0.28,
+          phase: Math.random() * Math.PI * 2, accent: i % 6 === 0
+        });
+      }
+
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+      window.addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+      window.addEventListener("pointerleave", () => { pointer.x = -9999; pointer.y = -9999; }, { passive: true });
+
+      const tick = (ts) => {
+        if (document.hidden) { requestAnimationFrame(tick); return; }
+        ctx.clearRect(0, 0, w, h);
+
+        const styles = getComputedStyle(document.documentElement);
+        const rgb = styles.getPropertyValue("--particle-rgb").trim() || "15, 107, 91";
+        const accentRgb = styles.getPropertyValue("--particle-accent-rgb").trim() || "79, 209, 184";
+
+        for (let i = 0; i < particles.length; i += 1) {
+          const p = particles[i];
+          p.x += p.vx + Math.sin(ts * 0.0007 + p.phase) * 0.14;
+          p.y += p.vy;
+
+          const dx = p.x - pointer.x, dy = p.y - pointer.y, dist = Math.hypot(dx, dy);
+          if (dist < 130 && dist > 0.1) {
+            const push = (130 - dist) / 130 * 0.45;
+            p.x += (dx / dist) * push; p.y += (dy / dist) * push;
+          }
+
+          if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+          if (p.x < -12) p.x = w + 12;
+          if (p.x > w + 12) p.x = -12;
+
+          const alpha = 0.22 + 0.22 * Math.sin(ts * 0.002 + p.phase);
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.accent ? accentRgb : rgb}, ${alpha.toFixed(3)})`;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j += 1) {
+            const q = particles[j], d = Math.hypot(p.x - q.x, p.y - q.y);
+            if (d < 105) {
+              ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(${rgb}, ${(0.08 * (1 - d / 105)).toFixed(3)})`;
+              ctx.lineWidth = 0.8; ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
     function plotThemeColors() {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       return {
@@ -793,52 +955,74 @@
     }
 
     function computeTopoAspectRatio(rx, ry, zGrid, minV, maxV) {
-      const sx = Math.max(1e-6, rx.max - rx.min);
-      const sy = Math.max(1e-6, ry.max - ry.min);
+      const sx = Math.max(1e-6, rx.max - rx.min), sy = Math.max(1e-6, ry.max - ry.min);
       const flat = [];
       for (const row of zGrid) for (const v of row) if (Number.isFinite(v)) flat.push(v);
       if (flat.length < 4) return { x: 1, y: 1, z: 0.55 };
       flat.sort((a, b) => a - b);
       const p05 = flat[Math.floor(flat.length * 0.05)];
       const p95 = flat[Math.min(flat.length - 1, Math.floor(flat.length * 0.95))];
-      const robustSpan = Math.max(1e-6, p95 - p05);
-      const fullSpan = Math.max(1e-6, maxV - minV);
+      const robustSpan = Math.max(1e-6, p95 - p05), fullSpan = Math.max(1e-6, maxV - minV);
       const xyMean = (sx + sy) * 0.5;
       const ratioZ = Math.min(0.85, Math.max(0.25, (robustSpan / xyMean) * 0.55));
       const spikeFactor = fullSpan > robustSpan * 2.4 ? 0.72 : 1;
-      return {
-        x: sx / xyMean,
-        y: sy / xyMean,
-        z: ratioZ * spikeFactor
-      };
+      return { x: sx / xyMean, y: sy / xyMean, z: ratioZ * spikeFactor };
+    }
+
+    function buildGradientArrows(rx, ry, evalH, samples = 7) {
+      const stepX = (rx.max - rx.min) / 1000 || 1e-4;
+      const stepY = (ry.max - ry.min) / 1000 || 1e-4;
+      const spanMin = Math.min(rx.max - rx.min, ry.max - ry.min);
+      const lineX = [], lineY = [], tipX = [], tipY = [];
+
+      for (let i = 1; i <= samples; i += 1) {
+        const gx = rx.min + ((rx.max - rx.min) * i) / (samples + 1);
+        for (let j = 1; j <= samples; j += 1) {
+          const gy = ry.min + ((ry.max - ry.min) * j) / (samples + 1);
+          const dhx = (evalH(gx + stepX, gy) - evalH(gx - stepX, gy)) / (2 * stepX);
+          const dhy = (evalH(gx, gy + stepY) - evalH(gx, gy - stepY)) / (2 * stepY);
+          const mag = Math.hypot(dhx, dhy);
+          if (!Number.isFinite(mag) || mag < 1e-5) continue;
+
+          const ux = dhx / mag, uy = dhy / mag;
+          const len = Math.min(spanMin * 0.085, Math.max(spanMin * 0.035, mag * spanMin * 0.055));
+          const x1 = gx + ux * len, y1 = gy + uy * len;
+          const headLen = len * 0.42, angle = 0.52;
+          const cosA = Math.cos(angle), sinA = Math.sin(angle);
+
+          const lx = x1 - headLen * (ux * cosA - uy * sinA);
+          const ly = y1 - headLen * (ux * sinA + uy * cosA);
+          const rxTip = x1 - headLen * (ux * cosA + uy * sinA);
+          const ryTip = y1 - headLen * (-ux * sinA + uy * cosA);
+
+          lineX.push(gx, x1, null);
+          lineY.push(gy, y1, null);
+          tipX.push(lx, x1, rxTip, null);
+          tipY.push(ly, y1, ryTip, null);
+        }
+      }
+
+      return [
+        { type: "scatter", mode: "lines", x: lineX, y: lineY, line: { color: "#dc2626", width: 2.2 }, hoverinfo: "skip", name: "∇h" },
+        { type: "scatter", mode: "lines", x: tipX, y: tipY, line: { color: "#dc2626", width: 2.2 }, hoverinfo: "skip", showlegend: false }
+      ];
     }
 
     function applyTheme(theme) {
       const isDark = theme === "dark";
       document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
       const btn = $("theme-toggle");
-      if (btn) {
-        btn.setAttribute("aria-checked", String(isDark));
-        $("theme-label").textContent = isDark ? "Claro" : "Oscuro";
-      }
+      if (btn) { btn.setAttribute("aria-checked", String(isDark)); $("theme-label").textContent = isDark ? "Claro" : "Oscuro"; }
 
       const tc = plotThemeColors();
       ["topo-3d", "plot-3d", "sim-topo-3d"].forEach((id) => {
         const el = $(id);
         if (el && el.data) {
           Plotly.relayout(id, {
-            paper_bgcolor: tc.paperBg,
-            font: { color: tc.fontColor },
-            "scene.bgcolor": tc.paperBg,
-            "scene.xaxis.gridcolor": tc.gridColor,
-            "scene.yaxis.gridcolor": tc.gridColor,
-            "scene.zaxis.gridcolor": tc.gridColor,
-            "scene.xaxis.showbackground": false,
-            "scene.yaxis.showbackground": false,
-            "scene.zaxis.showbackground": false,
-            "scene.xaxis.backgroundcolor": "transparent",
-            "scene.yaxis.backgroundcolor": "transparent",
-            "scene.zaxis.backgroundcolor": "transparent"
+            paper_bgcolor: tc.paperBg, font: { color: tc.fontColor }, "scene.bgcolor": tc.paperBg,
+            "scene.xaxis.gridcolor": tc.gridColor, "scene.yaxis.gridcolor": tc.gridColor, "scene.zaxis.gridcolor": tc.gridColor,
+            "scene.xaxis.showbackground": false, "scene.yaxis.showbackground": false, "scene.zaxis.showbackground": false,
+            "scene.xaxis.backgroundcolor": "transparent", "scene.yaxis.backgroundcolor": "transparent", "scene.zaxis.backgroundcolor": "transparent"
           });
         }
       });
@@ -846,13 +1030,7 @@
       ["topo-2d", "plot-2d", "sim-topo-2d"].forEach((id) => {
         const el = $(id);
         if (el && el.data) {
-          Plotly.relayout(id, {
-            paper_bgcolor: tc.paperBg,
-            plot_bgcolor: tc.plotBg,
-            font: { color: tc.fontColor },
-            "xaxis.gridcolor": tc.gridColor,
-            "yaxis.gridcolor": tc.gridColor
-          });
+          Plotly.relayout(id, { paper_bgcolor: tc.paperBg, plot_bgcolor: tc.plotBg, font: { color: tc.fontColor }, "xaxis.gridcolor": tc.gridColor, "yaxis.gridcolor": tc.gridColor });
         }
       });
     }
@@ -861,26 +1039,16 @@
       const saved = localStorage.getItem("theme");
       const preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       applyTheme(saved || preferred);
-
       $("theme-toggle").addEventListener("click", () => {
         const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        localStorage.setItem("theme", next);
-        applyTheme(next);
+        localStorage.setItem("theme", next); applyTheme(next);
       });
-    }
-
-    // Flecha con punta: cuerpo y dos trazos a ±150° desde el extremo
-    function pushArrow(xs, ys, x, y, ang, len) {
-      const tx = x + len * Math.cos(ang), ty = y + len * Math.sin(ang), h = len * 0.4;
-      xs.push(x, tx, null, tx + h * Math.cos(ang + 2.6), tx, tx + h * Math.cos(ang - 2.6), null);
-      ys.push(y, ty, null, ty + h * Math.sin(ang + 2.6), ty, ty + h * Math.sin(ang - 2.6), null);
     }
 
     function renderTopography() {
       const n = 45;
       const xVals = Array.from({ length: n }, (_, i) => -4 + (8 * i) / (n - 1));
       const yVals = Array.from({ length: n }, (_, i) => -4 + (8 * i) / (n - 1));
-
       const h = (x, y) =>
         2.4 * Math.exp(-0.18 * (x * x + y * y)) +
         1.1 * Math.exp(-0.35 * ((x - 2.1) ** 2 + (y + 1.4) ** 2)) -
@@ -891,17 +1059,13 @@
       const aspect = computeTopoAspectRatio({ min: -4, max: 4 }, { min: -4, max: 4 }, z, -0.8, 3.5);
 
       Plotly.newPlot("topo-3d", [{
-        type: "surface", x: xVals, y: yVals, z,
-        colorscale: "Earth", showscale: true,
+        type: "surface", x: xVals, y: yVals, z, colorscale: "Earth", showscale: true,
         colorbar: { title: "h", thickness: 12 },
         contours: { z: { show: true, usecolormap: true, highlightcolor: "#fff", project: { z: true } } }
       }], {
-        height: 400, margin: { l: 0, r: 0, b: 0, t: 8 },
-        paper_bgcolor: tc.paperBg, font: { color: tc.fontColor },
+        height: 400, margin: { l: 0, r: 0, b: 0, t: 8 }, paper_bgcolor: tc.paperBg, font: { color: tc.fontColor },
         scene: {
-          bgcolor: tc.paperBg,
-          aspectmode: "manual",
-          aspectratio: aspect,
+          bgcolor: tc.paperBg, aspectmode: "manual", aspectratio: aspect,
           xaxis: { title: "x", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
           yaxis: { title: "y", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
           zaxis: { title: "h(x,y)", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
@@ -909,34 +1073,15 @@
         }
       }, { responsive: true, displayModeBar: false });
 
-      const eps = 1e-4;
-      const arrowX = [], arrowY = [];
-      for (let gx = -3.4; gx <= 3.4; gx += 0.95) {
-        for (let gy = -3.4; gy <= 3.4; gy += 0.95) {
-          const dhx = (h(gx + eps, gy) - h(gx - eps, gy)) / (2 * eps);
-          const dhy = (h(gx, gy + eps) - h(gx, gy - eps)) / (2 * eps);
-          const mag = Math.hypot(dhx, dhy);
-          if (mag < 0.08) continue;
-          const len = Math.min(0.42, mag * 0.35);
-          pushArrow(arrowX, arrowY, gx, gy, Math.atan2(dhy, dhx), len);
-        }
-      }
-
       Plotly.newPlot("topo-2d", [
         {
-          type: "contour", x: xVals, y: yVals, z,
-          colorscale: "Earth", ncontours: 14,
+          type: "contour", x: xVals, y: yVals, z, colorscale: "Earth", ncontours: 14,
           contours: { coloring: "heatmap", showlabels: true, labelfont: { size: 10, color: "#0f172a" } },
-          line: { width: 1, color: "rgba(15,23,42,0.5)" },
-          colorbar: { title: "h", thickness: 12 }
+          line: { width: 1, color: "rgba(15,23,42,0.5)" }, colorbar: { title: "h", thickness: 12 }
         },
-        {
-          type: "scatter", mode: "lines", x: arrowX, y: arrowY,
-          line: { color: "#dc2626", width: 2 }, hoverinfo: "skip", name: "∇h"
-        }
+        ...buildGradientArrows({ min: -4, max: 4 }, { min: -4, max: 4 }, h, 7)
       ], {
-        height: 400, margin: { l: 44, r: 12, b: 44, t: 10 },
-        paper_bgcolor: tc.paperBg, plot_bgcolor: tc.plotBg, font: { color: tc.fontColor },
+        height: 400, margin: { l: 44, r: 12, b: 44, t: 10 }, paper_bgcolor: tc.paperBg, plot_bgcolor: tc.plotBg, font: { color: tc.fontColor },
         xaxis: { title: "x", range: [-4, 4], gridcolor: tc.gridColor },
         yaxis: { title: "y", range: [-4, 4], scaleanchor: "x", scaleratio: 1, gridcolor: tc.gridColor },
         showlegend: false
@@ -950,8 +1095,7 @@
       if (state.userTopoKey === key) return;
       state.userTopoKey = key;
 
-      const n = 40;
-      const xs = linspace(n, rx), ys = linspace(n, ry);
+      const n = 40, xs = linspace(n, rx), ys = linspace(n, ry);
       const scope = { x: 0, y: 0, z: 0 };
       let finiteCount = 0, minV = Infinity, maxV = -Infinity;
 
@@ -961,10 +1105,7 @@
           scope.x = x;
           const v = state.compiled.evaluate(scope);
           if (typeof v === "number" && Number.isFinite(v)) {
-            finiteCount += 1;
-            if (v < minV) minV = v;
-            if (v > maxV) maxV = v;
-            return v;
+            finiteCount += 1; if (v < minV) minV = v; if (v > maxV) maxV = v; return v;
           }
           return NaN;
         });
@@ -975,8 +1116,7 @@
         emptyEl.textContent = "f(x, y, 0) no tiene suficientes valores finitos en este rango.";
         emptyEl.hidden = false;
         Plotly.purge("sim-topo-3d"); Plotly.purge("sim-topo-2d");
-        state.userTopoInitialized = false;
-        return;
+        state.userTopoInitialized = false; return;
       }
       emptyEl.hidden = true;
 
@@ -985,30 +1125,12 @@
         return typeof v === "number" && Number.isFinite(v) ? v : NaN;
       };
 
-      const stepX = (rx.max - rx.min) / 1000 || 1e-4;
-      const stepY = (ry.max - ry.min) / 1000 || 1e-4;
-      const arrowX = [], arrowY = [];
-      for (let i = 1; i < 8; i += 1) {
-        const gx = rx.min + ((rx.max - rx.min) * i) / 8;
-        for (let j = 1; j < 8; j += 1) {
-          const gy = ry.min + ((ry.max - ry.min) * j) / 8;
-          const dhx = (evalH(gx + stepX, gy) - evalH(gx - stepX, gy)) / (2 * stepX);
-          const dhy = (evalH(gx, gy + stepY) - evalH(gx, gy - stepY)) / (2 * stepY);
-          const mag = Math.hypot(dhx, dhy);
-          if (!Number.isFinite(mag) || mag < 1e-6) continue;
-          const scale = Math.min(rx.max - rx.min, ry.max - ry.min) * 0.065;
-          pushArrow(arrowX, arrowY, gx, gy, Math.atan2(dhy, dhx), scale);
-        }
-      }
-
       const tc = plotThemeColors();
       const aspect = computeTopoAspectRatio(rx, ry, z, minV, maxV);
       const layout3d = {
         height: 400, margin: { l: 0, r: 0, b: 0, t: 8 }, paper_bgcolor: tc.paperBg, font: { color: tc.fontColor },
         scene: {
-          bgcolor: tc.paperBg,
-          aspectmode: "manual",
-          aspectratio: aspect,
+          bgcolor: tc.paperBg, aspectmode: "manual", aspectratio: aspect,
           xaxis: { title: "x", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
           yaxis: { title: "y", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
           zaxis: { title: "f(x,y,0)", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
@@ -1021,18 +1143,18 @@
         colorbar: { title: "h", thickness: 12 },
         contours: { z: { show: true, usecolormap: true, highlightcolor: "#fff", project: { z: true } } }
       }];
-
       const traces2d = [
         {
           type: "contour", x: xs, y: ys, z, colorscale: "Earth", ncontours: 14,
           contours: { coloring: "heatmap", showlabels: true, labelfont: { size: 10, color: "#0f172a" } },
           line: { width: 1, color: "rgba(15,23,42,0.5)" }, colorbar: { title: "h", thickness: 12 }, connectgaps: false
         },
-        { type: "scatter", mode: "lines", x: arrowX, y: arrowY, line: { color: "#dc2626", width: 2 }, hoverinfo: "skip", name: "∇h" }
+        ...buildGradientArrows(rx, ry, evalH, 7)
       ];
       const layout2d = {
         height: 400, margin: { l: 44, r: 12, b: 44, t: 10 }, paper_bgcolor: tc.paperBg, plot_bgcolor: tc.plotBg, font: { color: tc.fontColor },
-        xaxis: { title: "x", range: [rx.min, rx.max], gridcolor: tc.gridColor }, yaxis: { title: "y", range: [ry.min, ry.max], scaleanchor: "x", scaleratio: 1, gridcolor: tc.gridColor },
+        xaxis: { title: "x", range: [rx.min, rx.max], gridcolor: tc.gridColor },
+        yaxis: { title: "y", range: [ry.min, ry.max], scaleanchor: "x", scaleratio: 1, gridcolor: tc.gridColor },
         showlegend: false, uirevision: "sim-topo-2d"
       };
 
@@ -1058,12 +1180,7 @@
     }
 
     let kTimer = 0;
-    function stopK() {
-      clearInterval(kTimer); kTimer = 0;
-      const btn = $("play-k");
-      if (btn) { btn.classList.remove("active"); btn.textContent = "Animar k"; }
-    }
-
+    function stopK() { clearInterval(kTimer); kTimer = 0; const btn = $("play-k"); if (btn) { btn.classList.remove("active"); btn.textContent = "Animar k"; } }
     function stopAnimations() {
       if (kTimer) stopK();
       if (state.orbitRaf) { cancelAnimationFrame(state.orbitRaf); state.orbitRaf = 0; $("toggle-orbit").classList.remove("active"); $("toggle-orbit").textContent = "Rotar 3D"; }
@@ -1073,8 +1190,7 @@
     function toggleOrbit() {
       if ($("graphs").hidden || !state.volume) return;
       if (state.orbitRaf) { stopAnimations(); return; }
-      stopK();
-      $("toggle-orbit").classList.add("active"); $("toggle-orbit").textContent = "Pausar rotación";
+      stopK(); $("toggle-orbit").classList.add("active"); $("toggle-orbit").textContent = "Pausar rotación";
       let last = 0;
       const step = (ts) => {
         if ($("graphs").hidden) { stopAnimations(); return; }
@@ -1089,8 +1205,7 @@
     function toggleSweep() {
       if ($("graphs").hidden || !state.compiled) return;
       if (state.sweepRaf) { stopAnimations(); return; }
-      stopK();
-      $("toggle-sweep").classList.add("active"); $("toggle-sweep").textContent = "Pausar barrido";
+      stopK(); $("toggle-sweep").classList.add("active"); $("toggle-sweep").textContent = "Pausar barrido";
       const slider = $("slice-value"); let lastDraw = 0;
       const step = (ts) => {
         if ($("graphs").hidden) { stopAnimations(); return; }
@@ -1108,28 +1223,17 @@
 
     function showScreen(name) {
       if (name !== "graphs") stopAnimations();
-      $("setup").hidden = name !== "setup";
-      $("graphs").hidden = name !== "graphs";
+      $("setup").hidden = name !== "setup"; $("graphs").hidden = name !== "graphs";
+      $("theme-toggle").classList.remove("is-hidden");
       if (name === "graphs") window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function normalize(s) {
-      return s
-        .trim()
-        .replace(/\*\*/g, "^")
-        .replace(/[×·]/g, "*")
-        .replace(/÷/g, "/")
-        .replace(/[−–—]/g, "-")
-        .replace(/²/g, "^2")
-        .replace(/³/g, "^3")
-        .replace(/π/gi, "pi")
-        .replace(/\bln\s*\(/gi, "log(")
-        .replace(/(\d|\))(?=[xyz(]|pi\b)/gi, "$1*")
-        .replace(/\b(pi|e)(?=[xyz(]|\d)/gi, "$1*");
+      return s.trim().replace(/\*\*/g, "^").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/[−–—]/g, "-")
+        .replace(/²/g, "^2").replace(/³/g, "^3").replace(/π/gi, "pi").replace(/\bln\s*\(/gi, "log(")
+        .replace(/(\d|\))(?=[xyz(]|pi\b)/gi, "$1*").replace(/\b(pi|e)(?=[xyz(]|\d)/gi, "$1*");
     }
-
     function reject(m) { const e = new Error(m); e.userFacing = true; throw e; }
-
     function validate(node) {
       if (!node || typeof node.type !== "string") reject("Expresión no permitida.");
       if (node.type === "ConstantNode") { if (!Number.isFinite(node.value)) reject("Constante inválida."); return; }
@@ -1143,12 +1247,10 @@
       }
       reject("Expresión no permitida.");
     }
-
     function compileFormula(source) {
       const formula = normalize(source);
       if (!formula) reject("Escribe una fórmula.");
-      let node;
-      try { node = math.parse(formula); } catch { reject("No se pudo leer la fórmula."); }
+      let node; try { node = math.parse(formula); } catch { reject("No se pudo leer la fórmula."); }
       validate(node);
       let gradientCompiled = null, gradientCompileError = "";
       try { gradientCompiled = ["x", "y", "z"].map((a) => math.derivative(node, a).compile()); }
@@ -1223,52 +1325,35 @@
         for (let i = 1; i <= count; i += 1) { const v = Number($("compare-k-" + i).value); if (Number.isFinite(v)) list.push({ value: v, color: COMPARE_COLORS[i - 1] }); }
         return list;
       }
-      if ($("single-k-mode").checked) {
-        const v = Number($("k-single-input").value);
-        return Number.isFinite(v) ? [{ value: v, color: "#0f6b5b" }] : [];
-      }
+      if ($("single-k-mode").checked) { const v = Number($("k-single-input").value); return Number.isFinite(v) ? [{ value: v, color: "#0f6b5b" }] : []; }
       const kMin = Number($("k-min").value), kMax = Number($("k-max").value);
-      if (Number.isFinite(kMin) && Number.isFinite(kMax) && kMin < kMax) {
-        return [{ value: kMin, color: "#0f6b5b" }, { value: (kMin + kMax) / 2, color: "#b45309" }, { value: kMax, color: "#1d4ed8" }];
-      }
-      return [];
+      return (Number.isFinite(kMin) && Number.isFinite(kMax) && kMin < kMax)
+        ? [{ value: kMin, color: "#0f6b5b" }, { value: (kMin + kMax) / 2, color: "#b45309" }, { value: kMax, color: "#1d4ed8" }] : [];
     }
 
     function syncLevelUI() {
-      const cmp = $("compare-enabled").checked;
-      const single = $("single-k-mode").checked;
-      $("compare-controls").hidden = !cmp;
-      $("single-k-controls").hidden = cmp || !single;
-      $("k-controls").hidden = cmp || single;
+      const cmp = $("compare-enabled").checked, single = $("single-k-mode").checked;
+      $("compare-controls").hidden = !cmp; $("single-k-controls").hidden = cmp || !single; $("k-controls").hidden = cmp || single;
       $("compare-k-3-label").hidden = $("compare-count").value !== "3";
     }
 
     function buildTangentPlaneTrace() {
       if (!$("show-tangent-plane").checked || !state.gradientData) return null;
-      const { point: P, vector: G } = state.gradientData;
-      const { x: rx, y: ry, z: rz } = state.ranges;
+      const { point: P, vector: G } = state.gradientData, { x: rx, y: ry, z: rz } = state.ranges;
       const absG = [Math.abs(G.x), Math.abs(G.y), Math.abs(G.z)];
       if (Math.hypot(G.x, G.y, G.z) < 1e-10) return null;
-
       let x = [], y = [], z = [];
       if (absG[2] >= absG[0] && absG[2] >= absG[1]) {
         const xs = linspace(10, rx), ys = linspace(10, ry);
-        x = ys.map(() => xs); y = ys.map((vy) => xs.map(() => vy));
-        z = ys.map((vy) => xs.map((vx) => P.z - (G.x * (vx - P.x) + G.y * (vy - P.y)) / G.z));
+        x = ys.map(() => xs); y = ys.map((vy) => xs.map(() => vy)); z = ys.map((vy) => xs.map((vx) => P.z - (G.x * (vx - P.x) + G.y * (vy - P.y)) / G.z));
       } else if (absG[1] >= absG[0]) {
         const xs = linspace(10, rx), zs = linspace(10, rz);
-        x = zs.map(() => xs); z = zs.map((vz) => xs.map(() => vz));
-        y = zs.map((vz) => xs.map((vx) => P.y - (G.x * (vx - P.x) + G.z * (vz - P.z)) / G.y));
+        x = zs.map(() => xs); z = zs.map((vz) => xs.map(() => vz)); y = zs.map((vz) => xs.map((vx) => P.y - (G.x * (vx - P.x) + G.z * (vz - P.z)) / G.y));
       } else {
         const ys = linspace(10, ry), zs = linspace(10, rz);
-        y = zs.map(() => ys); z = zs.map((vz) => ys.map(() => vz));
-        x = zs.map((vz) => ys.map((vy) => P.x - (G.y * (vy - P.y) + G.z * (vz - P.z)) / G.x));
+        y = zs.map(() => ys); z = zs.map((vz) => ys.map(() => vz)); x = zs.map((vz) => ys.map((vy) => P.x - (G.y * (vy - P.y) + G.z * (vz - P.z)) / G.x));
       }
-      return {
-        type: "surface", x, y, z, opacity: 0.42, showscale: false,
-        colorscale: [[0, "#f59e0b"], [1, "#f59e0b"]],
-        name: "Plano tangente", hoverinfo: "name"
-      };
+      return { type: "surface", x, y, z, opacity: 0.42, showscale: false, colorscale: [[0, "#f59e0b"], [1, "#f59e0b"]], name: "Plano tangente", hoverinfo: "name" };
     }
 
     function updateGradient() {
@@ -1296,9 +1381,7 @@
     }
 
     function draw3d() {
-      const cmp = $("compare-enabled").checked;
-      const single = $("single-k-mode").checked;
-      const traces = [];
+      const cmp = $("compare-enabled").checked, single = $("single-k-mode").checked, traces = [];
       const lighting = { ambient: 0.58, diffuse: 0.78, specular: 0.35, roughness: 0.42, fresnel: 0.18 };
       const upperBound = state.valueBounds.max + Math.abs(state.valueBounds.max) + 1;
       let anyVisible = false;
@@ -1365,8 +1448,7 @@
         legend: { x: 0.02, y: 0.98, bgcolor: tc.paperBg, bordercolor: "#dcd4c3", borderwidth: 1 },
         scene: {
           xaxis: axisStyle("x"), yaxis: axisStyle("y"), zaxis: axisStyle("z"),
-          aspectmode: "manual",
-          aspectratio: { x: sx / maxS, y: sy / maxS, z: sz / maxS },
+          aspectmode: "manual", aspectratio: { x: sx / maxS, y: sy / maxS, z: sz / maxS },
           bgcolor: tc.paperBg, camera: { eye: { x: 1.55, y: 1.55, z: 1.15 } }
         },
         uirevision: "level-surface"
@@ -1374,16 +1456,8 @@
     }
 
     let pending = 0;
-    function redraw() {
-      if (!state.volume || pending) return;
-      pending = requestAnimationFrame(() => { pending = 0; draw3d(); draw2d(); });
-    }
-
-    function setK(v) {
-      $("k-slider").value = String(v); $("k-single-input").value = $("k-slider").value;
-      $("k-readout").textContent = Number($("k-slider").value).toFixed(2); redraw();
-    }
-
+    function redraw() { if (!state.volume || pending) return; pending = requestAnimationFrame(() => { pending = 0; draw3d(); draw2d(); }); }
+    function setK(v) { $("k-slider").value = String(v); $("k-single-input").value = $("k-slider").value; $("k-readout").textContent = Number($("k-slider").value).toFixed(2); redraw(); }
     function toggleK() {
       if (kTimer) return stopK();
       if (!$("single-k-mode").checked) { $("single-k-mode").checked = true; $("compare-enabled").checked = false; syncLevelUI(); }
@@ -1437,8 +1511,7 @@
         traces.push({
           type: "contour", x: plane.h, y: plane.v, z, showscale: false,
           contours: { type: "levels", start: lvl.value, end: lvl.value, size: 1, coloring: "none" },
-          line: { color: lvl.color, width: 3.5, dash: "dash" },
-          hoverinfo: "skip"
+          line: { color: lvl.color, width: 3.5, dash: "dash" }, hoverinfo: "skip"
         });
       });
 
@@ -1450,7 +1523,14 @@
           traces.push({ type: "scatter", mode: "markers+text", x: [px], y: [py], text: ["P"], textposition: "top right", marker: { size: 10, color: "#dc2626", line: { color: "#fff", width: 2 } } });
           if (gm > 0) {
             const span = Math.min(state.ranges[plane.hA].max - state.ranges[plane.hA].min, state.ranges[plane.vA].max - state.ranges[plane.vA].min) * 0.14;
-            traces.push({ type: "scatter", mode: "lines", x: [px, px + (gx / gm) * span], y: [py, py + (gy / gm) * span], line: { color: "#dc2626", width: 3 } });
+            const ux = gx / gm, uy = gy / gm, x1 = px + ux * span, y1 = py + uy * span;
+            const headLen = span * 0.35, angle = 0.52, cosA = Math.cos(angle), sinA = Math.sin(angle);
+            traces.push({
+              type: "scatter", mode: "lines",
+              x: [px, x1, null, x1 - headLen * (ux * cosA - uy * sinA), x1, x1 - headLen * (ux * cosA + uy * sinA)],
+              y: [py, y1, null, y1 - headLen * (ux * sinA + uy * cosA), y1, y1 - headLen * (-ux * sinA + uy * cosA)],
+              line: { color: "#dc2626", width: 3 }
+            });
           }
         }
       }
@@ -1491,23 +1571,13 @@
       const url = new URL(location.href), p = url.searchParams;
       p.set("f", state.formula);
       for (const a of ["x", "y", "z"]) {
-        p.set(a + "min", String(state.ranges[a].min));
-        p.set(a + "max", String(state.ranges[a].max));
-        p.set("p" + a, String($("gradient-" + a).value));
+        p.set(a + "min", String(state.ranges[a].min)); p.set(a + "max", String(state.ranges[a].max)); p.set("p" + a, String($("gradient-" + a).value));
       }
-      p.set("density", String(state.mesh3d));
-      p.set("axis", $("slice-axis").value);
-      p.set("val", $("slice-value").value);
-      p.set("psurf", $("show-p-surface").checked ? "1" : "0");
-      p.set("tplane", $("show-tangent-plane").checked ? "1" : "0");
+      p.set("density", String(state.mesh3d)); p.set("axis", $("slice-axis").value); p.set("val", $("slice-value").value);
+      p.set("psurf", $("show-p-surface").checked ? "1" : "0"); p.set("tplane", $("show-tangent-plane").checked ? "1" : "0");
       p.set("mode", $("compare-enabled").checked ? "cmp" : ($("single-k-mode").checked ? "single" : "range"));
-      p.set("k", $("k-single-input").value);
-      p.set("kmin", $("k-min").value);
-      p.set("kmax", $("k-max").value);
-      p.set("k1", $("compare-k-1").value);
-      p.set("k2", $("compare-k-2").value);
-      p.set("k3", $("compare-k-3").value);
-      p.set("n", $("compare-count").value);
+      p.set("k", $("k-single-input").value); p.set("kmin", $("k-min").value); p.set("kmax", $("k-max").value);
+      p.set("k1", $("compare-k-1").value); p.set("k2", $("compare-k-2").value); p.set("k3", $("compare-k-3").value); p.set("n", $("compare-count").value);
       return url.toString();
     }
 
@@ -1521,8 +1591,7 @@
       try {
         if (state.volumeFormula !== state.formula || state.volumeSettings !== key) {
           state.volume = buildVolume(state.compiled); state.valueBounds = finiteValueBounds();
-          state.volumeFormula = state.formula; state.volumeSettings = key;
-          state.slice = null; state.userTopoKey = "";
+          state.volumeFormula = state.formula; state.volumeSettings = key; state.slice = null; state.userTopoKey = "";
         }
         const ps = state.pendingShare; state.pendingShare = null;
         const kMin = (ps && Number.isFinite(ps.kMin)) ? ps.kMin : (exampleDefaults ? exampleDefaults.kMin : Math.round(state.valueBounds.min * 10) / 10);
@@ -1544,12 +1613,13 @@
 
     function renderExamples() {
       const root = $("examples"), frag = document.createDocumentFragment();
-      EXAMPLES.forEach((ex) => {
-        const btn = document.createElement("button"); btn.type = "button"; btn.className = "example";
-        const name = document.createElement("strong"); name.textContent = ex.name + " · ";
+      EXAMPLES.forEach((ex, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "ej-case-row stagger-item"; btn.style.setProperty("--stagger", `${idx * 55}ms`);
+        const title = document.createElement("strong"); title.textContent = ex.name;
         const code = document.createElement("code"); code.textContent = ex.formula;
-        const p = document.createElement("p"); p.textContent = ex.desc;
-        btn.append(name, code, p);
+        const desc = document.createElement("span"); desc.textContent = ex.desc;
+        btn.append(title, code, desc);
         btn.addEventListener("click", () => {
           const c = compileFormula(ex.formula);
           Object.assign(state, { mode: "example", name: ex.name, desc: ex.desc, formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
@@ -1590,20 +1660,7 @@
     }
 
     function init() {
-      initTheme();
-
-      const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        en.target.classList.remove("pre"); io.unobserve(en.target);
-        if (en.target.id === "topografia") renderTopography();
-      }), { rootMargin: "0px 0px -60px 0px" });
-      document.querySelectorAll(".story-section").forEach((el) => { el.classList.add("pre"); io.observe(el); });
-      renderExamples();
-      renderMathKeyboard();
-
-      document.querySelectorAll(".flashcard").forEach((card) => card.addEventListener("click", () => {
-        const flipped = card.classList.toggle("flipped"); card.setAttribute("aria-pressed", flipped ? "true" : "false");
-      }));
+      initTheme(); initThemeAutoHide(); initParticles(); renderExamples(); renderMathKeyboard(); initScrollMotion();
 
       $("formula").addEventListener("focus", () => setMathKeyboard(true));
       $("keyboard-toggle").addEventListener("click", () => setMathKeyboard($("math-keyboard").hidden));
@@ -1621,10 +1678,7 @@
       $("toggle-sweep").addEventListener("click", toggleSweep);
 
       $("k-slider").addEventListener("input", () => { stopK(); setK($("k-slider").value); });
-      $("k-single-input").addEventListener("change", () => {
-        stopK(); const v = Number($("k-single-input").value);
-        if (Number.isFinite(v)) setK(v);
-      });
+      $("k-single-input").addEventListener("change", () => { stopK(); const v = Number($("k-single-input").value); if (Number.isFinite(v)) setK(v); });
       const play = Object.assign(document.createElement("button"), { id: "play-k", type: "button", className: "ghost", textContent: "Animar k" });
       $("single-k-controls").append(play); play.addEventListener("click", toggleK);
 
@@ -1641,8 +1695,10 @@
       ["gradient-x", "gradient-y", "gradient-z", "show-p-surface", "show-tangent-plane"].forEach((id) => $(id).addEventListener("change", () => { if (!state.compiled) return; updateGradient(); draw3d(); draw2d(); }));
       $("apply-range").addEventListener("click", () => { state.volumeSettings = ""; state.slice = null; state.userTopoKey = ""; openGraphs(); });
       $("laptop-preset").addEventListener("click", () => { $("mesh-density").value = String(LAPTOP_N3); state.mesh2d = LAPTOP_N2; state.volumeSettings = ""; state.slice = null; state.userTopoKey = ""; if (state.compiled) openGraphs(); });
+      $("export-topo-3d").addEventListener("click", () => Plotly.downloadImage("topo-3d", { format: "png", filename: "modelo-topografico-3d", width: 1280, height: 800 }));
       $("export-3d").addEventListener("click", () => Plotly.downloadImage("plot-3d", { format: "png", filename: "superficie-3d", width: 1280, height: 800 }));
       $("export-2d").addEventListener("click", () => Plotly.downloadImage("plot-2d", { format: "png", filename: "curvas-2d", width: 1280, height: 800 }));
+      $("export-sim-topo").addEventListener("click", () => Plotly.downloadImage("sim-topo-3d", { format: "png", filename: "modelo-topografico-ecuacion", width: 1280, height: 800 }));
       $("copy-share-link").addEventListener("click", () => {
         const href = buildShareUrl();
         navigator.clipboard.writeText(href)
@@ -1672,14 +1728,10 @@
         $("show-p-surface").checked = p.get("psurf") === "1";
         $("show-tangent-plane").checked = p.get("tplane") === "1";
         const mode = p.get("mode") || "single";
-        $("single-k-mode").checked = mode === "single";
-        $("compare-enabled").checked = mode === "cmp";
+        $("single-k-mode").checked = mode === "single"; $("compare-enabled").checked = mode === "cmp";
         if (["x", "y", "z"].includes(p.get("axis"))) $("slice-axis").value = p.get("axis");
         $("slice-value").value = String(num("val", 0));
-        state.pendingShare = {
-          k: num("k", NaN), kMin: num("kmin", NaN), kMax: num("kmax", NaN),
-          k1: num("k1", NaN), k2: num("k2", NaN), k3: num("k3", NaN), n: p.get("n") === "2" ? "2" : "3"
-        };
+        state.pendingShare = { k: num("k", NaN), kMin: num("kmin", NaN), kMax: num("kmax", NaN), k1: num("k1", NaN), k2: num("k2", NaN), k3: num("k3", NaN), n: p.get("n") === "2" ? "2" : "3" };
         Object.assign(state, { mode: "custom", name: "Vista compartida", desc: "Parámetros cargados desde enlace.", formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
         $("formula").value = c.formula;
         openGraphs();
@@ -1696,20 +1748,5 @@
         });
     });
   </script>
-<style>
-  .graph-bar, .theme-switch { transition: transform .28s ease, opacity .24s ease, visibility .28s; }
-  .graph-bar.is-hidden, .theme-switch.is-hidden { transform: translateY(-180%); opacity: 0; visibility: hidden; }
-  .graph-bar { margin-right: 7.5rem; }
-</style>
-<script>
-  // Ocultar al bajar, mostrar al subir
-  let lastY = 0;
-  addEventListener("scroll", () => {
-    const y = Math.max(0, scrollY), d = y - lastY;
-    if (Math.abs(d) < 6) return;
-    lastY = y;
-    document.querySelectorAll(".graph-bar, .theme-switch").forEach((el) => el.classList.toggle("is-hidden", d > 0 && y > 90));
-  }, { passive: true });
-</script>
 </body>
 </html>
