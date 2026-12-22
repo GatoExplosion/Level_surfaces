@@ -254,13 +254,18 @@
     #graphs { padding-top: 3.1rem; }
     #graphs:not([hidden]) { animation: fadeUp .4s ease both; }
     .graph-bar {
-      position: sticky; top: 0.75rem; z-index: 8; display: flex; gap: 1rem; align-items: center;
-      margin: 0 0 1rem; padding: 0.75rem 9.25rem 0.75rem 0.95rem; border: 1px solid var(--line); border-radius: 16px;
-      background: rgba(252, 250, 244, 0.92); backdrop-filter: blur(12px); box-shadow: var(--shadow-sm);
-      transition: transform 0.28s var(--ease-out), opacity 0.24s ease;
-      will-change: transform, opacity;
+      position: static;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin: 0 7.5rem 1rem 0;
+      padding: 0.75rem 1rem 0.75rem 0.95rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(252, 250, 244, 0.92);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-sm);
     }
-    .graph-bar.is-hidden { transform: translateY(-130%); opacity: 0; pointer-events: none; }
     .graph-bar h2 { margin-bottom: 0.1rem; }
     .formula { margin: 0; word-break: break-word; }
 
@@ -269,7 +274,7 @@
       .switch-track { width: 1.95rem; height: 1.1rem; }
       .switch-thumb { width: 0.8rem; height: 0.8rem; }
       .theme-switch[aria-checked="true"] .switch-thumb { transform: translateX(0.85rem); }
-      .graph-bar { flex-wrap: wrap; gap: 0.55rem; padding: 0.7rem 0.85rem; }
+      .graph-bar { flex-wrap: wrap; gap: 0.55rem; margin-right: 5.8rem; padding: 0.65rem 0.75rem; }
       #graphs { padding-top: 3.35rem; }
     }
 
@@ -375,6 +380,11 @@
     .story-section { transition: opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1); }
     #play-k.active { animation: pulseDot 1.4s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) { .pre { opacity: 1; transform: none; } #graphs, #play-k.active { animation: none !important; } }
+
+    .graph-bar { margin-right: 7.5rem; }
+    @media (max-width: 640px) {
+      .graph-bar { margin-right: 5.8rem; padding: 0.65rem 0.75rem; }
+    }
   </style>
 </head>
 <body>
@@ -822,7 +832,13 @@
             "scene.bgcolor": tc.paperBg,
             "scene.xaxis.gridcolor": tc.gridColor,
             "scene.yaxis.gridcolor": tc.gridColor,
-            "scene.zaxis.gridcolor": tc.gridColor
+            "scene.zaxis.gridcolor": tc.gridColor,
+            "scene.xaxis.showbackground": false,
+            "scene.yaxis.showbackground": false,
+            "scene.zaxis.showbackground": false,
+            "scene.xaxis.backgroundcolor": "transparent",
+            "scene.yaxis.backgroundcolor": "transparent",
+            "scene.zaxis.backgroundcolor": "transparent"
           });
         }
       });
@@ -853,34 +869,11 @@
       });
     }
 
-    function initAutoHideGraphBar() {
-      const bar = document.querySelector(".graph-bar");
-      if (!bar) return;
-      let lastY = window.scrollY;
-      let ticking = false;
-
-      window.addEventListener("scroll", () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => {
-          ticking = false;
-          if ($("graphs").hidden) {
-            bar.classList.remove("is-hidden");
-            lastY = window.scrollY;
-            return;
-          }
-          const y = window.scrollY;
-          const delta = y - lastY;
-          if (y < 60) {
-            bar.classList.remove("is-hidden");
-          } else if (delta > 8) {
-            bar.classList.add("is-hidden");
-          } else if (delta < -8) {
-            bar.classList.remove("is-hidden");
-          }
-          lastY = y;
-        });
-      }, { passive: true });
+    // Flecha con punta: cuerpo y dos trazos a ±150° desde el extremo
+    function pushArrow(xs, ys, x, y, ang, len) {
+      const tx = x + len * Math.cos(ang), ty = y + len * Math.sin(ang), h = len * 0.4;
+      xs.push(x, tx, null, tx + h * Math.cos(ang + 2.6), tx, tx + h * Math.cos(ang - 2.6), null);
+      ys.push(y, ty, null, ty + h * Math.sin(ang + 2.6), ty, ty + h * Math.sin(ang - 2.6), null);
     }
 
     function renderTopography() {
@@ -909,9 +902,9 @@
           bgcolor: tc.paperBg,
           aspectmode: "manual",
           aspectratio: aspect,
-          xaxis: { title: "x", gridcolor: tc.gridColor },
-          yaxis: { title: "y", gridcolor: tc.gridColor },
-          zaxis: { title: "h(x,y)", gridcolor: tc.gridColor },
+          xaxis: { title: "x", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
+          yaxis: { title: "y", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
+          zaxis: { title: "h(x,y)", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
           camera: { eye: { x: 1.5, y: 1.5, z: 1.1 } }
         }
       }, { responsive: true, displayModeBar: false });
@@ -925,8 +918,7 @@
           const mag = Math.hypot(dhx, dhy);
           if (mag < 0.08) continue;
           const len = Math.min(0.42, mag * 0.35);
-          arrowX.push(gx, gx + (dhx / mag) * len, null);
-          arrowY.push(gy, gy + (dhy / mag) * len, null);
+          pushArrow(arrowX, arrowY, gx, gy, Math.atan2(dhy, dhx), len);
         }
       }
 
@@ -1005,8 +997,7 @@
           const mag = Math.hypot(dhx, dhy);
           if (!Number.isFinite(mag) || mag < 1e-6) continue;
           const scale = Math.min(rx.max - rx.min, ry.max - ry.min) * 0.065;
-          arrowX.push(gx, gx + (dhx / mag) * scale, null);
-          arrowY.push(gy, gy + (dhy / mag) * scale, null);
+          pushArrow(arrowX, arrowY, gx, gy, Math.atan2(dhy, dhx), scale);
         }
       }
 
@@ -1018,9 +1009,9 @@
           bgcolor: tc.paperBg,
           aspectmode: "manual",
           aspectratio: aspect,
-          xaxis: { title: "x", gridcolor: tc.gridColor },
-          yaxis: { title: "y", gridcolor: tc.gridColor },
-          zaxis: { title: "f(x,y,0)", gridcolor: tc.gridColor },
+          xaxis: { title: "x", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
+          yaxis: { title: "y", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
+          zaxis: { title: "f(x,y,0)", gridcolor: tc.gridColor, showbackground: false, backgroundcolor: "transparent" },
           camera: { eye: { x: 1.5, y: 1.5, z: 1.1 } }
         },
         uirevision: "sim-topo-3d"
@@ -1119,7 +1110,6 @@
       if (name !== "graphs") stopAnimations();
       $("setup").hidden = name !== "setup";
       $("graphs").hidden = name !== "graphs";
-      document.querySelector(".graph-bar")?.classList.remove("is-hidden");
       if (name === "graphs") window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1368,7 +1358,7 @@
       const sy = Math.max(1e-6, state.ranges.y.max - state.ranges.y.min);
       const sz = Math.max(1e-6, state.ranges.z.max - state.ranges.z.min);
       const maxS = Math.max(sx, sy, sz);
-      const axisStyle = (title) => ({ title, gridcolor: tc.gridColor, zerolinecolor: "rgba(15,107,91,0.45)", showbackground: true, backgroundcolor: "rgba(244,239,228,0.12)" });
+      const axisStyle = (title) => ({ title, gridcolor: tc.gridColor, zerolinecolor: "rgba(15,107,91,0.45)", showbackground: false, backgroundcolor: "transparent" });
       Plotly.react("plot-3d", traces, {
         height: window.innerWidth < 860 ? 430 : 530, margin: { l: 0, r: 0, b: 0, t: 6 },
         paper_bgcolor: tc.paperBg, font: { color: tc.fontColor },
@@ -1601,7 +1591,6 @@
 
     function init() {
       initTheme();
-      initAutoHideGraphBar();
 
       const io = new IntersectionObserver((entries) => entries.forEach((en) => {
         if (!en.isIntersecting) return;
@@ -1707,5 +1696,20 @@
         });
     });
   </script>
+<style>
+  .graph-bar, .theme-switch { transition: transform .28s ease, opacity .24s ease, visibility .28s; }
+  .graph-bar.is-hidden, .theme-switch.is-hidden { transform: translateY(-180%); opacity: 0; visibility: hidden; }
+  .graph-bar { margin-right: 7.5rem; }
+</style>
+<script>
+  // Ocultar al bajar, mostrar al subir
+  let lastY = 0;
+  addEventListener("scroll", () => {
+    const y = Math.max(0, scrollY), d = y - lastY;
+    if (Math.abs(d) < 6) return;
+    lastY = y;
+    document.querySelectorAll(".graph-bar, .theme-switch").forEach((el) => el.classList.toggle("is-hidden", d > 0 && y > 90));
+  }, { passive: true });
+</script>
 </body>
 </html>
