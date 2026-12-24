@@ -305,6 +305,31 @@
       transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
     .sim-nav-links a:hover { color: var(--accent-dark); background: var(--accent-soft); border-color: var(--line); }
+    .sim-nav-links a.is-active {
+      color: var(--accent-dark); background: var(--accent-soft); border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--ring);
+    }
+    #graphs .panel, #graphs #sim-plots { scroll-margin-top: 6.2rem; }
+    .hover-readout {
+      margin: 0.55rem 0 0; min-height: 1.4em; padding: 0.38rem 0.7rem;
+      border-radius: 10px; background: var(--card-alt); border: 1px solid var(--line);
+      font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.86rem;
+      color: var(--accent-dark); font-variant-numeric: tabular-nums;
+    }
+    .z0-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1rem;
+      margin: 0 0 0.9rem; padding: 0.75rem 0.95rem;
+      border-radius: 14px; background: var(--card-alt); border: 1px solid var(--line);
+    }
+    .z0-toolbar label { margin: 0; display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+    .z0-toolbar input[type="range"] { flex: 1 1 180px; width: auto; }
+    .z0-toolbar input[type="number"] { width: 6.5rem; }
+    .k-speed-control { display: inline-flex; align-items: center; gap: 0.45rem; }
+    .k-speed-control select { width: auto; min-width: 5.2rem; }
+    #play-k.is-playing {
+      background: var(--warm-soft); border-color: var(--warm); color: #78350f; font-weight: 700;
+    }
+    :root[data-theme="dark"] #play-k.is-playing { color: #fde68a; }
 
     .graph-bar {
       display: flex; gap: 1rem; align-items: center;
@@ -319,6 +344,7 @@
       .sim-top-nav { padding-right: 7.4rem; }
     }
     @media (max-width: 640px) {
+      #graphs .panel, #graphs #sim-plots { scroll-margin-top: 8.2rem; }
       .theme-switch { top: 1rem; right: 1.45rem; min-height: 2.5rem; padding: 0.36rem 0.68rem 0.36rem 0.48rem; font-size: 0.8rem; }
       .switch-track { width: 1.95rem; height: 1.1rem; }
       .switch-thumb { width: 0.8rem; height: 0.8rem; }
@@ -567,6 +593,7 @@
           <article class="panel stagger-item" style="--stagger:120ms">
             <h3>Mapa de curvas de nivel + ∇h (máxima pendiente)</h3>
             <div id="topo-2d" class="topo-plot" aria-label="Curvas de nivel y flechas de máxima pendiente"></div>
+            <p id="topo-hover" class="hover-readout" aria-live="polite">Pasa el cursor sobre el mapa para leer h(x, y).</p>
             <p class="topo-note">Cada flecha roja nace en el punto negro y apunta con cabeza en V hacia donde <code>h</code> crece más rápido.</p>
             <div id="topo-metrics" class="kpi-grid" aria-live="polite"></div>
           </article>
@@ -635,6 +662,7 @@
         <button id="export-2d" class="ghost" type="button">PNG 2D</button>
         <button id="export-sim-topo" class="ghost" type="button">PNG Topografía</button>
         <button id="copy-share-link" class="ghost" type="button">Copiar enlace</button>
+        <button id="reset-view" class="ghost" type="button">↺ Restablecer vista</button>
         <input id="share-url" class="share-url" type="url" readonly aria-label="Enlace compartible" hidden>
         <p id="share-status" class="hint" style="margin:0;" role="status" aria-live="polite"></p>
       </div>
@@ -681,6 +709,7 @@
             <button id="center-on-p" class="ghost" type="button">Cortar en P</button>
           </div>
           <div class="check-row">
+            <button id="snap-p-surface" class="ghost" type="button">Poner P en superficie</button>
             <label class="check-pill"><input id="show-p-surface" type="checkbox"> Superficie k = f(P)</label>
             <label class="check-pill"><input id="show-tangent-plane" type="checkbox"> Plano tangente en P</label>
           </div>
@@ -719,6 +748,14 @@
           <span id="k-readout" class="readout">0.00</span>
           <label for="k-single-input">Valor exacto
             <input id="k-single-input" type="number" step="any" value="0" style="width:7.5rem;">
+          </label>
+          <label class="k-speed-control" for="k-speed">Velocidad
+            <select id="k-speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="3">3×</option>
+            </select>
           </label>
         </div>
 
@@ -781,16 +818,27 @@
           </div>
           <p id="slice-caption" class="slice-caption">Los niveles resaltados en trazo discontinuo coinciden con el 3D.</p>
           <div id="plot-2d" class="plot"></div>
+          <p id="plot-2d-hover" class="hover-readout" aria-live="polite">Pasa el cursor sobre el corte 2D para leer f(x, y, z).</p>
         </article>
       </div>
 
       <section id="panel-sim-topo" class="panel" style="margin-top:1rem">
         <h3 id="sim-topo-title">Modelo topográfico de tu ecuación: h(x, y) = f(x, y, 0)</h3>
+        <div class="z0-toolbar">
+          <label for="z0-slider">Plano z₀
+            <input id="z0-slider" type="range" min="-3" max="3" step="0.05" value="0" aria-label="Valor de z0">
+          </label>
+          <span id="z0-readout" class="readout">0.00</span>
+          <label for="z0-input">z₀ exacto
+            <input id="z0-input" type="number" step="any" value="0">
+          </label>
+        </div>
         <p id="sim-topo-empty" class="surface-empty" style="margin-bottom:0.75rem;" hidden></p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem">
-          <div id="sim-topo-3d" class="topo-plot" aria-label="Relieve 3D de f(x, y, 0)"></div>
-          <div id="sim-topo-2d" class="topo-plot" aria-label="Curvas de nivel y gradiente de f(x, y, 0)"></div>
+          <div id="sim-topo-3d" class="topo-plot" aria-label="Relieve 3D de f(x, y, z0)"></div>
+          <div id="sim-topo-2d" class="topo-plot" aria-label="Curvas de nivel y gradiente de f(x, y, z0)"></div>
         </div>
+        <p id="sim-topo-hover" class="hover-readout" aria-live="polite">Pasa el cursor sobre el mapa para leer h(x, y).</p>
         <div id="sim-topo-metrics" class="kpi-grid" aria-live="polite"></div>
       </section>
     </section>
@@ -861,10 +909,83 @@
       orbitRaf: 0, orbitAngle: Math.PI / 4, sweepRaf: 0, sweepDir: 1, sweepLastTs: 0, kRaf: 0, kDir: 1, kLastTs: 0,
       plot2dInitialized: false, userTopoKey: "", userTopoInitialized: false,
       pendingShare: null, slice: null, setupScrollY: 0, hasPushedGraphs: false,
+      currentExample: null, topoZ0: 0, navLockUntil: 0,
       particleColors: { rgb: "15, 107, 91", accentRgb: "79, 209, 184" }
     };
 
     const $ = (id) => document.getElementById(id);
+    const boundHoverPlots = new Set();
+
+    function bindContourHover(plotId, readoutId, defaultText, formatFn) {
+      const el = $(plotId), out = $(readoutId);
+      if (!el || !out || !el.on || boundHoverPlots.has(plotId)) return;
+      boundHoverPlots.add(plotId);
+      el.on("plotly_hover", (ev) => {
+        const pt = ev.points && ev.points[0];
+        if (!pt || !Number.isFinite(pt.x) || !Number.isFinite(pt.y)) return;
+        const val = Number.isFinite(pt.z) ? pt.z : NaN;
+        out.textContent = formatFn(pt.x, pt.y, val);
+      });
+      el.on("plotly_unhover", () => { out.textContent = defaultText; });
+    }
+
+    function setActiveSimNav(id) {
+      const container = document.querySelector(".sim-nav-links");
+      document.querySelectorAll(".sim-nav-links a").forEach((a) => {
+        const active = a.getAttribute("href") === "#" + id;
+        a.classList.toggle("is-active", active);
+        if (active) {
+          a.setAttribute("aria-current", "location");
+          if (container && container.scrollWidth > container.clientWidth) {
+            const left = a.offsetLeft - container.offsetLeft - (container.clientWidth - a.offsetWidth) / 2;
+            container.scrollLeft = Math.max(0, left);
+          }
+        } else {
+          a.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    function initSimNav() {
+      const nav = document.querySelector(".sim-top-nav");
+      const btn = $("theme-toggle");
+      const links = Array.from(document.querySelectorAll(".sim-nav-links a"));
+      const sectionIds = links.map((a) => a.getAttribute("href").slice(1));
+      const sections = sectionIds.map((id) => $(id)).filter(Boolean);
+
+      links.forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          const targetId = a.getAttribute("href").slice(1);
+          const target = $(targetId);
+          if (!target) return;
+          state.navLockUntil = performance.now() + 950;
+          if (nav) nav.classList.remove("is-hidden");
+          if (btn) btn.classList.remove("is-hidden");
+          setActiveSimNav(targetId);
+          target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+        });
+      });
+
+      const updateActiveFromScroll = () => {
+        if ($("graphs").hidden || !sections.length || performance.now() < state.navLockUntil) return;
+        const marker = window.innerHeight * 0.28;
+        let current = sections[0].id;
+        for (const sec of sections) {
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= marker) current = sec.id;
+        }
+        setActiveSimNav(current);
+      };
+
+      let scrollTick = false;
+      window.addEventListener("scroll", () => {
+        if (scrollTick || $("graphs").hidden) return;
+        scrollTick = true;
+        requestAnimationFrame(() => { scrollTick = false; updateActiveFromScroll(); });
+      }, { passive: true });
+      setActiveSimNav(sectionIds[0]);
+    }
 
     function syncParticleColors() {
       const styles = getComputedStyle(document.documentElement);
@@ -897,6 +1018,11 @@
         ticking = false;
         const y = window.scrollY;
         const delta = y - lastY;
+        if (performance.now() < state.navLockUntil) {
+          setHidden(false);
+          lastY = y;
+          return;
+        }
         if (y <= 64 || hasFocusInside()) {
           setHidden(false);
         } else if (delta > 8) {
@@ -1245,7 +1371,8 @@
         {
           type: "contour", x: xVals, y: yVals, z, colorscale: "Earth", ncontours: 14,
           contours: { coloring: "heatmap", showlabels: true, labelfont: { size: 10, color: "#0f172a" } },
-          line: { width: 1, color: "rgba(15,23,42,0.5)" }, colorbar: { title: "h", thickness: 12 }
+          line: { width: 1, color: "rgba(15,23,42,0.5)" }, colorbar: { title: "h", thickness: 12 },
+          hovertemplate: "x=%{x:.2f}, y=%{y:.2f}<br>h(x,y)=%{z:.3f}<extra></extra>"
         },
         ...buildGradientArrows({ min: -4, max: 4 }, { min: -4, max: 4 }, h, 7)
       ], {
@@ -1255,18 +1382,45 @@
         showlegend: false
       }, { responsive: true, displayModeBar: false });
 
+      bindContourHover(
+        "topo-2d", "topo-hover",
+        "Pasa el cursor sobre el mapa para leer h(x, y).",
+        (x, y, val) => `x = ${x.toFixed(2)}, y = ${y.toFixed(2)}  →  h(x, y) = ${Number.isFinite(val) ? formatNumber(val) : "indef."}`
+      );
       updateTopoMetrics($("topo-metrics"), { min: -4, max: 4 }, { min: -4, max: 4 }, h, 0.35);
+    }
+
+    function setZ0Bounds() {
+      const rz = state.ranges.z;
+      const sl = $("z0-slider"), inp = $("z0-input");
+      if (!sl || !inp) return;
+      sl.min = String(rz.min); sl.max = String(rz.max);
+      sl.step = String(Math.max(0.01, Number(((rz.max - rz.min) / 120).toPrecision(2))));
+      const clamped = Math.min(rz.max, Math.max(rz.min, Number.isFinite(state.topoZ0) ? state.topoZ0 : 0));
+      state.topoZ0 = clamped;
+      sl.value = String(clamped);
+      inp.value = String(Number(clamped.toPrecision(5)));
+      $("z0-readout").textContent = clamped.toFixed(2);
+    }
+
+    function updateTopoTitle() {
+      const z0Text = formatNumber(state.topoZ0);
+      $("sim-topo-title").textContent = `Modelo topográfico de tu ecuación: h(x, y) = f(x, y, ${z0Text})`;
+      $("sim-topo-3d").setAttribute("aria-label", `Relieve 3D de f(x, y, ${z0Text})`);
+      $("sim-topo-2d").setAttribute("aria-label", `Curvas de nivel y gradiente de f(x, y, ${z0Text})`);
     }
 
     function renderUserTopography() {
       if (!state.compiled || $("graphs").hidden) return;
-      const rx = state.ranges.x, ry = state.ranges.y;
-      const key = `${state.formula}|${rx.min},${rx.max}|${ry.min},${ry.max}`;
+      const rx = state.ranges.x, ry = state.ranges.y, z0 = state.topoZ0;
+      const z0Label = formatNumber(z0);
+      updateTopoTitle();
+      const key = `${state.formula}|${rx.min},${rx.max}|${ry.min},${ry.max}|z0=${z0}`;
       if (state.userTopoKey === key) return;
       state.userTopoKey = key;
 
       const n = 40, xs = linspace(n, rx), ys = linspace(n, ry);
-      const scope = { x: 0, y: 0, z: 0 };
+      const scope = { x: 0, y: 0, z: z0 };
       let finiteCount = 0, minV = Infinity, maxV = -Infinity;
 
       const z = ys.map((y) => {
@@ -1283,15 +1437,17 @@
 
       const emptyEl = $("sim-topo-empty");
       if (finiteCount < 4) {
-        emptyEl.textContent = "f(x, y, 0) no tiene suficientes valores finitos en este rango.";
+        emptyEl.textContent = `f(x, y, ${z0Label}) no tiene suficientes valores finitos en este rango.`;
         emptyEl.hidden = false;
         Plotly.purge("sim-topo-3d"); Plotly.purge("sim-topo-2d");
+        boundHoverPlots.delete("sim-topo-2d");
+        $("sim-topo-hover").textContent = "Pasa el cursor sobre el mapa para leer h(x, y).";
         $("sim-topo-metrics").replaceChildren();
         state.userTopoInitialized = false; return;
       }
       emptyEl.hidden = true;
 
-      const evalH = (x, y) => safeEval(state.compiled, { x, y, z: 0 });
+      const evalH = (x, y) => safeEval(state.compiled, { x, y, z: z0 });
       const tc = plotThemeColors();
       const aspect = computeTopoAspectRatio(rx, ry, z, minV, maxV);
       const rb = gridRobustBounds(z);
@@ -1303,7 +1459,7 @@
           bgcolor: tc.paperBg, aspectmode: "manual", aspectratio: aspect,
           xaxis: { title: "x", gridcolor: tc.gridColor, showbackground: true, backgroundcolor: tc.wall, showspikes: false },
           yaxis: { title: "y", gridcolor: tc.gridColor, showbackground: true, backgroundcolor: tc.wall, showspikes: false },
-          zaxis: { title: "f(x,y,0)", gridcolor: tc.gridColor, showbackground: true, backgroundcolor: tc.wall, showspikes: false },
+          zaxis: { title: `f(x,y,${z0Label})`, gridcolor: tc.gridColor, showbackground: true, backgroundcolor: tc.wall, showspikes: false },
           camera: { eye: { x: 1.5, y: 1.5, z: 1.1 } }
         },
         uirevision: "sim-topo-3d"
@@ -1318,7 +1474,8 @@
         {
           type: "contour", x: xs, y: ys, z, colorscale: "Earth",
           ...contourCfg,
-          colorbar: { title: "h", thickness: 12 }, connectgaps: false
+          colorbar: { title: "h", thickness: 12 }, connectgaps: false,
+          hovertemplate: `x=%{x:.2f}, y=%{y:.2f}<br>f(x,y,${z0Label})=%{z:.3f}<extra></extra>`
         },
         ...buildGradientArrows(rx, ry, evalH, 7)
       ];
@@ -1337,13 +1494,18 @@
         Plotly.react("sim-topo-3d", traces3d, layout3d, { responsive: true, displayModeBar: false });
         Plotly.react("sim-topo-2d", traces2d, layout2d, { responsive: true, displayModeBar: false });
       }
+      bindContourHover(
+        "sim-topo-2d", "sim-topo-hover",
+        "Pasa el cursor sobre el mapa para leer h(x, y).",
+        (x, y, val) => `x = ${x.toFixed(2)}, y = ${y.toFixed(2)}, z₀ = ${formatNumber(state.topoZ0)}  →  h(x, y) = ${Number.isFinite(val) ? formatNumber(val) : "indef."}`
+      );
       const span = Math.max(1e-3, ((hasSpike ? rb.p95 - rb.p05 : maxV - minV)) / 14);
       updateTopoMetrics($("sim-topo-metrics"), rx, ry, evalH, Number(span.toPrecision(2)));
       if (Math.abs(maxV - minV) < 1e-12) {
-        emptyEl.textContent = `Nota: f(x, y, 0) es constante en este rango (h = ${formatNumber(minV)}).`;
+        emptyEl.textContent = `Nota: f(x, y, ${z0Label}) es constante en este rango (h = ${formatNumber(minV)}).`;
         emptyEl.hidden = false;
       } else if (hasSpike) {
-        emptyEl.textContent = "Nota: f(x, y, 0) tiene valores extremos o singularidad; la escala de curvas se ajusta a los percentiles 5%–95%.";
+        emptyEl.textContent = `Nota: f(x, y, ${z0Label}) tiene valores extremos o singularidad; la escala de curvas se ajusta a los percentiles 5%–95%.`;
         emptyEl.hidden = false;
       }
     }
@@ -1358,7 +1520,7 @@
     function stopK() {
       if (state.kRaf) { cancelAnimationFrame(state.kRaf); state.kRaf = 0; state.kLastTs = 0; }
       const btn = $("play-k");
-      if (btn) { btn.classList.remove("active"); btn.textContent = "Animar k"; btn.setAttribute("aria-pressed", "false"); }
+      if (btn) { btn.classList.remove("active", "is-playing"); btn.textContent = "▶ Animar k"; btn.setAttribute("aria-pressed", "false"); }
     }
     function stopAnimations() {
       stopK();
@@ -1881,20 +2043,121 @@
       stopAnimations();
       if (!$("single-k-mode").checked) { $("single-k-mode").checked = true; $("compare-enabled").checked = false; syncLevelUI(); }
       const sl = $("k-slider"), btn = $("play-k");
-      btn.classList.add("active"); btn.textContent = "Pausar k"; btn.setAttribute("aria-pressed", "true");
+      btn.classList.add("active", "is-playing"); btn.textContent = "⏸ Pausar k"; btn.setAttribute("aria-pressed", "true");
       const minInterval = window.innerWidth < 640 ? 150 : 110;
       const step = (ts) => {
         if ($("graphs").hidden) { stopK(); return; }
         if (!state.kLastTs || ts - state.kLastTs >= minInterval) {
           state.kLastTs = ts;
+          const speed = Number($("k-speed").value) || 1;
           const min = Number(sl.min), max = Number(sl.max);
-          let v = Number(sl.value) + state.kDir * (max - min) / 64;
+          let v = Number(sl.value) + state.kDir * ((max - min) / 64) * speed;
           if (v >= max) { v = max; state.kDir = -1; } else if (v <= min) { v = min; state.kDir = 1; }
           setK(v);
         }
         state.kRaf = requestAnimationFrame(step);
       };
       state.kRaf = requestAnimationFrame(step);
+    }
+
+    function snapPointToSurface() {
+      if (!state.compiled || !state.volume) return;
+      const errEl = $("gradient-error");
+      let targetK = NaN;
+      if ($("compare-enabled").checked) targetK = parseStrictNumber($("compare-k-1").value);
+      else if ($("single-k-mode").checked) targetK = parseStrictNumber($("k-single-input").value);
+      else {
+        const kMin = parseStrictNumber($("k-min").value), kMax = parseStrictNumber($("k-max").value);
+        if (Number.isFinite(kMin) && Number.isFinite(kMax)) targetK = (kMin + kMax) / 2;
+      }
+      if (!Number.isFinite(targetK) || !rangeInVolume(targetK, targetK)) {
+        errEl.textContent = "La superficie actual está vacía en este rango; ajusta k o los límites.";
+        return;
+      }
+      const cur = {
+        x: parseStrictNumber($("gradient-x").value),
+        y: parseStrictNumber($("gradient-y").value),
+        z: parseStrictNumber($("gradient-z").value)
+      };
+      const hasCur = [cur.x, cur.y, cur.z].every(Number.isFinite);
+      const vol = state.volume;
+      let bestIdx = -1, bestScore = Infinity;
+      const span = robustValueSpan();
+      for (let i = 0; i < vol.value.length; i += 1) {
+        const v = vol.value[i];
+        if (!Number.isFinite(v)) continue;
+        const valErr = Math.abs(v - targetK) / span;
+        if (valErr > 0.2) continue;
+        const dist = hasCur ? Math.hypot(vol.x[i] - cur.x, vol.y[i] - cur.y, vol.z[i] - cur.z) : 0;
+        const score = valErr * 10 + dist * 0.15;
+        if (score < bestScore) { bestScore = score; bestIdx = i; }
+      }
+      if (bestIdx < 0) {
+        for (let i = 0; i < vol.value.length; i += 1) {
+          const v = vol.value[i];
+          if (!Number.isFinite(v)) continue;
+          const err = Math.abs(v - targetK);
+          if (err < bestScore) { bestScore = err; bestIdx = i; }
+        }
+      }
+      if (bestIdx < 0) { errEl.textContent = "No se encontró un punto cercano sobre la superficie."; return; }
+      let P = { x: vol.x[bestIdx], y: vol.y[bestIdx], z: vol.z[bestIdx] };
+      const clampAxis = (a, v) => Math.min(state.ranges[a].max, Math.max(state.ranges[a].min, v));
+      for (let it = 0; it < 6; it += 1) {
+        const fv = safeEval(state.compiled, P);
+        if (!Number.isFinite(fv)) break;
+        const diff = targetK - fv;
+        if (Math.abs(diff) < 1e-6) break;
+        const eps = 1e-4;
+        const g = ["x", "y", "z"].map((a) => {
+          if (state.gradientCompiled) {
+            const idx = a === "x" ? 0 : a === "y" ? 1 : 2;
+            const sv = safeEval(state.gradientCompiled[idx], P);
+            if (Number.isFinite(sv)) return sv;
+          }
+          const h = Math.max(eps, (state.ranges[a].max - state.ranges[a].min) / 1e4);
+          return (safeEval(state.compiled, { ...P, [a]: P[a] + h }) - safeEval(state.compiled, { ...P, [a]: P[a] - h })) / (2 * h);
+        });
+        const g2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2];
+        if (!Number.isFinite(g2) || g2 < 1e-10) break;
+        P = {
+          x: clampAxis("x", P.x + (diff * g[0]) / g2),
+          y: clampAxis("y", P.y + (diff * g[1]) / g2),
+          z: clampAxis("z", P.z + (diff * g[2]) / g2)
+        };
+      }
+      ["x", "y", "z"].forEach((a) => { $("gradient-" + a).value = String(Number(P[a].toFixed(3))); });
+      updateGradient(); draw3d(); draw2d();
+    }
+
+    function resetView() {
+      if (!state.compiled) return;
+      stopAnimations();
+      const defMesh = window.innerWidth < 640 ? LAPTOP_N3 : DEFAULT_N3;
+      state.mesh2d = window.innerWidth < 640 ? LAPTOP_N2 : N2;
+      for (const a of ["x", "y", "z"]) {
+        $(a + "-min").value = String(DEFAULT_RANGE.min);
+        $(a + "-max").value = String(DEFAULT_RANGE.max);
+      }
+      $("mesh-density").value = String(defMesh);
+      const ex = state.currentExample;
+      const defP = (ex && ex.gradientPoint) ? ex.gradientPoint : { x: 1, y: 0, z: 0 };
+      for (const a of ["x", "y", "z"]) $("gradient-" + a).value = String(defP[a]);
+      $("slice-axis").value = "z";
+      $("slice-value").value = "0";
+      $("slice-style").value = "hybrid";
+      $("single-k-mode").checked = true;
+      $("compare-enabled").checked = false;
+      $("k-speed").value = "1";
+      state.topoZ0 = 0;
+      state.volumeSettings = "";
+      state.slice = null;
+      state.userTopoKey = "";
+      openGraphs(ex).then(() => {
+        if ($("plot-3d") && $("plot-3d").data) {
+          Plotly.relayout("plot-3d", { "scene.camera.eye": { x: 1.55, y: 1.55, z: 1.15 } });
+        }
+      });
     }
 
     function sliceAxes(axis, fixed) {
@@ -1931,7 +2194,8 @@
         colorscale: [[0, "#1d4ed8"], [0.25, "#0891b2"], [0.5, "#f8fafc"], [0.75, "#d97706"], [1, "#b91c1c"]],
         ...(contourCfg.zauto === false ? {} : { zmid: 0 }),
         ...contourCfg,
-        colorbar: { title: "k", thickness: 12 }, connectgaps: false
+        colorbar: { title: "k", thickness: 12 }, connectgaps: false,
+        hovertemplate: `${plane.hT}=%{x:.2f}, ${plane.vT}=%{y:.2f}<br>f=%{z:.3f}<extra></extra>`
       }];
 
       hl.forEach((lvl) => {
@@ -1973,6 +2237,17 @@
 
       if (!state.plot2dInitialized) { Plotly.newPlot("plot-2d", traces, layout, { responsive: true, displayModeBar: false }); state.plot2dInitialized = true; }
       else Plotly.react("plot-2d", traces, layout, { responsive: true, displayModeBar: false });
+      bindContourHover(
+        "plot-2d", "plot-2d-hover",
+        "Pasa el cursor sobre el corte 2D para leer f(x, y, z).",
+        (hVal, vVal, fVal) => {
+          const ax = $("slice-axis").value;
+          const fx = Number($("slice-value").value);
+          const hName = ax === "x" ? "y" : "x";
+          const vName = ax === "z" ? "y" : "z";
+          return `${hName} = ${hVal.toFixed(2)}, ${vName} = ${vVal.toFixed(2)}, ${ax} = ${fx.toFixed(2)}  →  f = ${Number.isFinite(fVal) ? formatNumber(fVal) : "indef."}`;
+        }
+      );
     }
 
     function readRangeSettings() {
@@ -2007,6 +2282,9 @@
         p.set("u" + a, String($("dir-" + a).value));
       }
       p.set("density", String(state.mesh3d)); p.set("axis", $("slice-axis").value); p.set("val", $("slice-value").value); p.set("style", $("slice-style").value);
+      p.set("theme", document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+      p.set("z0", String(state.topoZ0));
+      p.set("kspeed", $("k-speed").value);
       p.set("psurf", $("show-p-surface").checked ? "1" : "0"); p.set("tplane", $("show-tangent-plane").checked ? "1" : "0");
       p.set("mode", $("compare-enabled").checked ? "cmp" : ($("single-k-mode").checked ? "single" : "range"));
       p.set("k", $("k-single-input").value); p.set("kmin", $("k-min").value); p.set("kmax", $("k-max").value);
@@ -2018,7 +2296,7 @@
       const key = readRangeSettings(); if (!key) return;
       const job = ++state.job;
       $("graph-name").textContent = state.name; $("graph-desc").textContent = state.desc; tex($("graph-formula"), "f(x,y,z) = " + math.parse(state.formula).toTex());
-      setSliceBounds(); setMathKeyboard(false);
+      setSliceBounds(); setZ0Bounds(); updateTopoTitle(); setMathKeyboard(false);
       showScreen("graphs", { pushHistory: Boolean(opts.pushHistory), fromHistory: Boolean(opts.fromHistory) });
       setStatus("Calculando…", true); $("graphs").classList.add("busy");
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -2064,7 +2342,7 @@
         btn.addEventListener("click", () => {
           try {
             const c = compileFormula(ex.formula);
-            Object.assign(state, { mode: "example", name: ex.name, desc: ex.desc, formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
+            Object.assign(state, { mode: "example", currentExample: ex, name: ex.name, desc: ex.desc, formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
             if (ex.gradientPoint) for (const a of ["x", "y", "z"]) $("gradient-" + a).value = String(ex.gradientPoint[a]);
             $("single-k-mode").checked = true; $("compare-enabled").checked = false;
             $("formula-error").textContent = "";
@@ -2116,7 +2394,7 @@
         state.mesh3d = LAPTOP_N3;
         state.mesh2d = LAPTOP_N2;
       }
-      initTheme(); initThemeAutoHide(); initParticles(); renderExamples(); renderMathKeyboard(); initScrollMotion();
+      initTheme(); initThemeAutoHide(); initSimNav(); initParticles(); renderExamples(); renderMathKeyboard(); initScrollMotion();
 
       window.addEventListener("popstate", (ev) => {
         if (ev.state && ev.state.view === "graphs" && state.compiled) {
@@ -2136,7 +2414,7 @@
         e.preventDefault();
         try {
           const c = compileFormula($("formula").value);
-          Object.assign(state, { mode: "custom", name: "Tu función", desc: "Superficies de nivel personalizadas.", formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
+          Object.assign(state, { mode: "custom", currentExample: null, name: "Tu función", desc: "Superficies de nivel personalizadas.", formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
           $("formula-error").textContent = ""; openGraphs(null, { pushHistory: true });
         } catch (err) { $("formula-error").textContent = err.message; }
       });
@@ -2169,9 +2447,20 @@
 
       $("k-slider").addEventListener("input", () => { stopK(); setK($("k-slider").value); });
       $("k-single-input").addEventListener("change", () => { stopK(); const v = parseStrictNumber($("k-single-input").value); if (Number.isFinite(v)) setK(v); else $("k-error").textContent = "Ingresa un valor numérico válido para k."; });
-      const play = Object.assign(document.createElement("button"), { id: "play-k", type: "button", className: "ghost", textContent: "Animar k" });
+      const play = Object.assign(document.createElement("button"), { id: "play-k", type: "button", className: "ghost", textContent: "▶ Animar k" });
       play.setAttribute("aria-pressed", "false");
       $("single-k-controls").append(play); play.addEventListener("click", toggleK);
+      $("snap-p-surface").addEventListener("click", snapPointToSurface);
+      $("reset-view").addEventListener("click", resetView);
+      const applyZ0 = (raw) => {
+        const v = parseStrictNumber(String(raw));
+        if (!Number.isFinite(v)) return;
+        state.topoZ0 = Math.min(state.ranges.z.max, Math.max(state.ranges.z.min, v));
+        setZ0Bounds();
+        if (state.compiled) renderUserTopography();
+      };
+      $("z0-slider").addEventListener("input", () => applyZ0($("z0-slider").value));
+      $("z0-input").addEventListener("change", () => applyZ0($("z0-input").value));
 
       $("single-k-mode").addEventListener("change", () => { stopK(); if ($("single-k-mode").checked) $("compare-enabled").checked = false; syncLevelUI(); if (state.volume) { draw3d(); draw2d(); } });
       $("compare-enabled").addEventListener("change", () => { stopK(); if ($("compare-enabled").checked) $("single-k-mode").checked = false; syncLevelUI(); if (state.volume) { draw3d(); draw2d(); } });
@@ -2223,8 +2512,11 @@
         $("single-k-mode").checked = mode === "single"; $("compare-enabled").checked = mode === "cmp";
         if (["x", "y", "z"].includes(p.get("axis"))) $("slice-axis").value = p.get("axis");
         if (["hybrid", "lines", "heatmap"].includes(p.get("style"))) $("slice-style").value = p.get("style");
+        if (["dark", "light"].includes(p.get("theme"))) applyTheme(p.get("theme"));
+        if (["0.5", "1", "2", "3"].includes(p.get("kspeed"))) $("k-speed").value = p.get("kspeed");
+        state.topoZ0 = num("z0", 0);
         readRangeSettings();
-        setSliceBounds();
+        setSliceBounds(); setZ0Bounds();
         const sharedVal = num("val", 0);
         const axR = state.ranges[$("slice-axis").value];
         $("slice-value").value = String(Math.min(axR.max, Math.max(axR.min, sharedVal)));
