@@ -127,7 +127,7 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       #bg-particles, .scroll-progress, .calc-ambient-sheen { display: none; }
-      .reveal, .reveal-delay-1, .reveal-delay-2, .calc-animated { animation: none !important; }
+      .reveal, .reveal-delay-1, .reveal-delay-2, .calc-animated, #play-k.active, .status-dot { animation: none !important; }
       .scroll-reveal, .stagger-item { opacity: 1 !important; transform: none !important; transition: none !important; }
       *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
@@ -168,7 +168,7 @@
       will-change: transform, opacity;
     }
     .ej-kicker { display: inline-block; margin-bottom: 1.2rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4fd1b8; }
-    .ej-hero h1 { margin: 0 0 1.4rem; font-size: clamp(2.8rem, 7vw, 5.4rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; color: #ffffff; }
+    .ej-hero h1 { margin: 0 0 1.4rem; font-size: clamp(2.15rem, 7vw, 5.4rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; color: #ffffff; }
     .ej-hero p { max-width: 34rem; margin: 0 0 2.2rem; font-size: clamp(1.08rem, 2vw, 1.32rem); color: rgba(236, 242, 243, 0.78); }
     .ej-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; }
     .ej-btn-primary, .ej-btn-ghost {
@@ -208,6 +208,7 @@
     .ej-case-row span { font-size: 0.9rem; color: var(--muted); }
     @media (max-width: 680px) { .ej-case-row { grid-template-columns: 1fr; gap: 0.25rem; } }
 
+    .sim-shell { width: min(1160px, calc(100% - 2rem)); margin: 0 auto; padding: 0 0 3.5rem; position: relative; z-index: 1; }
     main { width: min(1160px, calc(100% - 2rem)); margin: 0 auto; padding: 0 0 3.5rem; }
     .story-section { padding: 3.5rem 0 1.75rem; scroll-margin-top: 4.5rem; }
     .section-head { text-align: center; max-width: 44rem; margin: 0 auto 2rem; }
@@ -262,10 +263,10 @@
     input[type="text"] { font-family: Consolas, "Cascadia Mono", monospace; }
 
     .formula-editor { position: relative; }
-    .keyboard-toggle { position: absolute; right: 0.45rem; top: 50%; width: 2.25rem; min-height: 2.25rem; padding: 0; transform: translateY(-50%); border: 1px solid var(--line); border-radius: 9px; background: var(--card-alt); color: var(--accent-dark); font-size: 1.1rem; }
-    .formula-editor input { padding-right: 3.1rem; }
+    .keyboard-toggle { position: absolute; right: 0.3rem; top: 50%; width: 2.75rem; min-height: 2.75rem; padding: 0; transform: translateY(-50%); border: 1px solid var(--line); border-radius: 9px; background: var(--card-alt); color: var(--accent-dark); font-size: 1.1rem; }
+    .formula-editor input { padding-right: 3.35rem; }
     .math-keyboard { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.7rem; padding: 0.65rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card-alt); }
-    .math-key { min-height: 2.6rem; border: 1px solid var(--line-strong); border-radius: 9px; background: #fff; color: var(--ink); font-family: Consolas, monospace; font-weight: 650; }
+    .math-key { min-height: 2.75rem; border: 1px solid var(--line-strong); border-radius: 9px; background: #fff; color: var(--ink); font-family: Consolas, monospace; font-weight: 650; }
     .math-key:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
     .math-key.operator { background: #e8f0ed; }
     .math-key.action { background: #e4ddd0; font-family: "Segoe UI", system-ui, sans-serif; }
@@ -276,7 +277,7 @@
     .error { min-height: 1.25em; margin: 0.3rem 0 0.65rem; color: var(--danger); font-weight: 600; font-size: 0.92rem; }
 
     button { font: inherit; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }
-    .primary, .ghost { min-height: 2.55rem; border-radius: 999px; padding: 0.52rem 1.05rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.92rem; white-space: nowrap; }
+    .primary, .ghost { min-height: 2.75rem; border-radius: 999px; padding: 0.52rem 1.05rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.92rem; white-space: nowrap; }
     .primary { border: 0; background: var(--accent); color: #fff; font-weight: 650; box-shadow: 0 6px 16px rgba(15, 107, 91, 0.22); }
     .primary:hover { background: var(--accent-dark); }
     .ghost { border: 1px solid var(--line-strong); background: #fff; color: var(--ink); font-weight: 600; text-decoration: none; }
@@ -287,15 +288,19 @@
     #graphs:not([hidden]) { animation: fadeUp .45s var(--ease-editorial) both; }
 
     .sim-top-nav {
-      position: sticky; top: 0.65rem; z-index: 20;
+      position: sticky; top: 0.65rem; z-index: 25;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;
-      margin: 0 0 1rem; padding: 0.65rem 0.85rem;
+      margin: 0 0 1rem; padding: 0.6rem 0.85rem;
       border: 1px solid var(--line); border-radius: 16px;
-      background: rgba(252, 250, 244, 0.92); backdrop-filter: blur(12px); box-shadow: var(--shadow-sm);
+      background: rgba(252, 250, 244, 0.94); backdrop-filter: blur(10px); box-shadow: var(--shadow-sm);
+      transition: opacity 0.25s var(--ease-editorial), transform 0.28s var(--ease-editorial);
+      will-change: opacity, transform;
     }
-    .sim-nav-links { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .sim-top-nav.is-hidden { opacity: 0; transform: translateY(-140%); pointer-events: none; }
+    .sim-nav-links { display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .sim-nav-links a {
-      padding: 0.36rem 0.72rem; border-radius: 999px; font-size: 0.86rem; font-weight: 650;
+      display: inline-flex; align-items: center; gap: 0.28rem; min-height: 2.5rem;
+      padding: 0.4rem 0.78rem; border-radius: 999px; font-size: 0.86rem; font-weight: 650;
       color: var(--muted); text-decoration: none; border: 1px solid transparent;
       transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
@@ -305,17 +310,23 @@
       display: flex; gap: 1rem; align-items: center;
       margin: 0 0 0.9rem; padding: 0.85rem 1.05rem;
       border: 1px solid var(--line); border-radius: 16px;
-      background: rgba(252, 250, 244, 0.92); backdrop-filter: blur(12px); box-shadow: var(--shadow-sm);
+      background: rgba(252, 250, 244, 0.94); backdrop-filter: blur(10px); box-shadow: var(--shadow-sm);
     }
     .graph-bar h2 { margin-bottom: 0.15rem; }
     .formula { margin: 0; word-break: break-word; font-family: Consolas, monospace; font-size: 0.92rem; color: var(--accent-dark); }
 
+    @media (min-width: 641px) and (max-width: 1420px) {
+      .sim-top-nav { padding-right: 7.4rem; }
+    }
     @media (max-width: 640px) {
-      .theme-switch { top: 0.6rem; right: 0.65rem; padding: 0.36rem 0.62rem 0.36rem 0.45rem; font-size: 0.8rem; }
+      .theme-switch { top: 1rem; right: 1.45rem; min-height: 2.5rem; padding: 0.36rem 0.68rem 0.36rem 0.48rem; font-size: 0.8rem; }
       .switch-track { width: 1.95rem; height: 1.1rem; }
       .switch-thumb { width: 0.8rem; height: 0.8rem; }
       .theme-switch[aria-checked="true"] .switch-thumb { transform: translateX(0.85rem); }
-      .sim-top-nav { padding-right: 6.2rem; }
+      .sim-top-nav { gap: 0.4rem; padding: 0.5rem 0.65rem; }
+      .sim-top-nav #back { margin-right: 6.2rem; }
+      .sim-nav-links { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 0.15rem; -webkit-overflow-scrolling: touch; }
+      .sim-nav-links a { flex-shrink: 0; white-space: nowrap; }
     }
 
     .status { margin: 0 0 0.75rem; font-weight: 650; color: var(--accent-dark); display: inline-flex; align-items: center; gap: 0.5rem; }
@@ -352,8 +363,8 @@
     .comparison-controls input[type="number"] { width: 6.4rem; }
 
     .check-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
-    .check-pill { display: inline-flex; gap: 0.45rem; align-items: center; margin: 0; padding: 0.42rem 0.85rem; border-radius: 999px; background: var(--card-alt); border: 1px solid var(--line); font-weight: 600; font-size: 0.9rem; cursor: pointer; }
-    .check-pill input { accent-color: var(--accent); }
+    .check-pill { display: inline-flex; gap: 0.5rem; align-items: center; min-height: 2.6rem; margin: 0; padding: 0.46rem 0.92rem; border-radius: 999px; background: var(--card-alt); border: 1px solid var(--line); font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .check-pill input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; }
 
     .result-box {
       margin-top: 0.75rem;
@@ -384,21 +395,21 @@
 
     .slice-toolbar {
       display: grid;
-      grid-template-columns: auto minmax(140px, 1fr) auto auto;
-      gap: 0.7rem 0.9rem;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.85rem 1.1rem;
       align-items: center;
-      padding: 0.75rem 0.9rem;
+      padding: 0.95rem;
       border-radius: 14px;
       background: var(--card-alt);
       border: 1px solid var(--line);
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.9rem;
     }
     .slice-toolbar label { margin: 0; display: inline-flex; align-items: center; gap: 0.45rem; }
     .slice-toolbar select { width: auto; min-width: 5.5rem; }
-    @media (max-width: 640px) {
-      .slice-toolbar { grid-template-columns: 1fr 1fr; }
-      .slice-toolbar input[type="range"] { grid-column: 1 / -1; width: 100%; }
-    }
+    .slice-toolbar > label:first-child { grid-area: 1 / 1; }
+    .slice-toolbar > label:last-child { grid-area: 1 / 2; }
+    .slice-toolbar > input[type="range"] { grid-area: 2 / 1; width: 100%; }
+    .slice-toolbar > .readout { grid-area: 2 / 2; justify-self: end; }
 
     input[type="range"] { width: min(240px, 65vw); accent-color: var(--accent); }
     .readout { display: inline-block; min-width: 3.8rem; padding: 0.26rem 0.55rem; border-radius: 8px; background: #fff; border: 1px solid var(--line); text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent-dark); }
@@ -434,33 +445,41 @@
     :root[data-theme="dark"] .sim-top-nav,
     :root[data-theme="dark"] .graph-bar { background: rgba(22, 32, 35, 0.92); }
     :root[data-theme="dark"] .tangent-eq { background: #2c220d; border-color: #6b5219; color: #fde68a; }
+    :root[data-theme="dark"] .surface-empty { background: #2c220d; border-color: #6b5219; color: #fde68a; }
+    :root[data-theme="dark"] .math-key.operator { background: #16302b; }
+    :root[data-theme="dark"] .math-key.action { background: #272e31; }
 
     @media (min-width: 860px) {
       .topo-grid { grid-template-columns: 1fr 1fr; align-items: start; }
     }
 
     #play-k.active { animation: pulseDot 1.4s ease-in-out infinite; }
-    .roomy { padding: 2rem; line-height: 1.7; }
-    .roomy .coord-row, .roomy .coord-row-3 { gap: 1.1rem; margin-top: 1.2rem; }
-    .roomy .check-row, .dir-presets { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.2rem; }
-    .math-cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 1.5rem; }
-    .math-cards > div { padding: 1.1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card-alt); text-align: center; overflow-x: auto; }
-    .math-cards small { display: block; color: var(--muted); margin-bottom: 0.5rem; }
-    .tangent-eq { margin-top: 1.2rem; padding: 1.1rem; overflow-x: auto; text-align: center; }
-    .dir-out { display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; margin-top: 1.5rem; }
+    .roomy { padding: 1.65rem; line-height: 1.65; }
+    .roomy .coord-row, .roomy .coord-row-3 { gap: 0.95rem; margin-top: 1.1rem; }
+    .roomy .check-row, .dir-presets { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.1rem; }
+    .math-cards { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 1.3rem; }
+    .math-cards > div { padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card-alt); text-align: center; overflow-x: auto; }
+    .math-cards small { display: block; color: var(--muted); margin-bottom: 0.45rem; }
+    .tangent-eq { margin-top: 1.1rem; padding: 0.95rem; overflow-x: auto; text-align: center; }
+    .dir-out { display: flex; flex-wrap: wrap; gap: 1.6rem; align-items: center; margin-top: 1.3rem; }
     .dir-out svg { width: 220px; max-width: 100%; margin: 0 auto; }
-    .dir-text { flex: 1 1 300px; }
-    .dir-big { font-size: 1.5rem; font-weight: 700; }
-    .slice-toolbar { gap: 1.1rem 1.5rem; padding: 1.2rem; margin-bottom: 1.1rem; }
-    .slice-caption { line-height: 1.8; }
+    .dir-text { flex: 1 1 260px; }
+    .dir-big { font-size: 1.35rem; font-weight: 700; }
+    .slice-caption { line-height: 1.65; }
     @media (min-width: 860px) {
       .plots { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
     }
-    .slice-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
-    .slice-toolbar > label:first-child { grid-area: 1 / 1; }
-    .slice-toolbar > label:last-child { grid-area: 1 / 2; }
-    .slice-toolbar > input[type="range"] { grid-area: 2 / 1; width: 100%; }
-    .slice-toolbar > .readout { grid-area: 2 / 2; justify-self: end; }
+    @media (max-width: 640px) {
+      .panel, .roomy { padding: 1.05rem; }
+      .math-keyboard { gap: 0.32rem; padding: 0.5rem; }
+      .dir-presets .ghost { flex: 1 1 100%; }
+      .slice-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.7rem; padding: 0.8rem; }
+      .slice-toolbar > label:first-child { grid-area: 1 / 1; flex-direction: column; align-items: stretch; gap: 0.25rem; }
+      .slice-toolbar > label:last-child { grid-area: 1 / 2; flex-direction: column; align-items: stretch; gap: 0.25rem; }
+      .slice-toolbar select { width: 100%; min-width: 0; }
+      .slice-toolbar > input[type="range"] { grid-area: 2 / 1 / 3 / 3; width: 100%; }
+      .slice-toolbar > .readout { grid-area: 3 / 1 / 4 / 3; justify-self: center; }
+    }
   </style>
 </head>
 <body>
@@ -589,7 +608,7 @@
     </main>
   </section>
 
-  <main>
+  <div class="sim-shell">
     <section id="graphs" hidden>
       <nav class="sim-top-nav reveal" aria-label="Navegación del simulador">
         <button id="back" class="ghost" type="button">← Volver</button>
@@ -775,7 +794,7 @@
         <div id="sim-topo-metrics" class="kpi-grid" aria-live="polite"></div>
       </section>
     </section>
-  </main>
+  </div>
 
   <script>
     function loadScript(src) {
@@ -839,30 +858,46 @@
       volume: null, valueBounds: null, volumeFormula: "", volumeSettings: "",
       ranges: { x: { ...DEFAULT_RANGE }, y: { ...DEFAULT_RANGE }, z: { ...DEFAULT_RANGE } },
       mesh3d: DEFAULT_N3, mesh2d: N2,
-      orbitRaf: 0, orbitAngle: Math.PI / 4, sweepRaf: 0, sweepDir: 1, sweepLastTs: 0,
+      orbitRaf: 0, orbitAngle: Math.PI / 4, sweepRaf: 0, sweepDir: 1, sweepLastTs: 0, kRaf: 0, kDir: 1, kLastTs: 0,
       plot2dInitialized: false, userTopoKey: "", userTopoInitialized: false,
-      pendingShare: null, slice: null
+      pendingShare: null, slice: null, setupScrollY: 0, hasPushedGraphs: false,
+      particleColors: { rgb: "15, 107, 91", accentRgb: "79, 209, 184" }
     };
 
     const $ = (id) => document.getElementById(id);
 
+    function syncParticleColors() {
+      const styles = getComputedStyle(document.documentElement);
+      state.particleColors.rgb = styles.getPropertyValue("--particle-rgb").trim() || "15, 107, 91";
+      state.particleColors.accentRgb = styles.getPropertyValue("--particle-accent-rgb").trim() || "79, 209, 184";
+    }
+
+    function prefersReducedMotion() {
+      return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+
     function initThemeAutoHide() {
       const btn = $("theme-toggle");
-      if (!btn) return;
-      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const nav = document.querySelector(".sim-top-nav");
+      if (!btn && !nav) return;
       let lastY = window.scrollY;
       let ticking = false;
 
       const setHidden = (hidden) => {
-        if (reduced) { btn.classList.remove("is-hidden"); return; }
-        btn.classList.toggle("is-hidden", hidden);
+        if (btn) btn.classList.toggle("is-hidden", hidden);
+        if (nav) nav.classList.toggle("is-hidden", hidden);
+      };
+
+      const hasFocusInside = () => {
+        const active = document.activeElement;
+        return Boolean((btn && (active === btn || btn.contains(active))) || (nav && nav.contains(active)));
       };
 
       const update = () => {
         ticking = false;
         const y = window.scrollY;
         const delta = y - lastY;
-        if (y <= 64 || document.activeElement === btn) {
+        if (y <= 64 || hasFocusInside()) {
           setHidden(false);
         } else if (delta > 8) {
           setHidden(true);
@@ -875,7 +910,8 @@
       window.addEventListener("scroll", () => {
         if (!ticking) { ticking = true; requestAnimationFrame(update); }
       }, { passive: true });
-      btn.addEventListener("focus", () => setHidden(false));
+      if (btn) btn.addEventListener("focusin", () => setHidden(false));
+      if (nav) nav.addEventListener("focusin", () => setHidden(false));
     }
 
     function initScrollMotion() {
@@ -944,21 +980,23 @@
       window.addEventListener("pointerleave", () => { pointer.x = -9999; pointer.y = -9999; }, { passive: true });
 
       const tick = (ts) => {
-        if (document.hidden) { requestAnimationFrame(tick); return; }
+        if (document.hidden || !$("graphs").hidden || prefersReducedMotion()) {
+          requestAnimationFrame(tick); return;
+        }
         ctx.clearRect(0, 0, w, h);
 
-        const styles = getComputedStyle(document.documentElement);
-        const rgb = styles.getPropertyValue("--particle-rgb").trim() || "15, 107, 91";
-        const accentRgb = styles.getPropertyValue("--particle-accent-rgb").trim() || "79, 209, 184";
+        const { rgb, accentRgb } = state.particleColors;
+        const linkDistSq = 105 * 105;
 
         for (let i = 0; i < particles.length; i += 1) {
           const p = particles[i];
           p.x += p.vx + Math.sin(ts * 0.0007 + p.phase) * 0.14;
           p.y += p.vy;
 
-          const dx = p.x - pointer.x, dy = p.y - pointer.y, dist = Math.hypot(dx, dy);
-          if (dist < 130 && dist > 0.1) {
-            const push = (130 - dist) / 130 * 0.45;
+          const dx = p.x - pointer.x, dy = p.y - pointer.y, distSq = dx * dx + dy * dy;
+          if (distSq < 130 * 130 && distSq > 0.01) {
+            const dist = Math.sqrt(distSq);
+            const push = ((130 - dist) / 130) * 0.45;
             p.x += (dx / dist) * push; p.y += (dy / dist) * push;
           }
 
@@ -972,8 +1010,9 @@
           ctx.fill();
 
           for (let j = i + 1; j < particles.length; j += 1) {
-            const q = particles[j], d = Math.hypot(p.x - q.x, p.y - q.y);
-            if (d < 105) {
+            const q = particles[j], lx = p.x - q.x, ly = p.y - q.y, dSq = lx * lx + ly * ly;
+            if (dSq < linkDistSq) {
+              const d = Math.sqrt(dSq);
               ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
               ctx.strokeStyle = `rgba(${rgb}, ${(0.08 * (1 - d / 105)).toFixed(3)})`;
               ctx.lineWidth = 0.8; ctx.stroke();
@@ -988,10 +1027,12 @@
     function plotThemeColors() {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       return {
+        isDark,
         paperBg: isDark ? "#162023" : "#fcfaf4",
         plotBg: isDark ? "#10181b" : "#ffffff",
         fontColor: isDark ? "#ecf2f3" : "#16202a",
         wall: isDark ? "#223136" : "#e6dfd0",
+        lineColor: isDark ? "#2a393e" : "#dcd4c3",
         gridColor: isDark ? "rgba(236,242,243,0.14)" : "rgba(22,32,42,0.14)"
       };
     }
@@ -1015,14 +1056,17 @@
       const stepX = (rx.max - rx.min) / 1000 || 1e-4;
       const stepY = (ry.max - ry.min) / 1000 || 1e-4;
       const spanMin = Math.min(rx.max - rx.min, ry.max - ry.min);
-      const lineX = [], lineY = [], tipX = [], tipY = [];
+      const dotX = [], dotY = [], lineX = [], lineY = [], tipX = [], tipY = [];
 
       for (let i = 1; i <= samples; i += 1) {
         const gx = rx.min + ((rx.max - rx.min) * i) / (samples + 1);
         for (let j = 1; j <= samples; j += 1) {
           const gy = ry.min + ((ry.max - ry.min) * j) / (samples + 1);
-          const dhx = (evalH(gx + stepX, gy) - evalH(gx - stepX, gy)) / (2 * stepX);
-          const dhy = (evalH(gx, gy + stepY) - evalH(gx, gy - stepY)) / (2 * stepY);
+          const hxPlus = evalH(gx + stepX, gy), hxMinus = evalH(gx - stepX, gy);
+          const hyPlus = evalH(gx, gy + stepY), hyMinus = evalH(gx, gy - stepY);
+          if (![hxPlus, hxMinus, hyPlus, hyMinus].every(Number.isFinite)) continue;
+          const dhx = (hxPlus - hxMinus) / (2 * stepX);
+          const dhy = (hyPlus - hyMinus) / (2 * stepY);
           const mag = Math.hypot(dhx, dhy);
           if (!Number.isFinite(mag) || mag < 1e-5) continue;
 
@@ -1037,6 +1081,7 @@
           const rxTip = x1 - headLen * (ux * cosA + uy * sinA);
           const ryTip = y1 - headLen * (-ux * sinA + uy * cosA);
 
+          dotX.push(gx); dotY.push(gy);
           lineX.push(gx, x1, null); lineY.push(gy, y1, null);
           tipX.push(lx, x1, rxTip, null); tipY.push(ly, y1, ryTip, null);
         }
@@ -1044,8 +1089,52 @@
 
       return [
         { type: "scatter", mode: "lines", x: lineX, y: lineY, line: { color: "#dc2626", width: 2.2 }, hoverinfo: "skip", name: "∇h" },
-        { type: "scatter", mode: "lines", x: tipX, y: tipY, line: { color: "#dc2626", width: 2.2 }, hoverinfo: "skip", showlegend: false }
+        { type: "scatter", mode: "lines", x: tipX, y: tipY, line: { color: "#dc2626", width: 2.2 }, hoverinfo: "skip", showlegend: false },
+        { type: "scatter", mode: "markers", x: dotX, y: dotY, marker: { size: 4.5, color: "#111827", line: { color: "#ffffff", width: 0.9 } }, hoverinfo: "skip", showlegend: false }
       ];
+    }
+
+    function gridRobustBounds(grid) {
+      const flat = [];
+      for (const row of grid) for (const v of row) if (Number.isFinite(v)) flat.push(v);
+      if (flat.length < 16) return null;
+      flat.sort((a, b) => a - b);
+      return {
+        min: flat[0],
+        max: flat[flat.length - 1],
+        p05: flat[Math.floor(flat.length * 0.05)],
+        p95: flat[Math.min(flat.length - 1, Math.floor(flat.length * 0.95))]
+      };
+    }
+
+    function contourColorConfig(grid, showHeatmap, showLines, tc) {
+      const rb = gridRobustBounds(grid);
+      const hasSpike = rb && (rb.max - rb.min) > Math.max(1e-6, rb.p95 - rb.p05) * 2.5;
+      const base = {
+        line: { width: showLines ? 1.2 : 0, color: showHeatmap ? "rgba(15,23,42,0.52)" : (tc.isDark ? "rgba(236,242,243,0.58)" : "rgba(15,23,42,0.45)") },
+        labelfont: { size: 10, color: showHeatmap ? "#0f172a" : tc.fontColor }
+      };
+      if (hasSpike && rb.p95 > rb.p05) {
+        const size = (rb.p95 - rb.p05) / CONTOUR_COUNT;
+        return {
+          ...base,
+          zauto: false, zmin: rb.p05, zmax: rb.p95,
+          autocontour: false,
+          contours: {
+            start: rb.p05, end: rb.p95, size,
+            coloring: showHeatmap ? "heatmap" : "lines",
+            showlabels: showLines, showlines: showLines, labelfont: base.labelfont
+          }
+        };
+      }
+      return {
+        ...base,
+        ncontours: CONTOUR_COUNT,
+        contours: {
+          coloring: showHeatmap ? "heatmap" : "lines",
+          showlabels: showLines, showlines: showLines, labelfont: base.labelfont
+        }
+      };
     }
 
     function updateTopoMetrics(el, rx, ry, evalH, deltaK = 0.35) {
@@ -1086,6 +1175,7 @@
     function applyTheme(theme) {
       const isDark = theme === "dark";
       document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      syncParticleColors();
       const btn = $("theme-toggle");
       if (btn) { btn.setAttribute("aria-checked", String(isDark)); $("theme-label").textContent = isDark ? "Claro" : "Oscuro"; }
 
@@ -1094,7 +1184,9 @@
         const el = $(id);
         if (el && el.data) {
           Plotly.relayout(id, {
-            paper_bgcolor: tc.paperBg, font: { color: tc.fontColor }, "scene.bgcolor": tc.paperBg,
+            paper_bgcolor: tc.paperBg, font: { color: tc.fontColor },
+            "legend.bgcolor": tc.paperBg, "legend.bordercolor": tc.lineColor,
+            "scene.bgcolor": tc.paperBg,
             "scene.xaxis.gridcolor": tc.gridColor, "scene.yaxis.gridcolor": tc.gridColor, "scene.zaxis.gridcolor": tc.gridColor,
             "scene.xaxis.showbackground": true, "scene.yaxis.showbackground": true, "scene.zaxis.showbackground": true,
             "scene.xaxis.backgroundcolor": tc.wall, "scene.yaxis.backgroundcolor": tc.wall, "scene.zaxis.backgroundcolor": tc.wall
@@ -1108,6 +1200,7 @@
           Plotly.relayout(id, { paper_bgcolor: tc.paperBg, plot_bgcolor: tc.plotBg, font: { color: tc.fontColor }, "xaxis.gridcolor": tc.gridColor, "yaxis.gridcolor": tc.gridColor });
         }
       });
+      if ($("plot-2d") && $("plot-2d").data && state.compiled) draw2d();
     }
 
     function initTheme() {
@@ -1180,8 +1273,8 @@
         scope.y = y;
         return xs.map((x) => {
           scope.x = x;
-          const v = state.compiled.evaluate(scope);
-          if (typeof v === "number" && Number.isFinite(v)) {
+          const v = safeEval(state.compiled, scope);
+          if (Number.isFinite(v)) {
             finiteCount += 1; if (v < minV) minV = v; if (v > maxV) maxV = v; return v;
           }
           return NaN;
@@ -1198,13 +1291,12 @@
       }
       emptyEl.hidden = true;
 
-      const evalH = (x, y) => {
-        const v = state.compiled.evaluate({ x, y, z: 0 });
-        return typeof v === "number" && Number.isFinite(v) ? v : NaN;
-      };
-
+      const evalH = (x, y) => safeEval(state.compiled, { x, y, z: 0 });
       const tc = plotThemeColors();
       const aspect = computeTopoAspectRatio(rx, ry, z, minV, maxV);
+      const rb = gridRobustBounds(z);
+      const hasSpike = rb && (rb.max - rb.min) > Math.max(1e-6, rb.p95 - rb.p05) * 2.5;
+      const contourCfg = contourColorConfig(z, true, true, tc);
       const layout3d = {
         height: 400, margin: { l: 0, r: 0, b: 0, t: 8 }, paper_bgcolor: tc.paperBg, font: { color: tc.fontColor },
         scene: {
@@ -1219,13 +1311,14 @@
       const traces3d = [{
         type: "surface", x: xs, y: ys, z, colorscale: "Earth", showscale: true,
         colorbar: { title: "h", thickness: 12 },
+        ...(hasSpike ? { cmin: rb.p05, cmax: rb.p95 } : {}),
         contours: { z: { show: true, usecolormap: true, highlightcolor: "#fff", project: { z: true } } }
       }];
       const traces2d = [
         {
-          type: "contour", x: xs, y: ys, z, colorscale: "Earth", ncontours: 14,
-          contours: { coloring: "heatmap", showlabels: true, labelfont: { size: 10, color: "#0f172a" } },
-          line: { width: 1, color: "rgba(15,23,42,0.5)" }, colorbar: { title: "h", thickness: 12 }, connectgaps: false
+          type: "contour", x: xs, y: ys, z, colorscale: "Earth",
+          ...contourCfg,
+          colorbar: { title: "h", thickness: 12 }, connectgaps: false
         },
         ...buildGradientArrows(rx, ry, evalH, 7)
       ];
@@ -1244,10 +1337,13 @@
         Plotly.react("sim-topo-3d", traces3d, layout3d, { responsive: true, displayModeBar: false });
         Plotly.react("sim-topo-2d", traces2d, layout2d, { responsive: true, displayModeBar: false });
       }
-      const span = Math.max(1e-3, (maxV - minV) / 14);
+      const span = Math.max(1e-3, ((hasSpike ? rb.p95 - rb.p05 : maxV - minV)) / 14);
       updateTopoMetrics($("sim-topo-metrics"), rx, ry, evalH, Number(span.toPrecision(2)));
       if (Math.abs(maxV - minV) < 1e-12) {
         emptyEl.textContent = `Nota: f(x, y, 0) es constante en este rango (h = ${formatNumber(minV)}).`;
+        emptyEl.hidden = false;
+      } else if (hasSpike) {
+        emptyEl.textContent = "Nota: f(x, y, 0) tiene valores extremos o singularidad; la escala de curvas se ajusta a los percentiles 5%–95%.";
         emptyEl.hidden = false;
       }
     }
@@ -1259,18 +1355,28 @@
       el.append(document.createTextNode(text));
     }
 
-    let kTimer = 0;
-    function stopK() { clearInterval(kTimer); kTimer = 0; const btn = $("play-k"); if (btn) { btn.classList.remove("active"); btn.textContent = "Animar k"; } }
+    function stopK() {
+      if (state.kRaf) { cancelAnimationFrame(state.kRaf); state.kRaf = 0; state.kLastTs = 0; }
+      const btn = $("play-k");
+      if (btn) { btn.classList.remove("active"); btn.textContent = "Animar k"; btn.setAttribute("aria-pressed", "false"); }
+    }
     function stopAnimations() {
-      if (kTimer) stopK();
-      if (state.orbitRaf) { cancelAnimationFrame(state.orbitRaf); state.orbitRaf = 0; $("toggle-orbit").classList.remove("active"); $("toggle-orbit").textContent = "Rotar 3D"; }
-      if (state.sweepRaf) { cancelAnimationFrame(state.sweepRaf); state.sweepRaf = 0; state.sweepLastTs = 0; $("toggle-sweep").classList.remove("active"); $("toggle-sweep").textContent = "Barrer corte"; }
+      stopK();
+      if (state.orbitRaf) {
+        cancelAnimationFrame(state.orbitRaf); state.orbitRaf = 0;
+        const ob = $("toggle-orbit"); ob.classList.remove("active"); ob.textContent = "Rotar 3D"; ob.setAttribute("aria-pressed", "false");
+      }
+      if (state.sweepRaf) {
+        cancelAnimationFrame(state.sweepRaf); state.sweepRaf = 0; state.sweepLastTs = 0;
+        const sb = $("toggle-sweep"); sb.classList.remove("active"); sb.textContent = "Barrer corte"; sb.setAttribute("aria-pressed", "false");
+      }
     }
 
     function toggleOrbit() {
       if ($("graphs").hidden || !state.volume) return;
       if (state.orbitRaf) { stopAnimations(); return; }
-      stopK(); $("toggle-orbit").classList.add("active"); $("toggle-orbit").textContent = "Pausar rotación";
+      stopAnimations();
+      const ob = $("toggle-orbit"); ob.classList.add("active"); ob.textContent = "Pausar rotación"; ob.setAttribute("aria-pressed", "true");
       let last = 0;
       const step = (ts) => {
         if ($("graphs").hidden) { stopAnimations(); return; }
@@ -1285,8 +1391,10 @@
     function toggleSweep() {
       if ($("graphs").hidden || !state.compiled) return;
       if (state.sweepRaf) { stopAnimations(); return; }
-      stopK(); $("toggle-sweep").classList.add("active"); $("toggle-sweep").textContent = "Pausar barrido";
+      stopAnimations();
+      const sb = $("toggle-sweep"); sb.classList.add("active"); sb.textContent = "Pausar barrido"; sb.setAttribute("aria-pressed", "true");
       const slider = $("slice-value"); let lastDraw = 0;
+      const minInterval = window.innerWidth < 640 ? 90 : 60;
       const step = (ts) => {
         if ($("graphs").hidden) { stopAnimations(); return; }
         if (!state.sweepLastTs) state.sweepLastTs = ts;
@@ -1295,22 +1403,68 @@
         let val = Number(slider.value) + state.sweepDir * (max - min) * 0.22 * dt;
         if (val >= max) { val = max; state.sweepDir = -1; } else if (val <= min) { val = min; state.sweepDir = 1; }
         slider.value = String(val); $("slice-readout").textContent = val.toFixed(2);
-        if (ts - lastDraw >= 45) { lastDraw = ts; draw2d(); }
+        if (ts - lastDraw >= minInterval) { lastDraw = ts; draw2d(); }
         state.sweepRaf = requestAnimationFrame(step);
       };
       state.sweepRaf = requestAnimationFrame(step);
     }
 
-    function showScreen(name) {
+    function showScreen(name, { fromHistory = false, pushHistory = false } = {}) {
+      const wasSetup = !$("setup").hidden;
+      if (name === "graphs" && wasSetup) {
+        state.setupScrollY = window.scrollY;
+        if (pushHistory && !fromHistory) {
+          history.pushState({ view: "graphs" }, "", location.href);
+          state.hasPushedGraphs = true;
+        }
+      }
       if (name !== "graphs") stopAnimations();
-      $("setup").hidden = name !== "setup"; $("graphs").hidden = name !== "graphs";
-      if (name === "graphs") window.scrollTo({ top: 0, behavior: "smooth" });
+      $("setup").hidden = name !== "setup";
+      $("graphs").hidden = name !== "graphs";
+      const nav = document.querySelector(".sim-top-nav");
+      const btn = $("theme-toggle");
+      if (nav) nav.classList.remove("is-hidden");
+      if (btn) btn.classList.remove("is-hidden");
+
+      const behavior = prefersReducedMotion() ? "auto" : "smooth";
+      if (name === "graphs") {
+        window.scrollTo({ top: 0, behavior });
+      } else if (wasSetup === false) {
+        window.scrollTo({ top: state.setupScrollY || 0, behavior: "auto" });
+      }
+    }
+
+    function safeEval(compiled, scope) {
+      try {
+        const v = compiled.evaluate(scope);
+        return typeof v === "number" && Number.isFinite(v) ? v : NaN;
+      } catch {
+        return NaN;
+      }
+    }
+
+    function parseStrictNumber(raw) {
+      if (typeof raw !== "string") return NaN;
+      const trimmed = raw.trim();
+      if (!trimmed) return NaN;
+      const v = Number(trimmed);
+      return Number.isFinite(v) ? v : NaN;
     }
 
     function normalize(s) {
-      return s.trim().replace(/\*\*/g, "^").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/[−–—]/g, "-")
-        .replace(/²/g, "^2").replace(/³/g, "^3").replace(/π/gi, "pi").replace(/\bln\s*\(/gi, "log(")
-        .replace(/(\d|\))(?=[xyz(]|pi\b)/gi, "$1*").replace(/\b(pi|e)(?=[xyz(]|\d)/gi, "$1*");
+      return s.trim()
+        .replace(/\*\*/g, "^")
+        .replace(/[×·]/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/[−–—]/g, "-")
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3")
+        .replace(/π/gi, "pi")
+        .replace(/(?<![a-zA-Z])([XYZ])(?![a-zA-Z])/g, (m) => m.toLowerCase())
+        .replace(/\bln\s*\(/gi, "log(")
+        .replace(/(\d|\))(?=[xyz(]|pi\b|e(?![a-z]))/gi, "$1*")
+        .replace(/\bpi(?=[xyz(]|\d)/gi, "pi*")
+        .replace(/\be(?=(?:[yz(]|\d|x(?![a-z])))/gi, "e*");
     }
     function reject(m) { const e = new Error(m); e.userFacing = true; throw e; }
     function validate(node) {
@@ -1351,39 +1505,97 @@
     function buildVolume(compiled) {
       const n = state.mesh3d, xa = linspace(n, state.ranges.x), ya = linspace(n, state.ranges.y), za = linspace(n, state.ranges.z);
       const count = n * n * n, x = new Float64Array(count), y = new Float64Array(count), z = new Float64Array(count), value = new Float64Array(count);
-      const scope = { x: 0, y: 0, z: 0 }; let p = 0;
+      const scope = { x: 0, y: 0, z: 0 }; let p = 0, hasNaN = false;
       for (let i = 0; i < n; i += 1) {
         scope.x = xa[i];
         for (let j = 0; j < n; j += 1) {
           scope.y = ya[j];
           for (let k = 0; k < n; k += 1) {
             scope.z = za[k]; x[p] = scope.x; y[p] = scope.y; z[p] = scope.z;
-            const v = compiled.evaluate(scope); value[p] = typeof v === "number" && Number.isFinite(v) ? v : NaN; p += 1;
+            const v = safeEval(compiled, scope);
+            if (!Number.isFinite(v)) hasNaN = true;
+            value[p] = v; p += 1;
           }
         }
       }
-      return { x, y, z, value };
+      return { x, y, z, value, hasNaN, cleanValue: null };
+    }
+
+    function getIsoValues() {
+      const vol = state.volume;
+      if (!vol || !vol.hasNaN) return vol.value;
+      if (vol.cleanValue) return vol.cleanValue;
+      const n = state.mesh3d, plane = n * n, src = vol.value, out = new Float64Array(src);
+      const b = state.valueBounds;
+      const fallback = (b && !b.empty && Number.isFinite(b.max)) ? b.max + Math.max(1, b.max - b.min) : 1e6;
+      for (let p = 0; p < src.length; p += 1) {
+        if (Number.isFinite(src[p])) continue;
+        const i = Math.floor(p / plane), j = Math.floor(p / n) % n, k = p % n;
+        let sum = 0, cnt = 0;
+        const add = (idx) => { const v = src[idx]; if (Number.isFinite(v)) { sum += v; cnt += 1; } };
+        if (i > 0) add(p - plane); if (i + 1 < n) add(p + plane);
+        if (j > 0) add(p - n);     if (j + 1 < n) add(p + n);
+        if (k > 0) add(p - 1);     if (k + 1 < n) add(p + 1);
+        out[p] = cnt ? sum / cnt : fallback;
+      }
+      vol.cleanValue = out;
+      return out;
     }
 
     function finiteValueBounds() {
-      let min = Infinity, max = -Infinity; const vals = state.volume.value;
-      for (let i = 0; i < vals.length; i += 1) { const v = vals[i]; if (!Number.isFinite(v)) continue; if (v < min) min = v; if (v > max) max = v; }
-      return { min, max };
+      let min = Infinity, max = -Infinity;
+      const vals = state.volume.value;
+      const sample = [];
+      const stride = Math.max(1, Math.floor(vals.length / 4000));
+      for (let i = 0; i < vals.length; i += 1) {
+        const v = vals[i];
+        if (!Number.isFinite(v)) continue;
+        if (v < min) min = v;
+        if (v > max) max = v;
+        if (i % stride === 0) sample.push(v);
+      }
+      if (min === Infinity || max === -Infinity) {
+        return { min: NaN, max: NaN, robustMin: NaN, robustMax: NaN, empty: true };
+      }
+      sample.sort((a, b) => a - b);
+      const robustMin = sample.length ? sample[Math.floor(sample.length * 0.05)] : min;
+      const robustMax = sample.length ? sample[Math.min(sample.length - 1, Math.floor(sample.length * 0.95))] : max;
+      return { min, max, robustMin, robustMax, empty: false };
+    }
+
+    function robustValueSpan() {
+      const b = state.valueBounds;
+      if (!b || b.empty) return 1;
+      const raw = b.max - b.min;
+      const rob = b.robustMax - b.robustMin;
+      return Math.max(1e-3, rob > 0 && raw > rob * 2.5 ? rob : raw);
     }
 
     function fittingK() {
-      const n = state.mesh3d, v = state.volume.value, { min, max } = state.valueBounds;
+      const b = state.valueBounds;
+      if (!b || b.empty) return 0;
+      const n = state.mesh3d, v = state.volume.value, { min, max, robustMin, robustMax } = b;
+      const hasSpike = (max - min) > Math.max(1e-6, robustMax - robustMin) * 2.5;
+      if (hasSpike) {
+        const mid = (robustMin + robustMax) / 2;
+        return Number(mid.toPrecision(3));
+      }
       let face = Infinity;
       for (let p = 0; p < v.length; p += 1) {
+        if (!Number.isFinite(v[p])) continue;
         const i = Math.floor(p / (n * n)), j = Math.floor(p / n) % n, k = p % n;
         if ([i, j, k].some((t) => t === 0 || t === n - 1) && v[p] < face) face = v[p];
       }
-      const best = face - min > (max - min) * 0.01 ? min + 0.6 * (face - min) : (min < 0 && max > 0 ? 1 : (min + max) / 2);
+      const best = Number.isFinite(face) && face - min > (max - min) * 0.01
+        ? min + 0.6 * (face - min)
+        : (min < 0 && max > 0 ? 1 : (min + max) / 2);
       return Number(Math.min(max, best).toFixed(2));
     }
 
     function rangeInVolume(minL, maxL) {
-      const b = state.valueBounds, tol = Math.max(1, Math.abs(b.min), Math.abs(b.max)) * 1e-10;
+      const b = state.valueBounds;
+      if (!b || b.empty) return false;
+      const tol = Math.max(1, Math.abs(b.min), Math.abs(b.max)) * 1e-10;
       if (maxL < b.min - tol || minL > b.max + tol) return false;
       const n = state.mesh3d, plane = n * n, vals = state.volume.value;
       const cross = (a, c) => Number.isFinite(a) && Number.isFinite(c) && Math.min(a, c) <= maxL + tol && Math.max(a, c) >= minL - tol;
@@ -1399,19 +1611,21 @@
     function formatNumber(v) { return Object.is(v, -0) || Math.abs(v) < 1e-12 ? "0" : Number(v.toPrecision(4)).toString(); }
 
     function shellBand(level) {
-      const span = Math.max(1e-2, state.valueBounds.max - state.valueBounds.min);
-      const half = Math.max(0.04, (span / state.mesh3d) * 0.45);
+      const span = robustValueSpan();
+      const baseHalf = Math.max(0.015, (span / state.mesh3d) * 0.35);
+      const levelScale = Math.abs(level) > 1e-6 ? Math.abs(level) * 0.08 : span * 0.015;
+      const half = Math.min(baseHalf, Math.max(0.008, levelScale));
       return { isomin: level - half, isomax: level + half };
     }
 
     function getActiveHighlightLevels() {
       if ($("compare-enabled").checked) {
         const count = Number($("compare-count").value), list = [];
-        for (let i = 1; i <= count; i += 1) { const v = Number($("compare-k-" + i).value); if (Number.isFinite(v)) list.push({ value: v, color: COMPARE_COLORS[i - 1] }); }
+        for (let i = 1; i <= count; i += 1) { const v = parseStrictNumber($("compare-k-" + i).value); if (Number.isFinite(v)) list.push({ value: v, color: COMPARE_COLORS[i - 1] }); }
         return list;
       }
-      if ($("single-k-mode").checked) { const v = Number($("k-single-input").value); return Number.isFinite(v) ? [{ value: v, color: "#0f6b5b" }] : []; }
-      const kMin = Number($("k-min").value), kMax = Number($("k-max").value);
+      if ($("single-k-mode").checked) { const v = parseStrictNumber($("k-single-input").value); return Number.isFinite(v) ? [{ value: v, color: "#0f6b5b" }] : []; }
+      const kMin = parseStrictNumber($("k-min").value), kMax = parseStrictNumber($("k-max").value);
       return (Number.isFinite(kMin) && Number.isFinite(kMax) && kMin < kMax)
         ? [{ value: kMin, color: "#0f6b5b" }, { value: (kMin + kMax) / 2, color: "#b45309" }, { value: kMax, color: "#1d4ed8" }] : [];
     }
@@ -1427,16 +1641,23 @@
       const { point: P, vector: G } = state.gradientData, { x: rx, y: ry, z: rz } = state.ranges;
       const absG = [Math.abs(G.x), Math.abs(G.y), Math.abs(G.z)];
       if (Math.hypot(G.x, G.y, G.z) < 1e-10) return null;
+      const clipTo = (v, r) => {
+        const pad = (r.max - r.min) * 0.15;
+        return Number.isFinite(v) && v >= r.min - pad && v <= r.max + pad ? v : NaN;
+      };
       let x = [], y = [], z = [];
       if (absG[2] >= absG[0] && absG[2] >= absG[1]) {
         const xs = linspace(10, rx), ys = linspace(10, ry);
-        x = ys.map(() => xs); y = ys.map((vy) => xs.map(() => vy)); z = ys.map((vy) => xs.map((vx) => P.z - (G.x * (vx - P.x) + G.y * (vy - P.y)) / G.z));
+        x = ys.map(() => xs); y = ys.map((vy) => xs.map(() => vy));
+        z = ys.map((vy) => xs.map((vx) => clipTo(P.z - (G.x * (vx - P.x) + G.y * (vy - P.y)) / G.z, rz)));
       } else if (absG[1] >= absG[0]) {
         const xs = linspace(10, rx), zs = linspace(10, rz);
-        x = zs.map(() => xs); z = zs.map((vz) => xs.map(() => vz)); y = zs.map((vz) => xs.map((vx) => P.y - (G.x * (vx - P.x) + G.z * (vz - P.z)) / G.y));
+        x = zs.map(() => xs); z = zs.map((vz) => xs.map(() => vz));
+        y = zs.map((vz) => xs.map((vx) => clipTo(P.y - (G.x * (vx - P.x) + G.z * (vz - P.z)) / G.y, ry)));
       } else {
         const ys = linspace(10, ry), zs = linspace(10, rz);
-        y = zs.map(() => ys); z = zs.map((vz) => ys.map(() => vz)); x = zs.map((vz) => ys.map((vy) => P.x - (G.y * (vy - P.y) + G.z * (vz - P.z)) / G.x));
+        y = zs.map(() => ys); z = zs.map((vz) => ys.map(() => vz));
+        x = zs.map((vz) => ys.map((vy) => clipTo(P.x - (G.y * (vy - P.y) + G.z * (vz - P.z)) / G.x, rx)));
       }
       return { type: "surface", x, y, z, opacity: 0.42, showscale: false, colorscale: [[0, "#f59e0b"], [1, "#f59e0b"]], name: "Plano tangente", hoverinfo: "name" };
     }
@@ -1461,26 +1682,45 @@
 
     function updateGradient() {
       state.gradientData = null; $("gradient-error").textContent = ""; $("directional-result").textContent = ""; $("gradient-result").textContent = ""; $("tangent-equation").hidden = true;
-      if (!state.gradientCompiled) { $("gradient-result").textContent = ""; return; }
-      const P = { x: Number($("gradient-x").value), y: Number($("gradient-y").value), z: Number($("gradient-z").value) };
+      if (!state.compiled) return;
+      const P = { x: parseStrictNumber($("gradient-x").value), y: parseStrictNumber($("gradient-y").value), z: parseStrictNumber($("gradient-z").value) };
       for (const a of ["x", "y", "z"]) {
         if (!Number.isFinite(P[a]) || P[a] < state.ranges[a].min || P[a] > state.ranges[a].max) {
-          $("gradient-result").textContent = ""; $("gradient-error").textContent = "P fuera del dominio."; return;
+          $("gradient-error").textContent = "P debe ser numérico y estar dentro del rango actual."; return;
         }
       }
-      const G = { x: state.gradientCompiled[0].evaluate(P), y: state.gradientCompiled[1].evaluate(P), z: state.gradientCompiled[2].evaluate(P) };
-      const val = state.compiled.evaluate(P);
+      const val = safeEval(state.compiled, P);
+      let G;
+      let usedNumeric = false;
+      if (state.gradientCompiled) {
+        G = {
+          x: safeEval(state.gradientCompiled[0], P),
+          y: safeEval(state.gradientCompiled[1], P),
+          z: safeEval(state.gradientCompiled[2], P)
+        };
+      } else {
+        usedNumeric = true;
+        const eps = 1e-4;
+        const dAxis = (a) => {
+          const h = Math.max(eps, (state.ranges[a].max - state.ranges[a].min) / 1e4);
+          return (safeEval(state.compiled, { ...P, [a]: P[a] + h }) - safeEval(state.compiled, { ...P, [a]: P[a] - h })) / (2 * h);
+        };
+        G = { x: dAxis("x"), y: dAxis("y"), z: dAxis("z") };
+      }
       if (!Number.isFinite(val) || ![G.x, G.y, G.z].every(Number.isFinite)) {
-        $("gradient-result").textContent = ""; $("gradient-error").textContent = "∇f(P) no está definido en P."; return;
+        $("gradient-error").textContent = "∇f(P) o f(P) no está definido en P."; return;
+      }
+      if (usedNumeric) {
+        $("gradient-error").textContent = "Derivada simbólica no disponible para esta fórmula; se usa aproximación numérica.";
       }
       state.gradientData = { point: P, vector: G, value: val };
       const mag = Math.hypot(G.x, G.y, G.z);
       $("gradient-result").replaceChildren(
         mathCard("Valor en el punto", `f(P) = ${formatNumber(val)}`),
-        mathCard("Gradiente", `\\nabla f(P) = ${vec(G)}`),
+        mathCard(usedNumeric ? "Gradiente (numérico)" : "Gradiente", `\\nabla f(P) = ${vec(G)}`),
         mathCard("Magnitud", `\\lVert \\nabla f(P) \\rVert = ${formatNumber(mag)}`));
 
-      const U = { x: Number($("dir-x").value), y: Number($("dir-y").value), z: Number($("dir-z").value) };
+      const U = { x: parseStrictNumber($("dir-x").value), y: parseStrictNumber($("dir-y").value), z: parseStrictNumber($("dir-z").value) };
       const uMag = Math.hypot(U.x, U.y, U.z);
       if ([U.x, U.y, U.z].every(Number.isFinite) && uMag > 1e-10) {
         const uHat = { x: U.x / uMag, y: U.y / uMag, z: U.z / uMag };
@@ -1499,18 +1739,17 @@
       }
 
       if (mag > 1e-10) {
-        const rhs = G.x * P.x + G.y * P.y + G.z * P.z;
         tex($("tangent-equation"), `\\text{Plano tangente: } ${formatNumber(G.x)}(x - (${formatNumber(P.x)})) + ${formatNumber(G.y)}(y - (${formatNumber(P.y)})) + ${formatNumber(G.z)}(z - (${formatNumber(P.z)})) = 0`);
         $("tangent-equation").hidden = false;
       }
     }
 
-    function arrow3d(P, v, color, label) {
+    function arrow3d(P, v, color, label, textposition = "top center") {
       const m = Math.hypot(...v), r = state.ranges;
       const span = Math.max(r.x.max - r.x.min, r.y.max - r.y.min, r.z.max - r.z.min);
       const d = v.map((c) => c / m), o = [P.x, P.y, P.z], end = o.map((c, i) => c + d[i] * span * 0.28);
       return [
-        { type: "scatter3d", mode: "lines+text", x: [o[0], end[0]], y: [o[1], end[1]], z: [o[2], end[2]], text: ["", label], textposition: "top center", textfont: { size: 19, color }, line: { color, width: 9 }, name: label, showlegend: false },
+        { type: "scatter3d", mode: "lines+text", x: [o[0], end[0]], y: [o[1], end[1]], z: [o[2], end[2]], text: ["", label], textposition, textfont: { size: 19, color }, line: { color, width: 9 }, name: label, showlegend: false },
         { type: "cone", x: [end[0]], y: [end[1]], z: [end[2]], u: [d[0]], v: [d[1]], w: [d[2]], anchor: "tip", sizemode: "absolute", sizeref: span * 0.08, colorscale: [[0, color], [1, color]], showscale: false, hoverinfo: "name", name: label }
       ];
     }
@@ -1540,34 +1779,40 @@
     function draw3d() {
       const cmp = $("compare-enabled").checked, single = $("single-k-mode").checked, traces = [];
       const lighting = { ambient: 0.85, diffuse: 0.35, specular: 0, roughness: 1, fresnel: 0 };
+      const isoValues = getIsoValues();
       let anyVisible = false;
+      $("k-error").textContent = "";
 
       if (cmp) {
         const count = Number($("compare-count").value), list = [];
-        for (let i = 1; i <= count; i += 1) list.push(Number($("compare-k-" + i).value));
+        for (let i = 1; i <= count; i += 1) list.push(parseStrictNumber($("compare-k-" + i).value));
+        if (list.some((v) => !Number.isFinite(v))) $("k-error").textContent = "Ingresa valores numéricos válidos en los niveles k.";
         const legend = $("compare-legend"); legend.replaceChildren();
         list.forEach((lvl, i) => {
           const item = document.createElement("span"); item.className = "legend-item";
           const sw = document.createElement("span"); sw.className = "legend-swatch"; sw.style.backgroundColor = COMPARE_COLORS[i];
-          const lbl = document.createElement("span"); lbl.textContent = "k = " + lvl;
+          const lbl = document.createElement("span"); lbl.textContent = Number.isFinite(lvl) ? "k = " + lvl : "k inválida";
           item.append(sw, lbl); legend.append(item);
           if (!Number.isFinite(lvl) || !rangeInVolume(lvl, lvl)) return;
           anyVisible = true;
           const band = shellBand(lvl);
-          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: band.isomin, isomax: band.isomax, surface: { count: 1, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, COMPARE_COLORS[i]], [1, COMPARE_COLORS[i]]], opacity: 0.52, lighting, showscale: false, name: "k = " + lvl });
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: isoValues, isomin: band.isomin, isomax: band.isomax, surface: { count: 1, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, COMPARE_COLORS[i]], [1, COMPARE_COLORS[i]]], opacity: 0.52, lighting, showscale: false, name: "k = " + lvl });
         });
       } else if (single) {
-        const k = Number($("k-single-input").value);
-        if (Number.isFinite(k) && rangeInVolume(k, k)) {
+        const k = parseStrictNumber($("k-single-input").value);
+        if (!Number.isFinite(k)) $("k-error").textContent = "Ingresa un valor numérico válido para k.";
+        else if (rangeInVolume(k, k)) {
           anyVisible = true;
           const band = shellBand(k);
-          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: band.isomin, isomax: band.isomax, surface: { count: 1, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0f6b5b"], [1, "#0f6b5b"]], opacity: 0.45, flatshading: false, lighting, showscale: false, name: `k = ${k}` });
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: isoValues, isomin: band.isomin, isomax: band.isomax, surface: { count: 1, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0f6b5b"], [1, "#0f6b5b"]], opacity: 0.45, flatshading: false, lighting, showscale: false, name: `k = ${k}` });
         }
       } else {
-        const kMin = Number($("k-min").value), kMax = Number($("k-max").value);
-        if (Number.isFinite(kMin) && Number.isFinite(kMax) && kMin < kMax && rangeInVolume(kMin, kMax)) {
+        const kMin = parseStrictNumber($("k-min").value), kMax = parseStrictNumber($("k-max").value);
+        if (!Number.isFinite(kMin) || !Number.isFinite(kMax) || !(kMin < kMax)) {
+          $("k-error").textContent = "Se requiere k mínimo < k máximo.";
+        } else if (rangeInVolume(kMin, kMax)) {
           anyVisible = true;
-          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: kMin, isomax: kMax, surface: { count: SURFACE_COUNT, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: "Cividis", opacity: 0.62, lighting, colorbar: { title: "k", thickness: 12 } });
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: isoValues, isomin: kMin, isomax: kMax, surface: { count: SURFACE_COUNT, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: "Cividis", opacity: 0.62, lighting, colorbar: { title: "k", thickness: 12 } });
         }
       }
 
@@ -1576,7 +1821,7 @@
         if (rangeInVolume(kp, kp)) {
           anyVisible = true;
           const band = shellBand(kp);
-          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: state.volume.value, isomin: band.isomin, isomax: band.isomax, surface: { count: 1, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0284c7"], [1, "#0284c7"]], opacity: 0.45, lighting, showscale: false, name: `k = f(P) = ${formatNumber(kp)}` });
+          traces.push({ type: "isosurface", x: state.volume.x, y: state.volume.y, z: state.volume.z, value: isoValues, isomin: band.isomin, isomax: band.isomax, surface: { count: 1, fill: 1 }, caps: { x: { show: false }, y: { show: false }, z: { show: false } }, colorscale: [[0, "#0284c7"], [1, "#0284c7"]], opacity: 0.45, lighting, showscale: false, name: `k = f(P) = ${formatNumber(kp)}` });
         }
       }
 
@@ -1586,13 +1831,15 @@
       if (state.gradientData) {
         const { point: P, vector: G } = state.gradientData, mag = Math.hypot(G.x, G.y, G.z);
         traces.push({ type: "scatter3d", mode: "markers", x: [P.x], y: [P.y], z: [P.z], marker: { size: 5.5, color: "#111827", line: { color: "#fff", width: 1.5 } }, name: "Punto P" });
-        if (mag > 0) traces.push(...arrow3d(P, [G.x, G.y, G.z], "#ef4444", "∇f"));
-        const u = ["x", "y", "z"].map((k) => Number($("dir-" + k).value));
-        if (Math.hypot(...u) > 0) traces.push(...arrow3d(P, u, "#22c55e", "û"));
+        if (mag > 1e-10) traces.push(...arrow3d(P, [G.x, G.y, G.z], "#ef4444", "∇f", "top center"));
+        const u = ["x", "y", "z"].map((k) => parseStrictNumber($("dir-" + k).value));
+        if (u.every(Number.isFinite) && Math.hypot(...u) > 1e-10) traces.push(...arrow3d(P, u, "#22c55e", "û", "bottom center"));
       }
 
       $("surface-empty").hidden = anyVisible;
-      if (!anyVisible) $("surface-empty").textContent = "Conjunto vacío en este rango: ajusta k o los límites x, y, z.";
+      if (!anyVisible) $("surface-empty").textContent = state.valueBounds && state.valueBounds.empty
+        ? "La función no tiene valores finitos reales en este rango."
+        : "Conjunto vacío en este rango: ajusta k o los límites x, y, z.";
 
       const tc = plotThemeColors();
       const sx = Math.max(1e-6, state.ranges.x.max - state.ranges.x.min);
@@ -1603,7 +1850,7 @@
       Plotly.react("plot-3d", traces, {
         height: window.innerWidth < 860 ? 430 : 530, margin: { l: 0, r: 0, b: 0, t: 6 },
         paper_bgcolor: tc.paperBg, font: { color: tc.fontColor },
-        legend: { x: 0.02, y: 0.98, bgcolor: tc.paperBg, bordercolor: "#dcd4c3", borderwidth: 1 },
+        legend: { x: 0.02, y: 0.98, bgcolor: tc.paperBg, bordercolor: tc.lineColor, borderwidth: 1 },
         scene: {
           xaxis: axisStyle("x"), yaxis: axisStyle("y"), zaxis: axisStyle("z"),
           aspectmode: "manual", aspectratio: { x: sx / maxS, y: sy / maxS, z: sz / maxS },
@@ -1614,20 +1861,40 @@
       bindPointPicker();
     }
 
-    let pending = 0;
+    let pending = 0, pending2d = 0;
     function redraw() { if (!state.volume || pending) return; pending = requestAnimationFrame(() => { pending = 0; draw3d(); draw2d(); }); }
-    function setK(v) { $("k-slider").value = String(v); $("k-single-input").value = $("k-slider").value; $("k-readout").textContent = Number($("k-slider").value).toFixed(2); redraw(); }
+    function redraw2dOnly() { if (!state.compiled || pending2d) return; pending2d = requestAnimationFrame(() => { pending2d = 0; draw2d(); }); }
+    function setK(v) {
+      const num = Number(v);
+      if (!Number.isFinite(num)) return;
+      const sl = $("k-slider");
+      const curMin = Number(sl.min), curMax = Number(sl.max);
+      if (num < curMin) sl.min = String(num);
+      if (num > curMax) sl.max = String(num);
+      sl.value = String(num);
+      $("k-single-input").value = String(Number(num.toPrecision(6)));
+      $("k-readout").textContent = num.toFixed(2);
+      redraw();
+    }
     function toggleK() {
-      if (kTimer) return stopK();
+      if (state.kRaf) return stopK();
+      stopAnimations();
       if (!$("single-k-mode").checked) { $("single-k-mode").checked = true; $("compare-enabled").checked = false; syncLevelUI(); }
-      const sl = $("k-slider"); let dir = 1;
-      $("play-k").classList.add("active"); $("play-k").textContent = "Pausar k";
-      kTimer = setInterval(() => {
-        const min = Number(sl.min), max = Number(sl.max);
-        let v = Number(sl.value) + dir * (max - min) / 80;
-        if (v >= max) { v = max; dir = -1; } else if (v <= min) { v = min; dir = 1; }
-        setK(v);
-      }, 110);
+      const sl = $("k-slider"), btn = $("play-k");
+      btn.classList.add("active"); btn.textContent = "Pausar k"; btn.setAttribute("aria-pressed", "true");
+      const minInterval = window.innerWidth < 640 ? 150 : 110;
+      const step = (ts) => {
+        if ($("graphs").hidden) { stopK(); return; }
+        if (!state.kLastTs || ts - state.kLastTs >= minInterval) {
+          state.kLastTs = ts;
+          const min = Number(sl.min), max = Number(sl.max);
+          let v = Number(sl.value) + state.kDir * (max - min) / 64;
+          if (v >= max) { v = max; state.kDir = -1; } else if (v <= min) { v = min; state.kDir = 1; }
+          setK(v);
+        }
+        state.kRaf = requestAnimationFrame(step);
+      };
+      state.kRaf = requestAnimationFrame(step);
     }
 
     function sliceAxes(axis, fixed) {
@@ -1645,7 +1912,7 @@
         const row = new Array(plane.h.length);
         for (let i = 0; i < plane.h.length; i += 1) {
           const [x, y, zz] = plane.at(plane.h[i], plane.v[j]); scope.x = x; scope.y = y; scope.z = zz;
-          const val = state.compiled.evaluate(scope); row[i] = typeof val === "number" && Number.isFinite(val) ? val : NaN;
+          row[i] = safeEval(state.compiled, scope);
         }
         z[j] = row;
       }
@@ -1656,20 +1923,22 @@
       const hlText = hl.length ? ` · Resaltado 2D=3D: ${hl.map((x) => "k=" + formatNumber(x.value)).join(", ")}` : "";
       $("slice-caption").textContent = `Plano ${axis} = ${fixed.toFixed(2)} (${plane.hT} vs ${plane.vT})${hlText}`;
 
+      const tc = plotThemeColors();
       const showHeatmap = style === "hybrid" || style === "heatmap", showLines = style === "hybrid" || style === "lines";
+      const contourCfg = contourColorConfig(z, showHeatmap, showLines, tc);
       const traces = [{
         type: "contour", x: plane.h, y: plane.v, z,
         colorscale: [[0, "#1d4ed8"], [0.25, "#0891b2"], [0.5, "#f8fafc"], [0.75, "#d97706"], [1, "#b91c1c"]],
-        zmid: 0, ncontours: CONTOUR_COUNT,
-        contours: { coloring: showHeatmap ? "heatmap" : "lines", showlabels: showLines, showlines: showLines, labelfont: { size: 10, color: "#0f172a" } },
-        line: { width: showLines ? 1.2 : 0, color: "rgba(15,23,42,0.45)" },
+        ...(contourCfg.zauto === false ? {} : { zmid: 0 }),
+        ...contourCfg,
         colorbar: { title: "k", thickness: 12 }, connectgaps: false
       }];
 
       hl.forEach((lvl) => {
         traces.push({
           type: "contour", x: plane.h, y: plane.v, z, showscale: false,
-          contours: { type: "levels", start: lvl.value, end: lvl.value, size: 1, coloring: "none" },
+          autocontour: false,
+          contours: { start: lvl.value, end: lvl.value, size: 1, coloring: "none" },
           line: { color: lvl.color, width: 3.5, dash: "dash" }, hoverinfo: "skip"
         });
       });
@@ -1679,8 +1948,8 @@
         if (Math.abs(pc - fixed) <= Math.max(0.15, (state.ranges[axis].max - state.ranges[axis].min) * 0.04)) {
           const px = axis === "x" ? P.y : P.x, py = axis === "z" ? P.y : P.z;
           const gx = axis === "x" ? G.y : G.x, gy = axis === "z" ? G.y : G.z, gm = Math.hypot(gx, gy);
-          traces.push({ type: "scatter", mode: "markers+text", x: [px], y: [py], text: ["P"], textposition: "top right", marker: { size: 10, color: "#dc2626", line: { color: "#fff", width: 2 } } });
-          if (gm > 0) {
+          traces.push({ type: "scatter", mode: "markers+text", x: [px], y: [py], text: ["P"], textposition: "top right", textfont: { color: "#dc2626", size: 13 }, marker: { size: 10, color: "#dc2626", line: { color: "#fff", width: 2 } } });
+          if (gm > 1e-10) {
             const span = Math.min(state.ranges[plane.hA].max - state.ranges[plane.hA].min, state.ranges[plane.vA].max - state.ranges[plane.vA].min) * 0.14;
             const ux = gx / gm, uy = gy / gm, x1 = px + ux * span, y1 = py + uy * span;
             const headLen = span * 0.35, angle = 0.52, cosA = Math.cos(angle), sinA = Math.sin(angle);
@@ -1694,7 +1963,6 @@
         }
       }
 
-      const tc = plotThemeColors();
       const layout = {
         height: window.innerWidth < 860 ? 460 : 530, margin: { l: 60, r: 30, b: 60, t: 24 },
         paper_bgcolor: tc.paperBg, plot_bgcolor: tc.plotBg, font: { color: tc.fontColor },
@@ -1708,14 +1976,19 @@
     }
 
     function readRangeSettings() {
+      const fail = (msg) => {
+        $("range-error").textContent = msg;
+        if ($("graphs").hidden) $("formula-error").textContent = msg;
+        return null;
+      };
       const ranges = {};
       for (const a of ["x", "y", "z"]) {
-        const min = Number($(a + "-min").value), max = Number($(a + "-max").value);
-        if (!Number.isFinite(min) || !Number.isFinite(max) || !(min < max)) { $("range-error").textContent = "Mínimo < máximo requerido."; return null; }
+        const min = parseStrictNumber($(a + "-min").value), max = parseStrictNumber($(a + "-max").value);
+        if (!Number.isFinite(min) || !Number.isFinite(max) || !(min < max)) return fail("Mínimo < máximo requerido (valores numéricos).");
         ranges[a] = { min, max };
       }
-      const density = Number($("mesh-density").value);
-      if (!Number.isInteger(density) || density < 12 || density > 60) { $("range-error").textContent = "Malla 3D: 12 a 60."; return null; }
+      const density = parseStrictNumber($("mesh-density").value);
+      if (!Number.isInteger(density) || density < 12 || density > 60) return fail("Malla 3D: entero de 12 a 60.");
       $("range-error").textContent = ""; state.ranges = ranges; state.mesh3d = density;
       return JSON.stringify({ ranges, density });
     }
@@ -1733,7 +2006,7 @@
         p.set(a + "min", String(state.ranges[a].min)); p.set(a + "max", String(state.ranges[a].max)); p.set("p" + a, String($("gradient-" + a).value));
         p.set("u" + a, String($("dir-" + a).value));
       }
-      p.set("density", String(state.mesh3d)); p.set("axis", $("slice-axis").value); p.set("val", $("slice-value").value);
+      p.set("density", String(state.mesh3d)); p.set("axis", $("slice-axis").value); p.set("val", $("slice-value").value); p.set("style", $("slice-style").value);
       p.set("psurf", $("show-p-surface").checked ? "1" : "0"); p.set("tplane", $("show-tangent-plane").checked ? "1" : "0");
       p.set("mode", $("compare-enabled").checked ? "cmp" : ($("single-k-mode").checked ? "single" : "range"));
       p.set("k", $("k-single-input").value); p.set("kmin", $("k-min").value); p.set("kmax", $("k-max").value);
@@ -1741,11 +2014,13 @@
       return url.toString();
     }
 
-    async function openGraphs(exampleDefaults = null) {
+    async function openGraphs(exampleDefaults = null, opts = {}) {
       const key = readRangeSettings(); if (!key) return;
       const job = ++state.job;
       $("graph-name").textContent = state.name; $("graph-desc").textContent = state.desc; tex($("graph-formula"), "f(x,y,z) = " + math.parse(state.formula).toTex());
-      setSliceBounds(); setMathKeyboard(false); showScreen("graphs"); setStatus("Calculando…", true); $("graphs").classList.add("busy");
+      setSliceBounds(); setMathKeyboard(false);
+      showScreen("graphs", { pushHistory: Boolean(opts.pushHistory), fromHistory: Boolean(opts.fromHistory) });
+      setStatus("Calculando…", true); $("graphs").classList.add("busy");
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       if (job !== state.job) return;
       try {
@@ -1754,13 +2029,19 @@
           state.volumeFormula = state.formula; state.volumeSettings = key; state.slice = null; state.userTopoKey = "";
         }
         const ps = state.pendingShare; state.pendingShare = null;
-        const kMin = (ps && Number.isFinite(ps.kMin)) ? ps.kMin : (exampleDefaults ? exampleDefaults.kMin : Math.round(state.valueBounds.min * 10) / 10);
-        const kMax = (ps && Number.isFinite(ps.kMax)) ? ps.kMax : (exampleDefaults ? exampleDefaults.kMax : Math.round(state.valueBounds.max * 10) / 10);
+        const b = state.valueBounds;
+        const hasBounds = !b.empty && Number.isFinite(b.min) && Number.isFinite(b.max);
+        const hasSpike = hasBounds && (b.max - b.min) > Math.max(1e-6, b.robustMax - b.robustMin) * 2.5;
+        const defaultMin = hasBounds ? Number((hasSpike ? b.robustMin : b.min).toPrecision(3)) : -4;
+        const defaultMax = hasBounds ? Number((hasSpike ? b.robustMax : b.max).toPrecision(3)) : 4;
+        const kMin = (ps && Number.isFinite(ps.kMin)) ? ps.kMin : (exampleDefaults ? exampleDefaults.kMin : defaultMin);
+        const kMax = (ps && Number.isFinite(ps.kMax)) ? ps.kMax : (exampleDefaults ? exampleDefaults.kMax : defaultMax);
         const kDef = (ps && Number.isFinite(ps.k)) ? ps.k : (exampleDefaults ? exampleDefaults.kDefault : fittingK());
-        $("k-slider").min = String(Math.min(kMin, kDef)); $("k-slider").max = String(Math.max(kMax, kDef));
-        $("k-slider").step = String(Math.max(0.05, (kMax - kMin) / 100));
+        const sMin = Math.min(kMin, kDef), sMax = Math.max(kMax, kDef);
+        $("k-slider").min = String(sMin); $("k-slider").max = String(sMax > sMin ? sMax : sMin + 1);
+        $("k-slider").step = String(Math.max(0.01, Number(((Math.max(sMax - sMin, 0.5)) / 100).toPrecision(2))));
         $("k-slider").value = String(kDef); $("k-single-input").value = String(kDef); $("k-readout").textContent = Number(kDef).toFixed(2);
-        $("k-min").value = String(kMin); $("k-max").value = String(kMax);
+        $("k-min").value = String(kMin); $("k-max").value = String(kMax > kMin ? kMax : kMin + 1);
         $("compare-count").value = ps ? ps.n : "3";
         $("compare-k-1").value = String((ps && Number.isFinite(ps.k1)) ? ps.k1 : kMin);
         $("compare-k-2").value = String((ps && Number.isFinite(ps.k2)) ? ps.k2 : kDef);
@@ -1781,18 +2062,28 @@
         const desc = document.createElement("span"); desc.textContent = ex.desc;
         btn.append(title, code, desc);
         btn.addEventListener("click", () => {
-          const c = compileFormula(ex.formula);
-          Object.assign(state, { mode: "example", name: ex.name, desc: ex.desc, formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
-          if (ex.gradientPoint) for (const a of ["x", "y", "z"]) $("gradient-" + a).value = String(ex.gradientPoint[a]);
-          $("single-k-mode").checked = true; $("compare-enabled").checked = false;
-          openGraphs(ex);
+          try {
+            const c = compileFormula(ex.formula);
+            Object.assign(state, { mode: "example", name: ex.name, desc: ex.desc, formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
+            if (ex.gradientPoint) for (const a of ["x", "y", "z"]) $("gradient-" + a).value = String(ex.gradientPoint[a]);
+            $("single-k-mode").checked = true; $("compare-enabled").checked = false;
+            $("formula-error").textContent = "";
+            openGraphs(ex, { pushHistory: true });
+          } catch (err) { $("formula-error").textContent = err.message; }
         });
         frag.append(btn);
       });
       root.append(frag);
     }
 
-    function setMathKeyboard(open) { $("math-keyboard").hidden = !open; }
+    function setMathKeyboard(open) {
+      $("math-keyboard").hidden = !open;
+      const toggle = $("keyboard-toggle");
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Ocultar teclado matemático" : "Mostrar teclado matemático");
+      }
+    }
     function renderMathKeyboard() {
       const keys = [
         ["x","x","symbol"],["y","y","symbol"],["z","z","symbol"],["π","pi","symbol"],["e","e","symbol"],["^","^","operator"],
@@ -1820,7 +2111,24 @@
     }
 
     function init() {
+      if (window.innerWidth < 640 && $("mesh-density").value === String(DEFAULT_N3)) {
+        $("mesh-density").value = String(LAPTOP_N3);
+        state.mesh3d = LAPTOP_N3;
+        state.mesh2d = LAPTOP_N2;
+      }
       initTheme(); initThemeAutoHide(); initParticles(); renderExamples(); renderMathKeyboard(); initScrollMotion();
+
+      window.addEventListener("popstate", (ev) => {
+        if (ev.state && ev.state.view === "graphs" && state.compiled) {
+          state.hasPushedGraphs = true;
+          showScreen("graphs", { fromHistory: true });
+        } else if (!$("graphs").hidden) {
+          state.job += 1;
+          setStatus("");
+          state.hasPushedGraphs = false;
+          showScreen("setup", { fromHistory: true });
+        }
+      });
 
       $("formula").addEventListener("focus", () => setMathKeyboard(true));
       $("keyboard-toggle").addEventListener("click", () => setMathKeyboard($("math-keyboard").hidden));
@@ -1829,11 +2137,17 @@
         try {
           const c = compileFormula($("formula").value);
           Object.assign(state, { mode: "custom", name: "Tu función", desc: "Superficies de nivel personalizadas.", formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
-          $("formula-error").textContent = ""; openGraphs();
+          $("formula-error").textContent = ""; openGraphs(null, { pushHistory: true });
         } catch (err) { $("formula-error").textContent = err.message; }
       });
 
-      $("back").addEventListener("click", () => { state.job += 1; setStatus(""); showScreen("setup"); });
+      $("back").addEventListener("click", () => {
+        if (state.hasPushedGraphs) {
+          history.back();
+        } else {
+          state.job += 1; setStatus(""); showScreen("setup");
+        }
+      });
       $("toggle-orbit").addEventListener("click", toggleOrbit);
       $("toggle-sweep").addEventListener("click", toggleSweep);
 
@@ -1846,6 +2160,7 @@
       document.querySelectorAll("[data-dir]").forEach((btn) => btn.addEventListener("click", () => {
         if (!state.gradientData) return;
         const g = state.gradientData.vector;
+        if (Math.hypot(g.x, g.y, g.z) <= 1e-10) return;
         let u = [-g.x, -g.y, -g.z];
         if (btn.dataset.dir === "perp") u = Math.hypot(g.x, g.y) > 1e-10 ? [-g.y, g.x, 0] : [1, 0, 0];
         ["x", "y", "z"].forEach((a, i) => { $("dir-" + a).value = formatNumber(u[i]); });
@@ -1853,8 +2168,9 @@
       }));
 
       $("k-slider").addEventListener("input", () => { stopK(); setK($("k-slider").value); });
-      $("k-single-input").addEventListener("change", () => { stopK(); const v = Number($("k-single-input").value); if (Number.isFinite(v)) setK(v); });
+      $("k-single-input").addEventListener("change", () => { stopK(); const v = parseStrictNumber($("k-single-input").value); if (Number.isFinite(v)) setK(v); else $("k-error").textContent = "Ingresa un valor numérico válido para k."; });
       const play = Object.assign(document.createElement("button"), { id: "play-k", type: "button", className: "ghost", textContent: "Animar k" });
+      play.setAttribute("aria-pressed", "false");
       $("single-k-controls").append(play); play.addEventListener("click", toggleK);
 
       $("single-k-mode").addEventListener("change", () => { stopK(); if ($("single-k-mode").checked) $("compare-enabled").checked = false; syncLevelUI(); if (state.volume) { draw3d(); draw2d(); } });
@@ -1864,7 +2180,7 @@
 
       $("slice-axis").addEventListener("change", () => { setSliceBounds(); if (state.compiled) draw2d(); });
       $("slice-style").addEventListener("change", () => { if (state.compiled) draw2d(); });
-      $("slice-value").addEventListener("input", () => { if (state.compiled) redraw(); });
+      $("slice-value").addEventListener("input", () => { if (state.compiled) redraw2dOnly(); });
       $("center-on-p").addEventListener("click", () => { $("slice-value").value = $("gradient-" + $("slice-axis").value).value; setSliceBounds(); if (state.compiled) draw2d(); });
 
       ["gradient-x", "gradient-y", "gradient-z", "dir-x", "dir-y", "dir-z", "show-p-surface", "show-tangent-plane"].forEach((id) => $(id).addEventListener("change", () => { if (!state.compiled) return; updateGradient(); draw3d(); draw2d(); }));
@@ -1884,7 +2200,7 @@
       document.addEventListener("visibilitychange", () => { if (document.hidden) stopAnimations(); });
       document.addEventListener("keydown", (e) => {
         if (e.ctrlKey && e.key === "Enter" && $("graphs").hidden) { e.preventDefault(); $("custom-form").requestSubmit(); }
-        else if (e.key === "Escape") { if (state.orbitRaf || state.sweepRaf || kTimer) stopAnimations(); else if (!$("math-keyboard").hidden) setMathKeyboard(false); else if (!$("graphs").hidden) $("back").click(); }
+        else if (e.key === "Escape") { if (state.orbitRaf || state.sweepRaf || state.kRaf) stopAnimations(); else if (!$("math-keyboard").hidden) setMathKeyboard(false); else if (!$("graphs").hidden) $("back").click(); }
       });
     }
 
@@ -1906,7 +2222,12 @@
         const mode = p.get("mode") || "single";
         $("single-k-mode").checked = mode === "single"; $("compare-enabled").checked = mode === "cmp";
         if (["x", "y", "z"].includes(p.get("axis"))) $("slice-axis").value = p.get("axis");
-        $("slice-value").value = String(num("val", 0));
+        if (["hybrid", "lines", "heatmap"].includes(p.get("style"))) $("slice-style").value = p.get("style");
+        readRangeSettings();
+        setSliceBounds();
+        const sharedVal = num("val", 0);
+        const axR = state.ranges[$("slice-axis").value];
+        $("slice-value").value = String(Math.min(axR.max, Math.max(axR.min, sharedVal)));
         state.pendingShare = { k: num("k", NaN), kMin: num("kmin", NaN), kMax: num("kmax", NaN), k1: num("k1", NaN), k2: num("k2", NaN), k3: num("k3", NaN), n: p.get("n") === "2" ? "2" : "3" };
         Object.assign(state, { mode: "custom", name: "Vista compartida", desc: "Parámetros cargados desde enlace.", formula: c.formula, containsAbs: c.containsAbs, compiled: c.compiled, gradientCompiled: c.gradientCompiled, gradientCompileError: c.gradientCompileError });
         $("formula").value = c.formula;
