@@ -11,6 +11,8 @@ Interactive vector calculus project for **MATG1046 — Vector Calculus** at the 
 
 - [Academic Information](#academic-information)
 - [Features & Recent Progress](#features--recent-progress)
+- [Classic Surfaces](#classic-surfaces)
+- [Math Background](#math-background)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
 - [Usage Notes](#usage-notes)
@@ -46,6 +48,37 @@ Interactive vector calculus project for **MATG1046 — Vector Calculus** at the 
   - **Improved Layout:** Places the 3D and 2D plots side by side on wide screens, uses fewer contour lines, reorganizes the slice toolbar, shows opaque axis panes, and removes hover guide lines.
   - **Dynamic Topographic Model:** Includes a reference terrain showcase and a live `h(x, y) = f(x, y, 0)` relief view with contour lines and steepest-ascent vectors (`∇h`) tied to the active formula.
   - **Export & Sharing:** PNG downloads for 3D and 2D plots plus shareable URLs encoding the current state.
+  - **Live Formula Preview:** Text and LaTeX modes, canonical form, syntax and domain diagnostics, and undo/redo history.
+  - **Cleaner Keypad:** Stays hidden until its button is pressed, with a neutral key style and animated calculator panel.
+  - **Symbolic Partials & Normal Line:** Shows ∂f/∂x, ∂f/∂y and ∂f/∂z when available, plus the normal line at `P`.
+  - **Critical Point Notice:** Explains why no tangent plane is defined by the gradient when `∇f(P) = 0`.
+  - **Light & Dark Themes:** Responsive layout for desktop and mobile screens.
+  - **Lighter Page:** The sprite sheet now uses WebP, reducing the file to under 1 MB.
+  - **Easter Eggs:** Hidden surprises around the GitHub pills. Go find them.
+
+## Classic Surfaces
+
+| Surface | f(x, y, z) |
+| --- | --- |
+| Sphere | `x^2 + y^2 + z^2` |
+| Ellipsoid | `x^2/4 + y^2 + z^2/9` |
+| Elliptic paraboloid | `x^2 + y^2 - z` |
+| Hyperboloid of one sheet (k > 0) | `x^2 + y^2 - z^2` |
+| Hyperboloid of two sheets (k < 0) | `x^2 + y^2 - z^2` |
+| Cone (k = 0) | `x^2 + y^2 - z^2` |
+| Saddle | `x^2 - y^2 - z` |
+| Inverse square | `1 / (x^2 + y^2 + z^2)` |
+| Square-root cone | `sqrt(x^2 + y^2) - z` |
+| Gaussian | `exp(-(x^2 + y^2 + z^2))` |
+| Absolute value (corners) | `abs(x) + abs(y) - z` |
+
+## Math Background
+
+- **Level surface:** the set of points where `f(x, y, z) = k`.
+- **Gradient:** `∇f = (∂f/∂x, ∂f/∂y, ∂f/∂z)`, normal to the level surface where it is nonzero.
+- **Tangent plane:** `∇f(P) · (X − P) = 0`.
+- **Normal line:** `r(t) = P + t ∇f(P)`.
+- **Directional derivative:** `D_u f(P) = ∇f(P) · û`.
 
 ## Project Structure
 
@@ -55,3 +88,7 @@ Level_surfaces/
 ├── index.html
 └── README.md
 ```
+
+---
+
+Made with lots of love ❤️
